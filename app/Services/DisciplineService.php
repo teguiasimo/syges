@@ -35,8 +35,7 @@ class DisciplineService
      *     motif_justification?: string|null,
      *     justificatif_path?: string|null
      * } $data Données de l'assiduité
-     * @param User|null $user Utilisateur déclarant l'événement
-     * @return Assiduite
+     * @param  User|null  $user  Utilisateur déclarant l'événement
      */
     public function enregistrerAssiduite(array $data, ?User $user = null): Assiduite
     {
@@ -63,11 +62,6 @@ class DisciplineService
 
     /**
      * Justifie a posteriori une absence ou un retard.
-     *
-     * @param Assiduite $assiduite
-     * @param string $motif
-     * @param string|null $justificatifPath
-     * @return Assiduite
      */
     public function justifierAssiduite(Assiduite $assiduite, string $motif, ?string $justificatifPath = null): Assiduite
     {
@@ -98,7 +92,6 @@ class DisciplineService
      *     document_notification_path?: string|null,
      *     is_notified_parent?: bool
      * } $data
-     * @return SanctionDisciplinaire
      */
     public function enregistrerSanction(array $data): SanctionDisciplinaire
     {
@@ -124,10 +117,6 @@ class DisciplineService
     /**
      * Recalcule et persiste de manière synchrone les cumuls disciplinaires trimestriels
      * dans la table `disciplines_bulletins` pour alimentation instantanée des bulletins PDF.
-     *
-     * @param int $inscriptionId
-     * @param int $periodeId
-     * @return DisciplineBulletin
      */
     public function actualiserSyntheseBulletin(int $inscriptionId, int $periodeId): DisciplineBulletin
     {
@@ -181,8 +170,6 @@ class DisciplineService
      * Évalue si l'élève est déchu de son éligibilité aux mentions académiques
      * pour dépassement du seuil d'absences non justifiées (Gesco V1.1 - Module 12.4).
      *
-     * @param Inscription $inscription
-     * @param Periode $periode
      * @return array{eligible: bool, motif: string|null, cumul_non_justifiees: float, seuil: int}
      */
     public function evaluerEligibiliteMentions(Inscription $inscription, Periode $periode): array

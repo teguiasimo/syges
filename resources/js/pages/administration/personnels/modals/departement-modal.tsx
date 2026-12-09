@@ -48,12 +48,13 @@ export function DepartementModal({
     /**
      * Formulaire Inertia pour la gestion du département.
      */
-    const { data, setData, post, put, processing, errors, reset, clearErrors } = useForm({
-        nom: '',
-        code: '',
-        chef_departement_id: '' as string | number,
-        is_active: true,
-    });
+    const { data, setData, post, put, processing, errors, reset, clearErrors } =
+        useForm({
+            nom: '',
+            code: '',
+            chef_departement_id: '' as string | number,
+            is_active: true,
+        });
 
     /**
      * Synchronise le formulaire lors de l'ouverture ou du changement de département sélectionné.
@@ -85,13 +86,15 @@ export function DepartementModal({
                     toast.success('Département mis à jour !', {
                         description: `Le département ${data.nom} a été modifié avec succès.`,
                         position: 'top-right',
-                        className: 'bg-emerald-600 text-white border-emerald-700',
+                        className:
+                            'bg-emerald-600 text-white border-emerald-700',
                     });
                     onClose();
                 },
                 onError: () => {
                     toast.error('Erreur lors de la modification', {
-                        description: 'Veuillez vérifier les informations du formulaire.',
+                        description:
+                            'Veuillez vérifier les informations du formulaire.',
                         position: 'top-right',
                     });
                 },
@@ -102,7 +105,8 @@ export function DepartementModal({
                     toast.success('Département créé avec succès !', {
                         description: `Le département ${data.nom} a été ajouté.`,
                         position: 'top-right',
-                        className: 'bg-emerald-600 text-white border-emerald-700',
+                        className:
+                            'bg-emerald-600 text-white border-emerald-700',
                     });
                     reset();
                     clearErrors();
@@ -129,28 +133,39 @@ export function DepartementModal({
     };
 
     // Filtrer les enseignants pour suggérer les chefs de département
-    const eligibleChefs = personnels.filter((p) => p.is_enseignant || p.fonction_principale === 'Enseignant');
+    const eligibleChefs = personnels.filter(
+        (p) => p.is_enseignant || p.fonction_principale === 'Enseignant',
+    );
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="w-[95vw] sm:max-w-lg p-4 sm:p-6 max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-h-[90vh] w-[95vw] overflow-y-auto p-4 sm:max-w-lg sm:p-6">
                 <DialogHeader className="border-b pb-4">
-                    <DialogTitle className="text-lg font-bold flex items-center gap-2 text-foreground">
-                        <div className="p-2 rounded-lg bg-teal-50 text-teal-600 border border-teal-200 shrink-0">
+                    <DialogTitle className="text-foreground flex items-center gap-2 text-lg font-bold">
+                        <div className="shrink-0 rounded-lg border border-teal-200 bg-teal-50 p-2 text-teal-600">
                             <BookOpen className="size-4" />
                         </div>
-                        <span>{isEditing ? `Modifier : ${departement.nom}` : 'Nouveau Département Pédagogique'}</span>
+                        <span>
+                            {isEditing
+                                ? `Modifier : ${departement.nom}`
+                                : 'Nouveau Département Pédagogique'}
+                        </span>
                     </DialogTitle>
-                    <DialogDescription className="text-xs text-muted-foreground mt-1">
-                        Les départements regroupent les enseignants par discipline (Mathématiques, Lettres, Sciences, etc.).
+                    <DialogDescription className="text-muted-foreground mt-1 text-xs">
+                        Les départements regroupent les enseignants par
+                        discipline (Mathématiques, Lettres, Sciences, etc.).
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4 pt-2">
                     {/* Nom du département */}
                     <div>
-                        <Label htmlFor="dep_nom" className="text-xs font-semibold">
-                            Nom du département <span className="text-rose-500">*</span>
+                        <Label
+                            htmlFor="dep_nom"
+                            className="text-xs font-semibold"
+                        >
+                            Nom du département{' '}
+                            <span className="text-rose-500">*</span>
                         </Label>
                         <Input
                             id="dep_nom"
@@ -160,32 +175,53 @@ export function DepartementModal({
                             placeholder="ex: Mathématiques"
                             className="mt-1 h-9 text-sm"
                         />
-                        {errors.nom && <p className="text-rose-500 text-xs mt-1">{errors.nom}</p>}
+                        {errors.nom && (
+                            <p className="mt-1 text-xs text-rose-500">
+                                {errors.nom}
+                            </p>
+                        )}
                     </div>
 
                     {/* Code et Statut actif regroupés harmonieusement */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                    <div className="grid grid-cols-1 items-center gap-4 sm:grid-cols-2">
                         <div>
-                            <Label htmlFor="dep_code" className="text-xs font-semibold">
+                            <Label
+                                htmlFor="dep_code"
+                                className="text-xs font-semibold"
+                            >
                                 Code / Sigle court
                             </Label>
                             <Input
                                 id="dep_code"
                                 value={data.code}
-                                onChange={(e) => setData('code', e.target.value.toUpperCase())}
+                                onChange={(e) =>
+                                    setData(
+                                        'code',
+                                        e.target.value.toUpperCase(),
+                                    )
+                                }
                                 placeholder="ex: DPT-MATH"
-                                className="mt-1 h-9 text-sm font-mono"
+                                className="mt-1 h-9 font-mono text-sm"
                             />
-                            {errors.code && <p className="text-rose-500 text-xs mt-1">{errors.code}</p>}
+                            {errors.code && (
+                                <p className="mt-1 text-xs text-rose-500">
+                                    {errors.code}
+                                </p>
+                            )}
                         </div>
 
                         <div className="flex items-center gap-2 pt-4 sm:pt-5">
                             <Checkbox
                                 id="dep_is_active"
                                 checked={data.is_active}
-                                onCheckedChange={(checked) => setData('is_active', !!checked)}
+                                onCheckedChange={(checked) =>
+                                    setData('is_active', !!checked)
+                                }
                             />
-                            <Label htmlFor="dep_is_active" className="text-xs font-medium cursor-pointer">
+                            <Label
+                                htmlFor="dep_is_active"
+                                className="cursor-pointer text-xs font-medium"
+                            >
                                 Département actif
                             </Label>
                         </div>
@@ -193,39 +229,57 @@ export function DepartementModal({
 
                     {/* Chef de Département avec champ de recherche et protection contre les débordements */}
                     <div className="w-full min-w-0">
-                        <Label htmlFor="dep_chef" className="text-xs font-semibold">
+                        <Label
+                            htmlFor="dep_chef"
+                            className="text-xs font-semibold"
+                        >
                             Chef de Département (Optionnel)
                         </Label>
                         <div className="mt-1 w-full min-w-0">
                             <SearchableSelect
                                 id="dep_chef"
                                 options={[
-                                    { value: '', label: 'Aucun chef désigné', group: 'Général' },
+                                    {
+                                        value: '',
+                                        label: 'Aucun chef désigné',
+                                        group: 'Général',
+                                    },
                                     ...eligibleChefs.map((p) => ({
                                         value: String(p.id),
                                         label: `${p.nom} ${p.prenom || ''} (${p.matricule})`,
                                         group: 'Enseignants éligibles',
                                     })),
                                 ]}
-                                value={data.chef_departement_id ? String(data.chef_departement_id) : ''}
-                                onValueChange={(val) => setData('chef_departement_id', val ? Number(val) : '')}
+                                value={
+                                    data.chef_departement_id
+                                        ? String(data.chef_departement_id)
+                                        : ''
+                                }
+                                onValueChange={(val) =>
+                                    setData(
+                                        'chef_departement_id',
+                                        val ? Number(val) : '',
+                                    )
+                                }
                                 placeholder="Aucun chef désigné"
                                 searchPlaceholder="Rechercher un enseignant ou matricule..."
-                                className="h-9 text-xs w-full"
+                                className="h-9 w-full text-xs"
                             />
                         </div>
                         {errors.chef_departement_id && (
-                            <p className="text-rose-500 text-xs mt-1">{errors.chef_departement_id}</p>
+                            <p className="mt-1 text-xs text-rose-500">
+                                {errors.chef_departement_id}
+                            </p>
                         )}
                     </div>
 
                     {/* Pied de dialogue responsive */}
-                    <DialogFooter className="gap-2 border-t pt-4 flex flex-col-reverse sm:flex-row sm:justify-end">
+                    <DialogFooter className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={onClose}
-                            className="cursor-pointer text-xs w-full sm:w-auto"
+                            className="w-full cursor-pointer text-xs sm:w-auto"
                         >
                             Annuler
                         </Button>
@@ -236,9 +290,9 @@ export function DepartementModal({
                                 variant="outline"
                                 disabled={processing}
                                 onClick={() => handleSave(true)}
-                                className="cursor-pointer text-xs border-teal-500/50 text-teal-700 hover:bg-teal-50 font-medium w-full sm:w-auto"
+                                className="w-full cursor-pointer border-teal-500/50 text-xs font-medium text-teal-700 hover:bg-teal-50 sm:w-auto"
                             >
-                                <PlusCircle className="size-4 mr-1.5 text-teal-600" />
+                                <PlusCircle className="mr-1.5 size-4 text-teal-600" />
                                 + Nouveau
                             </Button>
                         )}
@@ -246,10 +300,18 @@ export function DepartementModal({
                         <Button
                             type="submit"
                             disabled={processing}
-                            className="bg-teal-600 hover:bg-teal-700 text-white cursor-pointer font-semibold text-xs w-full sm:w-auto"
+                            className="w-full cursor-pointer bg-teal-600 text-xs font-semibold text-white hover:bg-teal-700 sm:w-auto"
                         >
-                            {isEditing ? <Check className="size-4 mr-1.5" /> : <Plus className="size-4 mr-1.5" />}
-                            {processing ? 'Enregistrement...' : isEditing ? 'Mettre à jour' : 'Créer le département'}
+                            {isEditing ? (
+                                <Check className="mr-1.5 size-4" />
+                            ) : (
+                                <Plus className="mr-1.5 size-4" />
+                            )}
+                            {processing
+                                ? 'Enregistrement...'
+                                : isEditing
+                                  ? 'Mettre à jour'
+                                  : 'Créer le département'}
                         </Button>
                     </DialogFooter>
                 </form>

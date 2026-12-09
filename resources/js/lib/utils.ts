@@ -21,7 +21,10 @@ export function toUrl(url: NonNullable<InertiaLinkProps['href']>): string {
  * @param separator Séparateur (défaut '-').
  * @returns Date formatée au format jj-mm-aaaa ou chaîne vide si non définie.
  */
-export function formatDate(dateStr?: string | Date | null, separator: '-' | '/' = '-'): string {
+export function formatDate(
+    dateStr?: string | Date | null,
+    separator: '-' | '/' = '-',
+): string {
     if (!dateStr) return '';
     if (dateStr instanceof Date) {
         const d = String(dateStr.getDate()).padStart(2, '0');
@@ -70,7 +73,11 @@ export function formatDateForInput(dateStr?: string | Date | null): string {
  * @param {string} [session] Session spécifique de l'année scolaire (ex: "2026/2027").
  * @returns {string} Année scolaire épurée (ex: "2026/2027").
  */
-export function formatAnneeLabel(nom?: string | null, code?: string | null, session?: string | null): string {
+export function formatAnneeLabel(
+    nom?: string | null,
+    code?: string | null,
+    session?: string | null,
+): string {
     // 1. Si code, session ou nom contient le motif YYYY/YYYY ou YYYY-YYYY, extraire directement l'année scolaire concise
     const candidates = [session, code, nom];
     for (const c of candidates) {
@@ -84,9 +91,7 @@ export function formatAnneeLabel(nom?: string | null, code?: string | null, sess
     // 2. Si aucun motif numérique n'est identifié, épurer les préfixes habituels
     const raw = session || code || nom || '';
     if (!raw) return '';
-    return raw
-        .replace(/^\s*Ann[ée]e\s+scolaire\s*[:-]?\s*/i, '')
-        .trim();
+    return raw.replace(/^\s*Ann[ée]e\s+scolaire\s*[:-]?\s*/i, '').trim();
 }
 /**
  * Tronque une chaîne de caractères si sa longueur dépasse une limite maximale définie
@@ -166,7 +171,10 @@ export function resolveMediaUrl(url?: string | null): string | null {
         return `/${normalized}`;
     }
 
-    if (normalized.startsWith('photos_eleves/') || normalized.startsWith('logos/')) {
+    if (
+        normalized.startsWith('photos_eleves/') ||
+        normalized.startsWith('logos/')
+    ) {
         return `/storage/${normalized}`;
     }
 
@@ -183,7 +191,7 @@ export function resolveMediaUrl(url?: string | null): string | null {
  */
 export function flattenClassesFromEtablissements(
     etablissements: EtablissementRef[],
-    filterEtabId?: string
+    filterEtabId?: string,
 ): ClasseRef[] {
     const list: ClasseRef[] = [];
 
@@ -257,11 +265,12 @@ export function buildClasseSearchOptions(classes: ClasseRef[]) {
  * @param {EtablissementRef[]} etablissements Liste des établissements disponibles.
  * @returns {Array<{ value: string; label: string; description?: string }>} Options prêtes pour SearchableSelect.
  */
-export function buildEtablissementSearchOptions(etablissements: EtablissementRef[]) {
+export function buildEtablissementSearchOptions(
+    etablissements: EtablissementRef[],
+) {
     return etablissements.map((etab) => ({
         value: String(etab.id),
         label: etab.nom,
         description: etab.code ? `Code : ${etab.code}` : undefined,
     }));
 }
-

@@ -1,15 +1,15 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\AnneeScolaire;
-use App\Models\ArchiveAdministrative;
 use App\Models\Eleve;
 use App\Models\Etablissement;
 use App\Models\Institution;
-use App\Models\Personnel;
 use App\Models\User;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
@@ -22,9 +22,8 @@ use function Pest\Laravel\post;
  * - L'archivage d'un élève avec mise à jour de son statut.
  * - Le bon calcul des statistiques d'archivage.
  */
-
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
 
     $this->adminUser = User::factory()->create();

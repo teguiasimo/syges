@@ -1,45 +1,64 @@
-import React, { useState, useMemo } from 'react';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     type ColumnDef,
     type SortingState,
+    flexRender,
     getCoreRowModel,
     getPaginationRowModel,
     getSortedRowModel,
     useReactTable,
-    flexRender,
 } from '@tanstack/react-table';
 import {
-    CreditCard,
-    Printer,
-    Search,
-    CheckCircle2,
     AlertCircle,
-    RotateCw,
-    Users,
-    ArrowLeftRight,
-    FileDown,
     ArrowLeft,
+    ArrowLeftRight,
+    Camera,
     Check,
+    CheckCircle2,
     ChevronLeft,
     ChevronRight,
     ChevronsLeft,
     ChevronsRight,
-    Camera,
+    CreditCard,
     Eye,
+    FileDown,
+    Globe,
+    Loader2,
+    PenTool,
+    Printer,
     QrCode,
+    RotateCw,
+    Search,
+    Settings2,
+    Stamp,
+    Users,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { formatDate } from '@/lib/utils';
-import { SearchableSelect } from '@/components/ui/searchable-select';
+import { CarteScolaireConfigDialog } from '@/components/eleves/carte-scolaire-config-dialog';
+import {
+    CarteScolairePreview,
+    resolveEleveDisplayMatricule,
+} from '@/components/eleves/carte-scolaire-preview';
 import { EleveAvatar } from '@/components/eleves/eleve-avatar';
-
-import type { Inscription, EtablissementRef, AnneeScolaireRef } from '@/types/eleve';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
+import { SearchableSelect } from '@/components/ui/searchable-select';
+import { formatDate } from '@/lib/utils';
+import type {
+    AnneeScolaireRef,
+    EtablissementRef,
+    Inscription,
+} from '@/types/eleve';
 
 /**
  * Propriétés reçues par la page des Cartes Scolaires depuis CarteScolaireController.
@@ -50,6 +69,8 @@ interface CartesScolairesPageProps {
     selectedEtabId: number;
     selectedAnneeId: number;
     anneesScolaires: AnneeScolaireRef[];
+    canConfigureCard?: boolean;
+    maxCardsPerBatch?: number;
     stats: {
         total_inscrits: number;
         total_avec_photo: number;
@@ -65,37 +86,78 @@ interface CartesScolairesPageProps {
 }
 
 /**
- * Page de gestion, prévisualisation interactive 3D et impression en planche des Cartes Scolaires (Phase 2).
- * 
- * Conforme aux normes officielles camerounaises et au spécimen du Collège Bilingue St Abraham de Foumban.
- * Implémente TanStack Table, filtres hiérarchiques et générateur PDF de planches A4 massicotables.
+ * Page de gestion, prévisualisation fidèle au PDF, configuration (cachet, signature, couleurs)
+ * et impression en planches A4 de 10 cartes scolaires SYGES (2 colonnes × 5 lignes).
+ *
+ * Implémente TanStack Table (`@tanstack/react-table`), les filtres hiérarchiques,
+ * le format de date francophone `jj-mm-aaaa` et des toasts verts en haut à droite.
+ *
+ * @param {CartesScolairesPageProps} props Données filtrées des inscriptions et configuration des campus.
+ * @returns {JSX.Element}
  */
 export default function CartesScolairesIndex({
     inscriptions,
     etablissements,
     selectedEtabId,
     selectedAnneeId,
-    anneesScolaires: _anneesScolaires,
+    anneesScolaires,
+    canConfigureCard = false,
+    maxCardsPerBatch = 200,
     stats,
     filters,
 }: CartesScolairesPageProps) {
     const { props: pageProps } = usePage();
 
-    // État du tri pour TanStack Table
+    // État du tri et de la sélection des lignes pour TanStack Table
     const [sorting, setSorting] = useState<SortingState>([]);
-    // État de la sélection des lignes (clé: inscription_id)
-    const [rowSelection, setRowSelection] = useState<Record<string, boolean>>({});
-    // Élève actif pour la prévisualisation 3D interactive
-    const [previewInscription, setPreviewInscription] = useState<Inscription | null>(
-        inscriptions.length > 0 ? inscriptions[0] : null
+    const [rowSelection, setRowSelection] = useState<Record<string, boolean>>(
+        {},
     );
-    // Face affichée sur le prévisualisateur 3D ('recto' ou 'verso')
+    // Identifiant de l'élève affiché dans l'aperçu dynamique (se rabat sur le 1er élève filtré)
+    const [previewId, setPreviewId] = useState<number | null>(null);
+    // Face affichée dans le prévisualisateur ('recto' ou 'verso')
     const [cardSide, setCardSide] = useState<'recto' | 'verso'>('recto');
+    // Ouverture du modal de configuration rapide (cachet, signature, portée, couleurs)
+    const [configOpen, setConfigOpen] = useState<boolean>(false);
+    // Face PDF en cours de génération côté serveur (évite les doubles clics et affiche un spinner)
+    const [printingFace, setPrintingFace] = useState<
+        'recto' | 'verso' | 'recto_verso' | null
+    >(null);
+    // Mise en évidence temporaire du sélecteur de classe lorsqu'un utilisateur clique sans sélection
+    const [highlightClassFilter, setHighlightClassFilter] =
+        useState<boolean>(false);
+    const classFilterRef = useRef<HTMLDivElement | null>(null);
+    const highlightTimerRef = useRef<number | null>(null);
+
+    const hasSelectedClass = Boolean(
+        filters.classe_id && filters.classe_id.trim() !== '',
+    );
+
+    // Élève actif pour l'aperçu : reste synchronisé automatiquement après chaque changement de filtre/campus
+    const previewInscription = useMemo<Inscription | null>(() => {
+        if (inscriptions.length === 0) return null;
+        if (previewId !== null) {
+            const match = inscriptions.find((i) => i.id === previewId);
+            if (match) return match;
+        }
+        return inscriptions[0];
+    }, [inscriptions, previewId]);
 
     // Établissement actif sélectionné
     const activeEtablissement = useMemo(() => {
-        return etablissements.find((e) => e.id === selectedEtabId) || etablissements[0];
+        return (
+            etablissements.find((e) => e.id === selectedEtabId) ||
+            etablissements[0]
+        );
     }, [etablissements, selectedEtabId]);
+
+    // Année scolaire active (repli si la liste d'inscriptions filtrée est vide)
+    const activeAnneeNom = useMemo(() => {
+        const found =
+            anneesScolaires.find((a) => a.id === selectedAnneeId) ||
+            anneesScolaires[0];
+        return found?.nom || found?.code || '';
+    }, [anneesScolaires, selectedAnneeId]);
 
     // Liste aplatie de toutes les classes de l'établissement actif pour le filtre
     const classesList = useMemo(() => {
@@ -117,9 +179,22 @@ export default function CartesScolairesIndex({
     }, [activeEtablissement]);
 
     /**
-     * Applique les filtres en rechargeant la page via Inertia.
+     * Applique les filtres en rechargeant la page via Inertia et réinitialise la sélection
+     * afin d'éviter d'imprimer accidentellement des élèves masqués d'une autre classe.
+     *
+     * @param {Partial<CartesScolairesPageProps['filters']>} newFilters Filtres mis à jour.
      */
     const handleFilterChange = (newFilters: Partial<typeof filters>) => {
+        setRowSelection({});
+
+        if (newFilters.classe_id) {
+            setHighlightClassFilter(false);
+            if (highlightTimerRef.current !== null) {
+                window.clearTimeout(highlightTimerRef.current);
+                highlightTimerRef.current = null;
+            }
+        }
+
         router.get(
             '/administration/eleves/cartes-scolaires',
             {
@@ -131,81 +206,248 @@ export default function CartesScolairesIndex({
             {
                 preserveState: true,
                 preserveScroll: true,
-            }
+            },
         );
     };
 
     /**
-     * Identifiants des inscriptions actuellement cochées dans le tableau TanStack.
+     * Identifiants valides des inscriptions actuellement cochées dans la liste affichée.
      */
     const selectedIds = useMemo(() => {
+        const visibleIds = new Set(inscriptions.map((i) => i.id));
         return Object.keys(rowSelection)
             .filter((key) => rowSelection[key])
-            .map((key) => Number(key));
-    }, [rowSelection]);
+            .map((key) => Number(key))
+            .filter((id) => visibleIds.has(id));
+    }, [rowSelection, inscriptions]);
 
     /**
-     * Lance l'impression en masse des planches A4 (Recto, Verso ou Alterné) via formulaire POST dynamique.
-     *
-     * @param face Mode d'impression ('recto', 'verso', 'recto_verso')
+     * Met temporairement en évidence le sélecteur de classe pour guider l'utilisateur.
      */
-    const handlePrintPlanche = (face: 'recto' | 'verso' | 'recto_verso') => {
-        const idsToPrint = selectedIds.length > 0 ? selectedIds : inscriptions.map((i) => i.id);
+    const focusClassSelectorHint = () => {
+        setHighlightClassFilter(true);
+        classFilterRef.current?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+        });
 
-        if (idsToPrint.length === 0) {
-            toast.error('Aucun élève disponible pour l’impression des cartes scolaires.', {
-                position: 'top-right',
-            });
+        if (highlightTimerRef.current !== null) {
+            window.clearTimeout(highlightTimerRef.current);
+        }
+        highlightTimerRef.current = window.setTimeout(() => {
+            setHighlightClassFilter(false);
+            highlightTimerRef.current = null;
+        }, 3500);
+    };
+
+    /**
+     * Génère et ouvre le PDF des planches A4 (10 cartes/page : 2 × 5) via `fetch` afin de :
+     * - Bloquer proprement l'impression si aucune classe ni aucun élève n'est sélectionné ;
+     * - Vérifier la limite maximale par lot (`maxCardsPerBatch`) avant l'appel serveur ;
+     * - Éviter les échecs silencieux en n'affichant le toast vert de succès qu'une fois
+     *   le flux `application/pdf` réellement renvoyé par DomPDF.
+     *
+     * @param {'recto' | 'verso' | 'recto_verso'} face Mode d'impression demandé.
+     */
+    const handlePrintPlanche = async (
+        face: 'recto' | 'verso' | 'recto_verso',
+    ) => {
+        if (printingFace !== null) {
             return;
         }
 
-        // Création d'un formulaire temporaire pour ouvrir le flux PDF DomPDF dans un nouvel onglet
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = '/administration/eleves/cartes-scolaires/imprimer-planche';
-        form.target = '_blank';
+        // Garde-fou métier : interdit le lancement « tout établissement » sans classe ni élève coché
+        if (!hasSelectedClass && selectedIds.length === 0) {
+            focusClassSelectorHint();
+            toast.warning(
+                'Veuillez sélectionner une classe (ou cocher des élèves dans le tableau) avant de générer une planche PDF.',
+                {
+                    position: 'top-right',
+                    duration: 5000,
+                },
+            );
+            return;
+        }
 
-        // Token CSRF Laravel résolu depuis plusieurs sources fiables (balise meta, cookie XSRF ou props Inertia)
-        let csrfToken = (document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement)?.content;
-        if (!csrfToken) {
-            const match = document.cookie.match(new RegExp('(^|;\\s*)XSRF-TOKEN=([^;]*)'));
-            if (match && match[2]) {
-                csrfToken = decodeURIComponent(match[2]);
+        const idsToPrint =
+            selectedIds.length > 0
+                ? selectedIds
+                : inscriptions.map((i) => i.id);
+
+        if (idsToPrint.length === 0) {
+            toast.error(
+                'Aucun élève disponible pour l’impression des cartes scolaires.',
+                {
+                    position: 'top-right',
+                },
+            );
+            return;
+        }
+
+        if (idsToPrint.length > maxCardsPerBatch) {
+            const maxSheets = Math.floor(maxCardsPerBatch / 10);
+            toast.warning(
+                `Maximum ${maxCardsPerBatch} cartes par génération PDF (${maxSheets} planches A4). Cette sélection en contient ${idsToPrint.length} : cochez les élèves par lots.`,
+                {
+                    position: 'top-right',
+                    duration: 6000,
+                },
+            );
+            return;
+        }
+
+        // Ouvre l'onglet de destination de façon synchrone dans le clic (évite le blocage des pop-ups)
+        const previewTab = window.open('about:blank', '_blank');
+        if (previewTab?.document?.body) {
+            previewTab.document.title = 'Génération de la planche PDF…';
+            const loadingText = previewTab.document.createElement('p');
+            loadingText.textContent = `Génération de la planche A4 en cours pour ${idsToPrint.length} élève(s)… Veuillez patienter.`;
+            loadingText.style.fontFamily =
+                'system-ui, -apple-system, sans-serif';
+            loadingText.style.fontSize = '14px';
+            loadingText.style.color = '#334155';
+            loadingText.style.padding = '32px';
+            loadingText.style.textAlign = 'center';
+            previewTab.document.body.appendChild(loadingText);
+        }
+
+        const faceLabel =
+            face === 'recto'
+                ? 'Recto'
+                : face === 'verso'
+                  ? 'Verso'
+                  : 'Recto-Verso alternés';
+
+        // Résolution propre des jetons CSRF Laravel (balise meta / props Inertia / cookie XSRF)
+        const headers: Record<string, string> = {
+            'Content-Type': 'application/json',
+            Accept: 'application/pdf, application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+        };
+
+        const metaCsrf = (
+            document.querySelector('meta[name="csrf-token"]') as HTMLMetaElement
+        )?.content;
+        const propCsrf = (pageProps as Record<string, unknown>)?.csrf_token;
+        if (metaCsrf) {
+            headers['X-CSRF-TOKEN'] = metaCsrf;
+        } else if (typeof propCsrf === 'string' && propCsrf !== '') {
+            headers['X-CSRF-TOKEN'] = propCsrf;
+        } else {
+            const xsrfMatch = document.cookie.match(
+                /(^|;\s*)XSRF-TOKEN=([^;]*)/,
+            );
+            if (xsrfMatch?.[2]) {
+                headers['X-XSRF-TOKEN'] = decodeURIComponent(xsrfMatch[2]);
             }
         }
-        if (!csrfToken && (pageProps as any)?.csrf_token) {
-            csrfToken = (pageProps as any).csrf_token;
+
+        setPrintingFace(face);
+
+        try {
+            const response = await fetch(
+                '/administration/eleves/cartes-scolaires/imprimer-planche',
+                {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers,
+                    body: JSON.stringify({
+                        face,
+                        inscription_ids: idsToPrint,
+                    }),
+                },
+            );
+
+            const contentType = response.headers.get('content-type') || '';
+
+            if (!response.ok || !contentType.includes('application/pdf')) {
+                if (previewTab && !previewTab.closed) {
+                    previewTab.close();
+                }
+
+                let errorMessage =
+                    response.status === 419
+                        ? 'Votre session a expiré. Actualisez la page puis réessayez.'
+                        : 'Impossible de générer la planche PDF. Veuillez vérifier votre sélection et réessayer.';
+
+                if (contentType.includes('application/json')) {
+                    const payload = (await response
+                        .json()
+                        .catch(() => null)) as {
+                        message?: string;
+                        errors?: Record<string, string[]>;
+                    } | null;
+                    const firstValidationError = payload?.errors
+                        ? Object.values(payload.errors).flat()[0]
+                        : undefined;
+                    if (firstValidationError) {
+                        errorMessage = firstValidationError;
+                    } else if (payload?.message) {
+                        errorMessage = payload.message;
+                    }
+                }
+
+                toast.error(errorMessage, {
+                    position: 'top-right',
+                    duration: 6000,
+                });
+                return;
+            }
+
+            const pdfBlob = await response.blob();
+            const blobUrl = URL.createObjectURL(pdfBlob);
+
+            if (previewTab && !previewTab.closed) {
+                previewTab.opener = null;
+                previewTab.location.href = blobUrl;
+            } else {
+                // Repli automatique en téléchargement direct si les pop-ups sont bloqués par le navigateur
+                const disposition =
+                    response.headers.get('content-disposition') || '';
+                const filenameMatch = disposition.match(
+                    /filename="?([^";]+)"?/i,
+                );
+                const filename =
+                    filenameMatch?.[1] || `Cartes_Scolaires_${face}.pdf`;
+                const link = document.createElement('a');
+                link.href = blobUrl;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            // Libère l'URL mémoire après chargement du PDF dans l'onglet
+            window.setTimeout(() => URL.revokeObjectURL(blobUrl), 120_000);
+
+            const sheetCount = Math.ceil(idsToPrint.length / 10);
+            const pageCount =
+                face === 'recto_verso' ? sheetCount * 2 : sheetCount;
+
+            toast.success(
+                `Planche A4 ${faceLabel} générée pour ${idsToPrint.length} élève(s) (${pageCount} page(s)).`,
+                {
+                    position: 'top-right',
+                    style: {
+                        backgroundColor: '#10b981',
+                        color: '#ffffff',
+                        border: '1px solid #059669',
+                    },
+                },
+            );
+        } catch {
+            if (previewTab && !previewTab.closed) {
+                previewTab.close();
+            }
+            toast.error(
+                'Erreur réseau lors de la génération du PDF. Vérifiez votre connexion et réessayez.',
+                {
+                    position: 'top-right',
+                },
+            );
+        } finally {
+            setPrintingFace(null);
         }
-
-        if (csrfToken) {
-            const csrfInput = document.createElement('input');
-            csrfInput.type = 'hidden';
-            csrfInput.name = '_token';
-            csrfInput.value = csrfToken;
-            form.appendChild(csrfInput);
-        }
-
-        const faceInput = document.createElement('input');
-        faceInput.type = 'hidden';
-        faceInput.name = 'face';
-        faceInput.value = face;
-        form.appendChild(faceInput);
-
-        idsToPrint.forEach((id) => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = 'inscription_ids[]';
-            input.value = String(id);
-            form.appendChild(input);
-        });
-
-        document.body.appendChild(form);
-        form.submit();
-        document.body.removeChild(form);
-
-        toast.success(`Planche A4 (${face}) générée pour ${idsToPrint.length} élève(s).`, {
-            position: 'top-right',
-        });
     };
 
     /**
@@ -219,9 +461,12 @@ export default function CartesScolairesIndex({
                     <Checkbox
                         checked={
                             table.getIsAllPageRowsSelected() ||
-                            (table.getIsSomePageRowsSelected() && 'indeterminate')
+                            (table.getIsSomePageRowsSelected() &&
+                                'indeterminate')
                         }
-                        onCheckedChange={(val) => table.toggleAllPageRowsSelected(!!val)}
+                        onCheckedChange={(val) =>
+                            table.toggleAllPageRowsSelected(!!val)
+                        }
                         aria-label="Tout sélectionner"
                         className="translate-y-0.5"
                     />
@@ -230,6 +475,7 @@ export default function CartesScolairesIndex({
                     <Checkbox
                         checked={row.getIsSelected()}
                         onCheckedChange={(val) => row.toggleSelected(!!val)}
+                        onClick={(e) => e.stopPropagation()}
                         aria-label="Sélectionner la ligne"
                         className="translate-y-0.5"
                     />
@@ -243,25 +489,57 @@ export default function CartesScolairesIndex({
                 cell: ({ row }) => {
                     const eleve = row.original.eleve;
                     return (
-                        <div className="size-10 rounded-md border border-slate-200 overflow-hidden bg-slate-100 flex items-center justify-center shrink-0">
+                        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-slate-200 bg-slate-100">
                             <EleveAvatar
                                 photoUrl={eleve.photo_url}
                                 alt={eleve.nom}
                                 imgClassName="w-full h-full object-cover"
-                                fallback={<Camera className="size-4 text-slate-400" />}
+                                fallback={
+                                    <Camera className="size-4 text-slate-400" />
+                                }
                             />
                         </div>
                     );
                 },
             },
             {
-                accessorKey: 'eleve.matricule',
+                id: 'matricule',
+                accessorFn: (row) =>
+                    resolveEleveDisplayMatricule(
+                        row.eleve,
+                        row.eleve.matricule,
+                    ),
                 header: 'Matricule',
-                cell: ({ row }) => (
-                    <span className="font-mono text-xs font-bold text-rose-600">
-                        {row.original.eleve.matricule}
-                    </span>
-                ),
+                cell: ({ row }) => {
+                    const eleve = row.original.eleve;
+                    const displayMatricule = resolveEleveDisplayMatricule(
+                        eleve,
+                        eleve.matricule,
+                    );
+                    const hasNational =
+                        Boolean(eleve.matricule_national?.trim()) &&
+                        displayMatricule !== eleve.matricule.trim();
+
+                    return (
+                        <div className="leading-tight">
+                            <span
+                                className="font-mono text-xs font-bold text-rose-600"
+                                title={
+                                    hasNational
+                                        ? 'Matricule national (affiché en priorité sur la carte scolaire)'
+                                        : 'Matricule interne SYGES'
+                                }
+                            >
+                                {displayMatricule}
+                            </span>
+                            {hasNational && (
+                                <div className="text-muted-foreground mt-0.5 font-mono text-[10px]">
+                                    Int. : {eleve.matricule}
+                                </div>
+                            )}
+                        </div>
+                    );
+                },
             },
             {
                 accessorKey: 'eleve.nom',
@@ -270,11 +548,14 @@ export default function CartesScolairesIndex({
                     const e = row.original.eleve;
                     return (
                         <div>
-                            <div className="font-semibold text-foreground leading-snug">
+                            <div className="text-foreground leading-snug font-semibold">
                                 {e.nom} {e.prenom || ''}
                             </div>
-                            <div className="text-[11px] text-muted-foreground">
-                                Né(e) le {formatDate(e.date_naissance)} {e.lieu_naissance ? `à ${e.lieu_naissance}` : ''}
+                            <div className="text-muted-foreground text-[11px]">
+                                Né(e) le {formatDate(e.date_naissance)}{' '}
+                                {e.lieu_naissance
+                                    ? `à ${e.lieu_naissance}`
+                                    : ''}
                             </div>
                         </div>
                     );
@@ -284,14 +565,22 @@ export default function CartesScolairesIndex({
                 accessorKey: 'classe.nom',
                 header: 'Classe',
                 cell: ({ row }) => (
-                    <Badge variant="outline" className="font-semibold bg-blue-50/50 text-blue-700 border-blue-200">
-                        {row.original.classe?.nom || 'N/A'}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-1">
+                        <Badge
+                            variant="outline"
+                            className="border-sky-200 bg-sky-50/60 font-semibold text-sky-800"
+                        >
+                            {row.original.classe?.nom || 'N/A'}
+                        </Badge>
+                        <span className="text-[10px] font-bold text-slate-500 uppercase">
+                            {row.original.langue_carte === 'en' ? 'EN' : 'FR'}
+                        </span>
+                    </div>
                 ),
             },
             {
                 id: 'status_photo',
-                header: 'Photo',
+                header: 'Statut',
                 cell: ({ row }) => {
                     const hasPhoto = !emptyCheck(row.original.eleve.photo_url);
                     return hasPhoto ? (
@@ -314,12 +603,15 @@ export default function CartesScolairesIndex({
                     const insc = row.original;
                     const isSelected = previewInscription?.id === insc.id;
                     return (
-                        <div className="flex items-center gap-1.5">
+                        <div
+                            className="flex items-center gap-1.5"
+                            onClick={(e) => e.stopPropagation()}
+                        >
                             <Button
                                 size="sm"
                                 variant={isSelected ? 'default' : 'outline'}
-                                className="h-7 text-xs gap-1"
-                                onClick={() => setPreviewInscription(insc)}
+                                className="h-7 cursor-pointer gap-1 text-xs"
+                                onClick={() => setPreviewId(insc.id)}
                             >
                                 <Eye className="size-3.5" />
                                 <span>Aperçu</span>
@@ -327,7 +619,7 @@ export default function CartesScolairesIndex({
                             <Button
                                 size="sm"
                                 variant="ghost"
-                                className="h-7 text-xs text-sky-600 hover:bg-sky-50"
+                                className="h-7 text-xs text-sky-700 hover:bg-sky-50"
                                 asChild
                             >
                                 <a
@@ -335,7 +627,7 @@ export default function CartesScolairesIndex({
                                     target="_blank"
                                     rel="noreferrer"
                                 >
-                                    <FileDown className="size-3.5 mr-1" />
+                                    <FileDown className="mr-1 size-3.5" />
                                     PDF
                                 </a>
                             </Button>
@@ -344,11 +636,11 @@ export default function CartesScolairesIndex({
                 },
             },
         ],
-        [previewInscription]
+        [previewInscription],
     );
 
     /**
-     * Initialisation de l'instance TanStack Table.
+     * Initialisation de l'instance TanStack Table (10 lignes par page = 1 planche A4).
      */
     const table = useReactTable({
         data: inscriptions,
@@ -370,17 +662,30 @@ export default function CartesScolairesIndex({
         },
     });
 
+    // Statuts d'authenticité configurés sur le campus actif
+    const hasCachet = Boolean(activeEtablissement?.cachet_path);
+    const cachetActiveOnCards =
+        hasCachet && (activeEtablissement?.afficher_cachet_cartes ?? true);
+    const hasSignature = Boolean(activeEtablissement?.signature_chef_path);
+    const signatureActiveOnCards =
+        hasSignature &&
+        (activeEtablissement?.afficher_signature_cartes ?? true);
+
     return (
         <>
             <Head title="Générateur de Cartes Scolaires & Badges" />
 
-            {/* Conteneur principal plein écran avec espacement adaptatif et débordement maîtrisé */}
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8 min-w-0 w-full">
-                {/* En-tête de page & navigation */}
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="flex h-full w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
+                {/* En-tête de page & actions principales */}
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div>
-                        <div className="flex items-center gap-2 mb-1">
-                            <Button variant="ghost" size="sm" asChild className="h-8 px-2 gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+                        <div className="mb-1 flex items-center gap-2">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                asChild
+                                className="text-muted-foreground hover:text-foreground h-8 gap-1.5 px-2 text-xs"
+                            >
                                 <Link href="/administration/eleves">
                                     <ArrowLeft className="size-3.5" />
                                     Retour à la Base Élèves
@@ -388,228 +693,447 @@ export default function CartesScolairesIndex({
                             </Button>
                         </div>
                         <div className="flex items-center gap-2.5">
-                            <div className="p-2.5 rounded-xl bg-linear-to-br from-teal-600 to-blue-700 text-white shadow-md shadow-teal-500/20 shrink-0">
+                            <div className="shrink-0 rounded-xl bg-linear-to-br from-sky-600 to-teal-700 p-2.5 text-white shadow-md shadow-sky-500/20">
                                 <CreditCard className="size-6" />
                             </div>
                             <div>
-                                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
-                                    Cartes d'Identité Scolaires
+                                <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl lg:text-3xl">
+                                    Cartes d’Identité Scolaires
                                 </h1>
-                                <p className="text-xs sm:text-sm text-muted-foreground">
-                                    Badges officiels bilingues avec photos numériques, QR code de contrôle et planches A4 prêtes pour massicot.
+                                <p className="text-muted-foreground text-xs sm:text-sm">
+                                    Modèle officiel uniforme SYGES, planches A4
+                                    de 10 cartes prêtes pour massicot et
+                                    contrôle par QR code.
                                 </p>
                             </div>
                         </div>
                     </div>
 
-                    {/* Actions d'impression globales */}
-                    <div className="flex items-center gap-2 flex-wrap w-full lg:w-auto">
+                    {/* Bouton de configuration + actions d'impression PDF */}
+                    <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
+                        {canConfigureCard && activeEtablissement && (
+                            <Button
+                                variant="outline"
+                                onClick={() => setConfigOpen(true)}
+                                className="h-9 cursor-pointer gap-2 border-slate-300 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                            >
+                                <Settings2 className="size-4 text-sky-600" />
+                                <span>Cachet, signature & style</span>
+                            </Button>
+                        )}
+
                         <Button
                             variant="outline"
-                            onClick={() => handlePrintPlanche('recto')}
-                            className="gap-2 h-9 text-xs font-semibold border-sky-300 text-sky-700 hover:bg-sky-50"
+                            disabled={printingFace !== null}
+                            onClick={() => void handlePrintPlanche('recto')}
+                            className="h-9 cursor-pointer gap-2 border-sky-300 text-xs font-semibold text-sky-700 hover:bg-sky-50"
+                            title={
+                                !hasSelectedClass && selectedIds.length === 0
+                                    ? 'Sélectionnez d’abord une classe ou cochez des élèves'
+                                    : 'Générer les planches A4 Recto (10 cartes/page)'
+                            }
                         >
-                            <Printer className="size-4" />
-                            <span>Imprimer Planche Recto (A4)</span>
+                            {printingFace === 'recto' ? (
+                                <Loader2 className="size-4 animate-spin" />
+                            ) : (
+                                <Printer className="size-4" />
+                            )}
+                            <span>
+                                {printingFace === 'recto'
+                                    ? 'Génération…'
+                                    : 'Planche Recto (A4)'}
+                            </span>
                         </Button>
 
                         <Button
                             variant="outline"
-                            onClick={() => handlePrintPlanche('verso')}
-                            className="gap-2 h-9 text-xs font-semibold border-teal-300 text-teal-700 hover:bg-teal-50"
+                            disabled={printingFace !== null}
+                            onClick={() => void handlePrintPlanche('verso')}
+                            className="h-9 cursor-pointer gap-2 border-teal-300 text-xs font-semibold text-teal-700 hover:bg-teal-50"
+                            title={
+                                !hasSelectedClass && selectedIds.length === 0
+                                    ? 'Sélectionnez d’abord une classe ou cochez des élèves'
+                                    : 'Générer les planches A4 Verso en miroir duplex (10 cartes/page)'
+                            }
                         >
-                            <QrCode className="size-4" />
-                            <span>Imprimer Planche Verso (A4)</span>
+                            {printingFace === 'verso' ? (
+                                <Loader2 className="size-4 animate-spin" />
+                            ) : (
+                                <QrCode className="size-4" />
+                            )}
+                            <span>
+                                {printingFace === 'verso'
+                                    ? 'Génération…'
+                                    : 'Planche Verso (A4)'}
+                            </span>
                         </Button>
 
                         <Button
-                            onClick={() => handlePrintPlanche('recto_verso')}
-                            className="gap-2 h-9 text-xs font-semibold bg-linear-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white shadow-sm"
+                            disabled={printingFace !== null}
+                            onClick={() =>
+                                void handlePrintPlanche('recto_verso')
+                            }
+                            className="h-9 cursor-pointer gap-2 bg-linear-to-r from-teal-600 to-emerald-600 text-xs font-semibold text-white shadow-sm hover:from-teal-700 hover:to-emerald-700"
+                            title={
+                                !hasSelectedClass && selectedIds.length === 0
+                                    ? 'Sélectionnez d’abord une classe ou cochez des élèves'
+                                    : 'Générer les planches A4 Recto et Verso alternés (10 cartes/page)'
+                            }
                         >
-                            <ArrowLeftRight className="size-4" />
-                            <span>Recto & Verso Alternés</span>
+                            {printingFace === 'recto_verso' ? (
+                                <Loader2 className="size-4 animate-spin" />
+                            ) : (
+                                <ArrowLeftRight className="size-4" />
+                            )}
+                            <span>
+                                {printingFace === 'recto_verso'
+                                    ? 'Génération…'
+                                    : 'Recto & Verso Alternés'}
+                            </span>
                         </Button>
                     </div>
                 </div>
 
-                {/* 4 Cartes Supérieures KPI de Couverture */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* 4 Cartes KPI de couverture */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <Card className="border-slate-200 shadow-sm">
-                        <CardContent className="p-4 flex items-center justify-between">
+                        <CardContent className="flex items-center justify-between p-4">
                             <div>
-                                <p className="text-xs font-medium text-muted-foreground">Élèves Inscrits</p>
-                                <p className="text-2xl font-bold text-foreground mt-1">{stats.total_inscrits}</p>
-                                <p className="text-[11px] text-muted-foreground mt-0.5">Année active</p>
+                                <p className="text-muted-foreground text-xs font-medium">
+                                    Élèves Inscrits
+                                </p>
+                                <p className="text-foreground mt-1 text-2xl font-bold">
+                                    {stats.total_inscrits}
+                                </p>
+                                <p className="text-muted-foreground mt-0.5 text-[11px]">
+                                    {Math.ceil(stats.total_inscrits / 10) || 0}{' '}
+                                    planche(s) A4 (10/page)
+                                </p>
                             </div>
-                            <div className="p-3 rounded-xl bg-blue-50 text-blue-600">
+                            <div className="rounded-xl bg-sky-50 p-3 text-sky-600">
                                 <Users className="size-5" />
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-slate-200 shadow-sm">
-                        <CardContent className="p-4 flex items-center justify-between">
+                        <CardContent className="flex items-center justify-between p-4">
                             <div>
-                                <p className="text-xs font-medium text-muted-foreground">Avec Photo Numérique</p>
-                                <p className="text-2xl font-bold text-emerald-600 mt-1">
+                                <p className="text-muted-foreground text-xs font-medium">
+                                    Avec Photo Numérique
+                                </p>
+                                <p className="mt-1 text-2xl font-bold text-emerald-600">
                                     {stats.total_avec_photo}
                                 </p>
-                                <p className="text-[11px] text-emerald-600/80 font-medium mt-0.5">Badges prêts</p>
+                                <p className="mt-0.5 text-[11px] font-medium text-emerald-600/80">
+                                    Badges prêts
+                                </p>
                             </div>
-                            <div className="p-3 rounded-xl bg-emerald-50 text-emerald-600">
+                            <div className="rounded-xl bg-emerald-50 p-3 text-emerald-600">
                                 <CheckCircle2 className="size-5" />
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-slate-200 shadow-sm">
-                        <CardContent className="p-4 flex items-center justify-between">
+                        <CardContent className="flex items-center justify-between p-4">
                             <div>
-                                <p className="text-xs font-medium text-muted-foreground">Sans Photo</p>
-                                <p className="text-2xl font-bold text-amber-600 mt-1">
+                                <p className="text-muted-foreground text-xs font-medium">
+                                    Sans Photo
+                                </p>
+                                <p className="mt-1 text-2xl font-bold text-amber-600">
                                     {stats.total_sans_photo}
                                 </p>
-                                <p className="text-[11px] text-amber-600/80 font-medium mt-0.5">À compléter</p>
+                                <p className="mt-0.5 text-[11px] font-medium text-amber-600/80">
+                                    À compléter
+                                </p>
                             </div>
-                            <div className="p-3 rounded-xl bg-amber-50 text-amber-600">
+                            <div className="rounded-xl bg-amber-50 p-3 text-amber-600">
                                 <AlertCircle className="size-5" />
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-slate-200 shadow-sm">
-                        <CardContent className="p-4 flex items-center justify-between">
-                            <div className="flex-1 mr-3">
-                                <p className="text-xs font-medium text-muted-foreground">Taux de Couverture</p>
-                                <p className="text-2xl font-bold text-teal-600 mt-1 tabular-nums">
+                        <CardContent className="flex items-center justify-between p-4">
+                            <div className="mr-3 flex-1">
+                                <p className="text-muted-foreground text-xs font-medium">
+                                    Taux de Couverture
+                                </p>
+                                <p className="mt-1 text-2xl font-bold text-teal-600 tabular-nums">
                                     {stats.taux_couverture_photo}%
                                 </p>
-                                <div className="w-full bg-slate-100 h-1.5 rounded-full mt-2 overflow-hidden">
+                                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                                     <div
-                                        className="bg-teal-600 h-full rounded-full transition-all duration-500"
-                                        style={{ width: `${stats.taux_couverture_photo}%` }}
+                                        className="h-full rounded-full bg-teal-600 transition-all duration-500"
+                                        style={{
+                                            width: `${stats.taux_couverture_photo}%`,
+                                        }}
                                     />
                                 </div>
                             </div>
-                            <div className="p-3 rounded-xl bg-teal-50 text-teal-600 shrink-0">
+                            <div className="shrink-0 rounded-xl bg-teal-50 p-3 text-teal-600">
                                 <Camera className="size-5" />
                             </div>
                         </CardContent>
                     </Card>
                 </div>
 
-                {/* Grille Principale : Tableau à Gauche + Prévisualisation 3D à Droite */}
-                <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-                    {/* Colonne Tableau TanStack (7 / 12) */}
-                    <div className="xl:col-span-7 flex flex-col gap-4">
+                {/* Grille Principale : Tableau TanStack (7/12) + Aperçu Fidèle PDF (5/12) */}
+                <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
+                    {/* Colonne Tableau TanStack */}
+                    <div className="flex min-w-0 flex-col gap-4 xl:col-span-7">
                         {/* Barre des Filtres */}
                         <Card className="border-slate-200 shadow-sm">
-                            <CardContent className="p-4 flex flex-col md:flex-row gap-3 items-center">
-                                {/* Sélecteur de Classe avec recherche */}
-                                <div className="w-full md:w-64 min-w-0">
+                            <CardContent className="flex flex-col items-center gap-3 p-4 md:flex-row">
+                                <div
+                                    ref={classFilterRef}
+                                    className={`w-full min-w-0 rounded-md transition-all md:w-64 ${
+                                        highlightClassFilter
+                                            ? 'ring-2 ring-amber-500 ring-offset-2'
+                                            : ''
+                                    }`}
+                                >
                                     <SearchableSelect
                                         options={[
-                                            { value: '', label: 'Toutes les classes' },
+                                            {
+                                                value: '',
+                                                label: 'Toutes les classes',
+                                            },
                                             ...classesList.map((c) => ({
                                                 value: String(c.id),
-                                                label: c.niveauNom ? `${c.nom} (${c.niveauNom})` : c.nom,
+                                                label: c.niveauNom
+                                                    ? `${c.nom} (${c.niveauNom})`
+                                                    : c.nom,
                                                 group: c.niveauNom || 'Classes',
                                             })),
                                         ]}
                                         value={filters.classe_id || ''}
-                                        onValueChange={(val) => handleFilterChange({ classe_id: val })}
+                                        onValueChange={(val) =>
+                                            handleFilterChange({
+                                                classe_id: val,
+                                            })
+                                        }
                                         placeholder="Toutes les classes"
                                         searchPlaceholder="Rechercher une classe..."
                                         emptyMessage="Aucune classe trouvée pour"
-                                        className="h-9 text-xs bg-background"
+                                        className="bg-background h-9 text-xs"
                                     />
                                 </div>
 
-                                {/* Filtre Photo */}
                                 <div className="w-full md:w-44">
                                     <select
                                         value={filters.has_photo || 'all'}
-                                        onChange={(e) => handleFilterChange({ has_photo: e.target.value })}
-                                        className="w-full h-9 rounded-md border border-input bg-background px-3 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ring"
+                                        onChange={(e) =>
+                                            handleFilterChange({
+                                                has_photo: e.target.value,
+                                            })
+                                        }
+                                        className="border-input bg-background focus:ring-ring h-9 w-full rounded-md border px-3 text-xs font-medium focus:ring-2 focus:outline-none"
                                     >
-                                        <option value="all">Toutes les photos</option>
-                                        <option value="with_photo">Avec photo uniquement</option>
-                                        <option value="without_photo">Sans photo uniquement</option>
+                                        <option value="all">
+                                            Toutes les photos
+                                        </option>
+                                        <option value="with_photo">
+                                            Avec photo uniquement
+                                        </option>
+                                        <option value="without_photo">
+                                            Sans photo uniquement
+                                        </option>
                                     </select>
                                 </div>
 
-                                {/* Recherche Textuelle */}
-                                <div className="w-full md:flex-1 relative">
-                                    <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+                                <div className="relative w-full md:flex-1">
+                                    <Search className="text-muted-foreground absolute top-2.5 left-2.5 size-4" />
                                     <Input
-                                        placeholder="Rechercher par nom, matricule..."
+                                        placeholder="Rechercher par nom, mat. national ou interne..."
                                         value={filters.search || ''}
-                                        onChange={(e) => handleFilterChange({ search: e.target.value })}
-                                        className="pl-8 h-9 text-xs"
+                                        onChange={(e) =>
+                                            handleFilterChange({
+                                                search: e.target.value,
+                                            })
+                                        }
+                                        className="h-9 pl-8 text-xs"
                                     />
                                 </div>
                             </CardContent>
                         </Card>
 
-                        {/* Bandeau d'Actions groupées lorsque des lignes sont cochées */}
-                        {selectedIds.length > 0 && (
-                            <div className="flex items-center justify-between p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-950">
-                                <span className="text-xs font-semibold flex items-center gap-2">
-                                    <Check className="size-4 text-blue-600" />
-                                    {selectedIds.length} élève(s) sélectionné(s) sur cette page
+                        {/* Indication claire lorsqu'aucune classe ni aucun élève n'est sélectionné */}
+                        {!hasSelectedClass && selectedIds.length === 0 && (
+                            <div
+                                className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs transition-colors ${
+                                    highlightClassFilter
+                                        ? 'border-amber-400 bg-amber-50 font-semibold text-amber-900'
+                                        : 'border-slate-200 bg-slate-50 text-slate-600'
+                                }`}
+                            >
+                                <AlertCircle
+                                    className={`size-4 shrink-0 ${
+                                        highlightClassFilter
+                                            ? 'text-amber-600'
+                                            : 'text-sky-600'
+                                    }`}
+                                />
+                                <span>
+                                    Pour imprimer une planche A4, sélectionnez
+                                    d’abord une{' '}
+                                    <strong className="font-semibold">
+                                        classe
+                                    </strong>{' '}
+                                    ci-dessus ou{' '}
+                                    <strong className="font-semibold">
+                                        cochez des élèves
+                                    </strong>{' '}
+                                    dans le tableau (max. {maxCardsPerBatch}{' '}
+                                    cartes par PDF).
                                 </span>
-                                <div className="flex items-center gap-2">
+                            </div>
+                        )}
+
+                        {/* Bandeau d'actions groupées */}
+                        {selectedIds.length > 0 && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-200 bg-sky-50 p-3 text-sky-950">
+                                <span className="flex items-center gap-2 text-xs font-semibold">
+                                    <Check className="size-4 text-sky-600" />
+                                    {selectedIds.length} élève(s) sélectionné(s)
+                                </span>
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={printingFace !== null}
+                                        className="h-7 cursor-pointer gap-1 border-sky-300 bg-white text-xs text-sky-800 hover:bg-sky-100"
+                                        onClick={() =>
+                                            void handlePrintPlanche('recto')
+                                        }
+                                    >
+                                        {printingFace === 'recto' ? (
+                                            <Loader2 className="size-3.5 animate-spin" />
+                                        ) : (
+                                            <Printer className="size-3.5" />
+                                        )}
+                                        Recto
+                                    </Button>
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        disabled={printingFace !== null}
+                                        className="h-7 cursor-pointer gap-1 border-teal-300 bg-white text-xs text-teal-800 hover:bg-teal-100"
+                                        onClick={() =>
+                                            void handlePrintPlanche('verso')
+                                        }
+                                    >
+                                        {printingFace === 'verso' ? (
+                                            <Loader2 className="size-3.5 animate-spin" />
+                                        ) : (
+                                            <QrCode className="size-3.5" />
+                                        )}
+                                        Verso
+                                    </Button>
                                     <Button
                                         size="sm"
                                         variant="default"
-                                        className="h-7 text-xs bg-blue-600 hover:bg-blue-700 gap-1.5"
-                                        onClick={() => handlePrintPlanche('recto')}
+                                        disabled={printingFace !== null}
+                                        className="h-7 cursor-pointer gap-1 bg-sky-600 text-xs hover:bg-sky-700"
+                                        onClick={() =>
+                                            void handlePrintPlanche(
+                                                'recto_verso',
+                                            )
+                                        }
                                     >
-                                        <Printer className="size-3.5" />
-                                        Imprimer Planche Sélectionnée
+                                        {printingFace === 'recto_verso' ? (
+                                            <Loader2 className="size-3.5 animate-spin" />
+                                        ) : (
+                                            <ArrowLeftRight className="size-3.5" />
+                                        )}
+                                        Recto-Verso
                                     </Button>
                                 </div>
                             </div>
                         )}
 
                         {/* Tableau TanStack Table */}
-                        <Card className="border-slate-200 shadow-sm overflow-hidden">
+                        <Card className="overflow-hidden border-slate-200 shadow-sm">
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse text-xs">
+                                <table className="w-full border-collapse text-left text-xs">
                                     <thead>
-                                        {table.getHeaderGroups().map((headerGroup) => (
-                                            <tr key={headerGroup.id} className="border-b border-border bg-muted/40 font-semibold text-muted-foreground">
-                                                {headerGroup.headers.map((header) => (
-                                                    <th key={header.id} className="px-3 py-2.5">
-                                                        {header.isPlaceholder
-                                                            ? null
-                                                            : flexRender(header.column.columnDef.header, header.getContext())}
-                                                    </th>
-                                                ))}
-                                            </tr>
-                                        ))}
-                                    </thead>
-                                    <tbody className="divide-y divide-border">
-                                        {table.getRowModel().rows.length > 0 ? (
-                                            table.getRowModel().rows.map((row) => (
+                                        {table
+                                            .getHeaderGroups()
+                                            .map((headerGroup) => (
                                                 <tr
-                                                    key={row.id}
-                                                    className={`hover:bg-muted/30 transition-colors cursor-pointer ${
-                                                        previewInscription?.id === row.original.id ? 'bg-blue-50/60' : ''
-                                                    }`}
-                                                    onClick={() => setPreviewInscription(row.original)}
+                                                    key={headerGroup.id}
+                                                    className="border-border bg-muted/40 text-muted-foreground border-b font-semibold"
                                                 >
-                                                    {row.getVisibleCells().map((cell) => (
-                                                        <td key={cell.id} className="px-3 py-2">
-                                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                                        </td>
-                                                    ))}
+                                                    {headerGroup.headers.map(
+                                                        (header) => (
+                                                            <th
+                                                                key={header.id}
+                                                                className="px-3 py-2.5"
+                                                            >
+                                                                {header.isPlaceholder
+                                                                    ? null
+                                                                    : flexRender(
+                                                                          header
+                                                                              .column
+                                                                              .columnDef
+                                                                              .header,
+                                                                          header.getContext(),
+                                                                      )}
+                                                            </th>
+                                                        ),
+                                                    )}
                                                 </tr>
-                                            ))
+                                            ))}
+                                    </thead>
+                                    <tbody className="divide-border divide-y">
+                                        {table.getRowModel().rows.length > 0 ? (
+                                            table
+                                                .getRowModel()
+                                                .rows.map((row) => (
+                                                    <tr
+                                                        key={row.id}
+                                                        className={`hover:bg-muted/30 cursor-pointer transition-colors ${
+                                                            previewInscription?.id ===
+                                                            row.original.id
+                                                                ? 'bg-sky-50/70'
+                                                                : ''
+                                                        }`}
+                                                        onClick={() =>
+                                                            setPreviewId(
+                                                                row.original.id,
+                                                            )
+                                                        }
+                                                    >
+                                                        {row
+                                                            .getVisibleCells()
+                                                            .map((cell) => (
+                                                                <td
+                                                                    key={
+                                                                        cell.id
+                                                                    }
+                                                                    className="px-3 py-2"
+                                                                >
+                                                                    {flexRender(
+                                                                        cell
+                                                                            .column
+                                                                            .columnDef
+                                                                            .cell,
+                                                                        cell.getContext(),
+                                                                    )}
+                                                                </td>
+                                                            ))}
+                                                    </tr>
+                                                ))
                                         ) : (
                                             <tr>
-                                                <td colSpan={columns.length} className="h-32 text-center text-muted-foreground">
-                                                    Aucun élève ne correspond aux critères de filtre sélectionnés.
+                                                <td
+                                                    colSpan={columns.length}
+                                                    className="text-muted-foreground h-32 text-center"
+                                                >
+                                                    Aucun élève ne correspond
+                                                    aux critères de filtre
+                                                    sélectionnés.
                                                 </td>
                                             </tr>
                                         )}
@@ -617,11 +1141,16 @@ export default function CartesScolairesIndex({
                                 </table>
                             </div>
 
-                            {/* Pagination TanStack */}
-                            <div className="flex items-center justify-between p-3 border-t border-border bg-card">
-                                <div className="text-xs text-muted-foreground">
-                                    {table.getFilteredSelectedRowModel().rows.length} sur{' '}
-                                    {table.getFilteredRowModel().rows.length} ligne(s) sélectionnée(s)
+                            {/* Pagination TanStack Table */}
+                            <div className="border-border bg-card flex items-center justify-between border-t p-3">
+                                <div className="text-muted-foreground text-xs">
+                                    {
+                                        table.getFilteredSelectedRowModel().rows
+                                            .length
+                                    }{' '}
+                                    sur{' '}
+                                    {table.getFilteredRowModel().rows.length}{' '}
+                                    ligne(s) sélectionnée(s)
                                 </div>
                                 <div className="flex items-center gap-1.5">
                                     <Button
@@ -629,7 +1158,7 @@ export default function CartesScolairesIndex({
                                         size="sm"
                                         onClick={() => table.setPageIndex(0)}
                                         disabled={!table.getCanPreviousPage()}
-                                        className="size-7 p-0"
+                                        className="size-7 cursor-pointer p-0"
                                     >
                                         <ChevronsLeft className="size-3.5" />
                                     </Button>
@@ -638,28 +1167,35 @@ export default function CartesScolairesIndex({
                                         size="sm"
                                         onClick={() => table.previousPage()}
                                         disabled={!table.getCanPreviousPage()}
-                                        className="size-7 p-0"
+                                        className="size-7 cursor-pointer p-0"
                                     >
                                         <ChevronLeft className="size-3.5" />
                                     </Button>
-                                    <span className="text-xs px-2 font-medium">
-                                        Page {table.getState().pagination.pageIndex + 1} sur {table.getPageCount() || 1}
+                                    <span className="px-2 text-xs font-medium">
+                                        Page{' '}
+                                        {table.getState().pagination.pageIndex +
+                                            1}{' '}
+                                        sur {table.getPageCount() || 1}
                                     </span>
                                     <Button
                                         variant="outline"
                                         size="sm"
                                         onClick={() => table.nextPage()}
                                         disabled={!table.getCanNextPage()}
-                                        className="size-7 p-0"
+                                        className="size-7 cursor-pointer p-0"
                                     >
                                         <ChevronRight className="size-3.5" />
                                     </Button>
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+                                        onClick={() =>
+                                            table.setPageIndex(
+                                                table.getPageCount() - 1,
+                                            )
+                                        }
                                         disabled={!table.getCanNextPage()}
-                                        className="size-7 p-0"
+                                        className="size-7 cursor-pointer p-0"
                                     >
                                         <ChevronsRight className="size-3.5" />
                                     </Button>
@@ -668,236 +1204,122 @@ export default function CartesScolairesIndex({
                         </Card>
                     </div>
 
-                    {/* Colonne Prévisualisation 3D Interactive (5 / 12) */}
-                    <div className="xl:col-span-5 sticky top-6 flex flex-col gap-4">
-                        <Card className="border-slate-200 shadow-md overflow-hidden bg-slate-50/50">
-                            <CardHeader className="p-4 pb-2 border-b border-border/60">
-                                <div className="flex items-center justify-between">
-                                    <div>
-                                        <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
-                                            <Eye className="size-4 text-blue-600" />
+                    {/* Colonne Aperçu Dynamique HD (miroir 1:1 du PDF généré) */}
+                    <div className="sticky top-6 flex min-w-0 flex-col gap-4 xl:col-span-5">
+                        <Card className="overflow-hidden border-slate-200 bg-slate-50/60 shadow-md">
+                            <CardHeader className="border-border/60 border-b bg-white/80 p-4 pb-3">
+                                <div className="flex items-center justify-between gap-2">
+                                    <div className="min-w-0">
+                                        <CardTitle className="text-foreground flex items-center gap-2 text-base font-bold">
+                                            <Eye className="size-4 shrink-0 text-sky-600" />
                                             Aperçu Dynamique HD
                                         </CardTitle>
                                         <CardDescription className="text-xs">
-                                            Spécimen officiel conforme Collège St Abraham de Foumban
+                                            Rendu fidèle au format PDF imprimé
+                                            (ISO CR-80 : 86 × 53,5 mm)
                                         </CardDescription>
                                     </div>
 
-                                    {/* Bouton de bascule Recto / Verso */}
                                     <Button
                                         size="sm"
                                         variant="outline"
-                                        className="h-8 gap-1.5 text-xs font-semibold shadow-sm"
-                                        onClick={() => setCardSide(cardSide === 'recto' ? 'verso' : 'recto')}
+                                        className="h-8 shrink-0 cursor-pointer gap-1.5 text-xs font-semibold shadow-xs"
+                                        onClick={() =>
+                                            setCardSide(
+                                                cardSide === 'recto'
+                                                    ? 'verso'
+                                                    : 'recto',
+                                            )
+                                        }
                                     >
-                                        <RotateCw className="size-3.5 text-blue-600" />
-                                        <span>Afficher {cardSide === 'recto' ? 'le Verso' : 'le Recto'}</span>
+                                        <RotateCw className="size-3.5 text-sky-600" />
+                                        <span>
+                                            {cardSide === 'recto'
+                                                ? 'Voir Verso'
+                                                : 'Voir Recto'}
+                                        </span>
                                     </Button>
                                 </div>
                             </CardHeader>
 
-                            <CardContent className="p-3 sm:p-6 flex flex-col items-center justify-center min-w-0">
-                                {/* Carte Interactive avec Dimensions Ratio Exact 85.6 x 54 mm et conteneur adaptatif */}
-                                <div className="w-full overflow-x-auto flex justify-center py-2 min-w-0">
-                                    <div
-                                        className="w-85 max-w-full h-53.5 shrink-0 rounded-xl border border-slate-300 bg-white shadow-xl overflow-hidden relative cursor-pointer select-none transition-all duration-300 hover:scale-[1.02]"
-                                        onClick={() => setCardSide(cardSide === 'recto' ? 'verso' : 'recto')}
-                                        title="Cliquez sur la carte pour la retourner"
-                                    >
-                                    {cardSide === 'recto' ? (
-                                        /* RECTO */
-                                        <div className="p-2.5 h-full flex flex-col justify-between text-[7px] leading-tight">
-                                            {/* En-tête Bilingue Officiel */}
-                                            <div className="flex justify-between items-center text-[5.5px] leading-tight text-slate-800 font-bold border-b pb-1">
-                                                <div className="w-[38%] text-left">
-                                                    <div>RÉPUBLIQUE DU CAMEROUN</div>
-                                                    <div className="font-normal italic text-[4.8px] text-slate-500">Paix – Travail – Patrie</div>
-                                                    <div className="truncate">DÉLÉGATION DU CENTRE</div>
-                                                </div>
-                                                <div className="w-1/5 text-center">
-                                                    {(activeEtablissement?.effective_logo || activeEtablissement?.logo) ? (
-                                                        <img
-                                                            src={
-                                                                (activeEtablissement.effective_logo || activeEtablissement.logo)!.startsWith('/')
-                                                                    ? (activeEtablissement.effective_logo || activeEtablissement.logo)!
-                                                                    : `/${activeEtablissement.effective_logo || activeEtablissement.logo}`
-                                                            }
-                                                            alt="Logo"
-                                                            className="size-6 object-contain mx-auto"
-                                                        />
-                                                    ) : (
-                                                        <div className="size-6 rounded-full bg-blue-100 text-blue-700 font-bold flex items-center justify-center mx-auto text-[8px]">
-                                                            ★
-                                                        </div>
-                                                    )}
-                                                </div>
-                                                <div className="w-[38%] text-right">
-                                                    <div>REPUBLIC OF CAMEROON</div>
-                                                    <div className="font-normal italic text-[4.8px] text-slate-500">Peace – Work – Fatherland</div>
-                                                    <div className="truncate">REGIONAL DELEGATION</div>
-                                                </div>
-                                            </div>
-
-                                            {/* Nom de l'école */}
-                                            <div className="text-center font-extrabold text-[8.5px] text-blue-700 uppercase tracking-tight truncate my-0.5">
-                                                {activeEtablissement?.nom || 'COLLÈGE BILINGUE ST ABRAHAM'}
-                                            </div>
-
-                                            {/* Bandeau Titre Tricolore */}
-                                            <div className="flex items-center h-4 rounded bg-sky-100 border border-sky-300 overflow-hidden my-0.5">
-                                                <div className="flex w-6 h-full text-[6px] text-yellow-300 font-bold items-center justify-center">
-                                                    <div className="w-1/3 h-full bg-emerald-600" />
-                                                    <div className="w-1/3 h-full bg-red-600 flex items-center justify-center">★</div>
-                                                    <div className="w-1/3 h-full bg-yellow-400" />
-                                                </div>
-                                                <div className="flex-1 text-center font-black text-[7.5px] text-sky-900 tracking-wider">
-                                                    CARTE D'IDENTITE SCOLAIRE
-                                                </div>
-                                            </div>
-
-                                            {/* Année Scolaire */}
-                                            <div className="text-center font-bold text-red-600 text-[7px]">
-                                                Année Scolaire {previewInscription?.annee_scolaire?.nom || '2025/2026'}
-                                            </div>
-
-                                            {/* Données de l'élève & Photo */}
-                                            <div className="flex gap-2 items-start mt-0.5">
-                                                {/* Photo */}
-                                                <div className="w-15.5 h-19.5 rounded border border-slate-300 bg-slate-100 overflow-hidden shrink-0 flex items-center justify-center shadow-inner">
-                                                    <EleveAvatar
-                                                        photoUrl={previewInscription?.eleve?.photo_url}
-                                                        alt="Élève"
-                                                        imgClassName="w-full h-full object-cover"
-                                                        fallback={<span className="text-[7px] text-slate-400 font-bold">PHOTO</span>}
-                                                    />
-                                                </div>
-
-                                                {/* Données textuelles */}
-                                                <div className="flex-1 text-[6.5px] space-y-0.5">
-                                                    <div className="truncate">
-                                                        <span className="font-bold text-slate-600">Matricule : </span>
-                                                        <span className="font-mono font-bold text-red-600">
-                                                            {previewInscription?.eleve?.matricule || '250111417'}
-                                                        </span>
-                                                    </div>
-                                                    <div className="truncate">
-                                                        <span className="font-bold text-slate-600">Nom : </span>
-                                                        <span className="font-bold text-blue-900">
-                                                            {previewInscription?.eleve?.nom || 'NIEN NTIENGEM'}{' '}
-                                                            {previewInscription?.eleve?.prenom || 'OUTJA JASMIN'}
-                                                        </span>
-                                                    </div>
-                                                    <div className="truncate">
-                                                        <span className="font-bold text-slate-600">Né(e) le : </span>
-                                                        <span>
-                                                            {previewInscription?.eleve?.date_naissance
-                                                                ? formatDate(previewInscription.eleve.date_naissance)
-                                                                : '16/05/2014'}{' '}
-                                                            A {previewInscription?.eleve?.lieu_naissance || 'FOUMBAN'}
-                                                        </span>
-                                                    </div>
-                                                    <div className="truncate">
-                                                        <span className="font-bold text-slate-600">Classe : </span>
-                                                        <span className="font-bold text-red-700">
-                                                            {previewInscription?.classe?.nom || '6 EME'}
-                                                        </span>
-                                                    </div>
-                                                    <div className="truncate">
-                                                        <span className="font-bold text-slate-600">Direction : </span>
-                                                        <span className="text-emerald-700 font-bold">
-                                                            {activeEtablissement?.telephone_1 || '673980799'}
-                                                        </span>
-                                                    </div>
-                                                    <div className="truncate">
-                                                        <span className="font-bold text-slate-600">Sexe : </span>
-                                                        <span className="font-bold text-red-600">
-                                                            {previewInscription?.eleve?.sexe || '--'}
-                                                        </span>
-                                                    </div>
-                                                </div>
-
-                                                {/* Cachet & Signature */}
-                                                <div className="w-14 text-center shrink-0 flex flex-col items-center justify-center">
-                                                    <div className="size-11 rounded-full border border-dashed border-indigo-400 bg-indigo-50/60 flex items-center justify-center text-[4.5px] font-bold text-indigo-700 uppercase leading-tight p-0.5">
-                                                        CACHET
-                                                        <br />
-                                                        DIRECTION
-                                                    </div>
-                                                    <span className="text-[5px] font-bold text-blue-900 mt-0.5 truncate max-w-full">
-                                                        {activeEtablissement?.nom_chef_etablissement || (activeEtablissement as any)?.titre_chef || 'La Direction'}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ) : (
-                                        /* VERSO */
-                                        <div className="p-3 h-full flex flex-col justify-between text-center relative bg-slate-50">
-                                            <div>
-                                                <div className="font-extrabold text-[8.5px] text-blue-700 uppercase truncate">
-                                                    {activeEtablissement?.nom || 'COLLÈGE BILINGUE CATHOLIQUE SAINT ABRAHAM'}
-                                                </div>
-                                                <div className="text-[6.5px] font-bold text-slate-700 mt-0.5">
-                                                    Adresse : {activeEtablissement?.adresse || 'FOUMBAN'} | Tél :{' '}
-                                                    {activeEtablissement?.telephone_1 || '673980799'}
-                                                </div>
-                                            </div>
-
-                                            {/* Logo central & QR Code */}
-                                            <div className="flex items-center justify-around my-2">
-                                                <div className="size-14 flex items-center justify-center">
-                                                    {(activeEtablissement?.effective_logo || activeEtablissement?.logo) ? (
-                                                        <img
-                                                            src={
-                                                                (activeEtablissement.effective_logo || activeEtablissement.logo)!.startsWith('/')
-                                                                    ? (activeEtablissement.effective_logo || activeEtablissement.logo)!
-                                                                    : `/${activeEtablissement.effective_logo || activeEtablissement.logo}`
-                                                            }
-                                                            alt="Logo"
-                                                            className="size-12 object-contain opacity-80"
-                                                        />
-                                                    ) : (
-                                                        <div className="size-12 rounded-full border border-slate-300 flex items-center justify-center text-slate-400 font-bold text-xl">
-                                                            ★
-                                                        </div>
-                                                    )}
-                                                </div>
-
-                                                <div className="flex flex-col items-center">
-                                                    <div className="size-14 p-1 rounded bg-white border border-slate-300 flex items-center justify-center shadow-sm">
-                                                        <QrCode className="size-12 text-slate-900" />
-                                                    </div>
-                                                    <span className="text-[5px] font-bold text-slate-500 uppercase mt-0.5">
-                                                        Contrôle Sécurité
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div className="text-[5.5px] text-slate-500 leading-tight px-2">
-                                                Cette carte est strictement personnelle et obligatoire dans l'enceinte de
-                                                l'établissement. En cas de perte, prière de la rapporter à la Direction.
-                                            </div>
-
-                                            {/* Devise en bas */}
-                                            <div className="absolute bottom-0 left-0 right-0 h-5 bg-sky-600 text-white font-bold text-[7px] flex items-center justify-center tracking-wider">
-                                                Respect – Travail – Réussite
-                                            </div>
-                                        </div>
-                                    )}
+                            <CardContent className="flex min-w-0 flex-col items-center justify-center p-4 sm:p-5">
+                                {/* Carte au ratio exact 86 / 53.5 miroir des partials Blade */}
+                                <div className="mx-auto w-full max-w-[430px] py-1">
+                                    <CarteScolairePreview
+                                        inscription={previewInscription}
+                                        etablissement={activeEtablissement}
+                                        side={cardSide}
+                                        anneeNomFallback={activeAnneeNom}
+                                        onClick={() =>
+                                            setCardSide(
+                                                cardSide === 'recto'
+                                                    ? 'verso'
+                                                    : 'recto',
+                                            )
+                                        }
+                                    />
                                 </div>
-                            </div>
 
-                            <p className="text-[11px] text-muted-foreground mt-3 flex items-center gap-1">
-                                    <RotateCw className="size-3 text-blue-600" />
-                                    Cliquez sur le badge pour basculer Recto / Verso
+                                <p className="text-muted-foreground mt-3 flex items-center gap-1.5 text-[11px]">
+                                    <RotateCw className="size-3 text-sky-600" />
+                                    Cliquez sur la carte pour basculer Recto /
+                                    Verso
                                 </p>
 
-                                {/* Action Unitaire pour cet élève */}
-                                {previewInscription && (
-                                    <div className="mt-4 w-full flex items-center justify-center">
+                                {/* Indicateurs d'état du cachet, de la signature et de la langue auto */}
+                                <div className="mt-3 flex w-full flex-wrap items-center justify-center gap-1.5">
+                                    <Badge
+                                        variant="outline"
+                                        className={`gap-1 text-[10px] ${
+                                            cachetActiveOnCards
+                                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                : 'border-slate-200 bg-slate-100 text-slate-600'
+                                        }`}
+                                    >
+                                        <Stamp className="size-3" />
+                                        Cachet :{' '}
+                                        {cachetActiveOnCards
+                                            ? 'Actif'
+                                            : hasCachet
+                                              ? 'Masqué'
+                                              : 'Non défini'}
+                                    </Badge>
+                                    <Badge
+                                        variant="outline"
+                                        className={`gap-1 text-[10px] ${
+                                            signatureActiveOnCards
+                                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                : 'border-slate-200 bg-slate-100 text-slate-600'
+                                        }`}
+                                    >
+                                        <PenTool className="size-3" />
+                                        Signature :{' '}
+                                        {signatureActiveOnCards
+                                            ? 'Active'
+                                            : hasSignature
+                                              ? 'Masquée'
+                                              : 'Non définie'}
+                                    </Badge>
+                                    <Badge
+                                        variant="outline"
+                                        className="gap-1 border-sky-200 bg-sky-50 text-[10px] text-sky-800"
+                                    >
+                                        <Globe className="size-3" />
+                                        Section :{' '}
+                                        {previewInscription?.langue_carte ===
+                                        'en'
+                                            ? 'Anglophone (EN)'
+                                            : 'Francophone (FR)'}
+                                    </Badge>
+                                </div>
+
+                                {/* Actions rapides sous l'aperçu */}
+                                <div className="mt-4 flex w-full flex-col items-center justify-center gap-2 sm:flex-row">
+                                    {previewInscription && (
                                         <Button
                                             variant="secondary"
                                             size="sm"
-                                            className="h-8 gap-1.5 text-xs w-full max-w-70"
+                                            className="h-8 w-full flex-1 gap-1.5 text-xs sm:w-auto"
                                             asChild
                                         >
                                             <a
@@ -906,22 +1328,50 @@ export default function CartesScolairesIndex({
                                                 rel="noreferrer"
                                             >
                                                 <FileDown className="size-3.5" />
-                                                Télécharger le badge CR80 unitaire (PDF)
+                                                Télécharger badge unitaire (PDF)
                                             </a>
                                         </Button>
-                                    </div>
-                                )}
+                                    )}
+                                    {canConfigureCard &&
+                                        activeEtablissement && (
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() =>
+                                                    setConfigOpen(true)
+                                                }
+                                                className="h-8 w-full cursor-pointer gap-1.5 bg-white text-xs sm:w-auto"
+                                            >
+                                                <Settings2 className="size-3.5 text-sky-600" />
+                                                Configurer
+                                            </Button>
+                                        )}
+                                </div>
                             </CardContent>
                         </Card>
                     </div>
                 </div>
             </div>
+
+            {/* Modal de configuration rapide cachet, signature, portée et couleurs */}
+            {canConfigureCard && activeEtablissement && (
+                <CarteScolaireConfigDialog
+                    open={configOpen}
+                    onOpenChange={setConfigOpen}
+                    etablissement={activeEtablissement}
+                    sampleInscription={previewInscription}
+                    anneeNomFallback={activeAnneeNom}
+                />
+            )}
         </>
     );
 }
 
 /**
- * Utilitaire pour vérifier si une chaîne ou valeur est vide.
+ * Vérifie si une chaîne de caractères est nulle, indéfinie ou composée uniquement d'espaces.
+ *
+ * @param {string | null | undefined} val Valeur à tester.
+ * @returns {boolean} `true` si la valeur est vide.
  */
 function emptyCheck(val: string | null | undefined): boolean {
     return !val || val.trim() === '';

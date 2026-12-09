@@ -5,7 +5,11 @@
 /**
  * Statut de présence d'un élève lors d'une session d'évaluation.
  */
-export type StatutPresence = 'present' | 'absent_justifie' | 'absent_non_justifie' | 'non_evalue';
+export type StatutPresence =
+    | 'present'
+    | 'absent_justifie'
+    | 'absent_non_justifie'
+    | 'non_evalue';
 
 /**
  * Cote de niveau d'acquisition de la compétence (Approche Par Compétences - APC Cameroun).

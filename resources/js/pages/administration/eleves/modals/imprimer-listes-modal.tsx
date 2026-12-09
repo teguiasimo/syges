@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
     Dialog,
     DialogContent,
@@ -25,7 +25,12 @@ import { Printer, FileText, School, Calendar } from 'lucide-react';
 interface ImprimerListesModalProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
-    classes: Array<{ id: number; nom: string; niveauId?: number; niveauNom?: string }>;
+    classes: Array<{
+        id: number;
+        nom: string;
+        niveauId?: number;
+        niveauNom?: string;
+    }>;
     niveaux: Array<{ id: number; nom: string; code?: string }>;
     selectedClasseId?: string;
     selectedAnneeId: number;
@@ -35,7 +40,11 @@ interface ImprimerListesModalProps {
 /**
  * Types de documents officiels générables depuis la modale d'impression des listes d'élèves.
  */
-type DocumentType = 'definitive' | 'provisoire' | 'fiche_appel' | 'fiche_appel_journaliere';
+type DocumentType =
+    | 'definitive'
+    | 'provisoire'
+    | 'fiche_appel'
+    | 'fiche_appel_journaliere';
 
 /**
  * Modale intuitive de génération et d'impression des états et listes administratives officielles.
@@ -58,10 +67,17 @@ export function ImprimerListesModal({
     selectedAnneeId,
     selectedEtabId,
 }: ImprimerListesModalProps) {
-    const [scope, setScope] = useState<'classe' | 'niveau' | 'repertoire'>('classe');
-    const [targetClasse, setTargetClasse] = useState<string>(selectedClasseId || (classes[0]?.id ? String(classes[0].id) : ''));
-    const [targetNiveau, setTargetNiveau] = useState<string>(niveaux[0]?.id ? String(niveaux[0].id) : '');
-    const [documentType, setDocumentType] = useState<DocumentType>('definitive');
+    const [scope, setScope] = useState<'classe' | 'niveau' | 'repertoire'>(
+        'classe',
+    );
+    const [targetClasse, setTargetClasse] = useState<string>(
+        selectedClasseId || (classes[0]?.id ? String(classes[0].id) : ''),
+    );
+    const [targetNiveau, setTargetNiveau] = useState<string>(
+        niveaux[0]?.id ? String(niveaux[0].id) : '',
+    );
+    const [documentType, setDocumentType] =
+        useState<DocumentType>('definitive');
 
     // Synchroniser avec la classe active si sélectionnée
     useEffect(() => {
@@ -73,7 +89,11 @@ export function ImprimerListesModal({
 
     // Réinitialiser sur Liste Définitive si l'utilisateur bascule vers « Par Niveau » alors qu'une fiche d'appel était sélectionnée
     useEffect(() => {
-        if (scope === 'niveau' && (documentType === 'fiche_appel' || documentType === 'fiche_appel_journaliere')) {
+        if (
+            scope === 'niveau' &&
+            (documentType === 'fiche_appel' ||
+                documentType === 'fiche_appel_journaliere')
+        ) {
             setDocumentType('definitive');
         }
     }, [scope, documentType]);
@@ -104,7 +124,9 @@ export function ImprimerListesModal({
             if (!targetNiveau) return;
             url = `/administration/documents/liste-eleves-niveau/${targetNiveau}?type=${documentType}&annee_id=${selectedAnneeId}${selectedEtabId ? `&etablissement_id=${selectedEtabId}` : ''}`;
         } else if (scope === 'repertoire') {
-            const etabParam = selectedEtabId ? `&etablissement_id=${selectedEtabId}` : '';
+            const etabParam = selectedEtabId
+                ? `&etablissement_id=${selectedEtabId}`
+                : '';
             url = `/administration/documents/liste-classes?annee_id=${selectedAnneeId}${etabParam}`;
         }
 
@@ -118,8 +140,8 @@ export function ImprimerListesModal({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-slate-800">
-                        <Printer className="size-5 text-teal-600 shrink-0" />
+                    <DialogTitle className="flex items-center gap-2 text-base font-bold text-slate-800 sm:text-lg">
+                        <Printer className="size-5 shrink-0 text-teal-600" />
                         <span>Imprimer les Listes &amp; Fiches d'Élèves</span>
                     </DialogTitle>
                     <DialogDescription>
@@ -130,26 +152,32 @@ export function ImprimerListesModal({
                 <div className="space-y-4 py-2 text-xs">
                     {/* Périmètre d'impression */}
                     <div className="space-y-2">
-                        <Label className="text-xs font-semibold text-foreground">
+                        <Label className="text-foreground text-xs font-semibold">
                             1. Périmètre du document
                         </Label>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                             <button
                                 type="button"
                                 onClick={() => setScope('classe')}
-                                className={`flex flex-col items-start gap-1 p-3 rounded-lg border text-left cursor-pointer transition-all ${
+                                className={`flex cursor-pointer flex-col items-start gap-1 rounded-lg border p-3 text-left transition-all ${
                                     scope === 'classe'
-                                        ? 'border-teal-600 bg-teal-50/60 text-teal-900 shadow-2xs font-semibold'
+                                        ? 'border-teal-600 bg-teal-50/60 font-semibold text-teal-900 shadow-2xs'
                                         : 'border-border hover:bg-muted/50 text-muted-foreground'
                                 }`}
                             >
                                 <div className="flex items-center gap-2">
-                                    <span className={`size-3.5 rounded-full border flex items-center justify-center ${scope === 'classe' ? 'border-teal-600 bg-teal-600' : 'border-muted-foreground/50'}`}>
-                                        {scope === 'classe' && <span className="size-1.5 rounded-full bg-white" />}
+                                    <span
+                                        className={`flex size-3.5 items-center justify-center rounded-full border ${scope === 'classe' ? 'border-teal-600 bg-teal-600' : 'border-muted-foreground/50'}`}
+                                    >
+                                        {scope === 'classe' && (
+                                            <span className="size-1.5 rounded-full bg-white" />
+                                        )}
                                     </span>
-                                    <span className="text-xs font-bold text-foreground">Par Classe</span>
+                                    <span className="text-foreground text-xs font-bold">
+                                        Par Classe
+                                    </span>
                                 </div>
-                                <span className="text-[11px] font-normal text-muted-foreground ml-5">
+                                <span className="text-muted-foreground ml-5 text-[11px] font-normal">
                                     Ex: 6ème A, 3e ALL...
                                 </span>
                             </button>
@@ -157,19 +185,25 @@ export function ImprimerListesModal({
                             <button
                                 type="button"
                                 onClick={() => setScope('niveau')}
-                                className={`flex flex-col items-start gap-1 p-3 rounded-lg border text-left cursor-pointer transition-all ${
+                                className={`flex cursor-pointer flex-col items-start gap-1 rounded-lg border p-3 text-left transition-all ${
                                     scope === 'niveau'
-                                        ? 'border-teal-600 bg-teal-50/60 text-teal-900 shadow-2xs font-semibold'
+                                        ? 'border-teal-600 bg-teal-50/60 font-semibold text-teal-900 shadow-2xs'
                                         : 'border-border hover:bg-muted/50 text-muted-foreground'
                                 }`}
                             >
                                 <div className="flex items-center gap-2">
-                                    <span className={`size-3.5 rounded-full border flex items-center justify-center ${scope === 'niveau' ? 'border-teal-600 bg-teal-600' : 'border-muted-foreground/50'}`}>
-                                        {scope === 'niveau' && <span className="size-1.5 rounded-full bg-white" />}
+                                    <span
+                                        className={`flex size-3.5 items-center justify-center rounded-full border ${scope === 'niveau' ? 'border-teal-600 bg-teal-600' : 'border-muted-foreground/50'}`}
+                                    >
+                                        {scope === 'niveau' && (
+                                            <span className="size-1.5 rounded-full bg-white" />
+                                        )}
                                     </span>
-                                    <span className="text-xs font-bold text-foreground">Par Niveau</span>
+                                    <span className="text-foreground text-xs font-bold">
+                                        Par Niveau
+                                    </span>
                                 </div>
-                                <span className="text-[11px] font-normal text-muted-foreground ml-5">
+                                <span className="text-muted-foreground ml-5 text-[11px] font-normal">
                                     Ex: Tout le niveau 3e, 6e...
                                 </span>
                             </button>
@@ -177,19 +211,25 @@ export function ImprimerListesModal({
                             <button
                                 type="button"
                                 onClick={() => setScope('repertoire')}
-                                className={`flex flex-col items-start gap-1 p-3 rounded-lg border text-left cursor-pointer transition-all ${
+                                className={`flex cursor-pointer flex-col items-start gap-1 rounded-lg border p-3 text-left transition-all ${
                                     scope === 'repertoire'
-                                        ? 'border-teal-600 bg-teal-50/60 text-teal-900 shadow-2xs font-semibold'
+                                        ? 'border-teal-600 bg-teal-50/60 font-semibold text-teal-900 shadow-2xs'
                                         : 'border-border hover:bg-muted/50 text-muted-foreground'
                                 }`}
                             >
                                 <div className="flex items-center gap-2">
-                                    <span className={`size-3.5 rounded-full border flex items-center justify-center ${scope === 'repertoire' ? 'border-teal-600 bg-teal-600' : 'border-muted-foreground/50'}`}>
-                                        {scope === 'repertoire' && <span className="size-1.5 rounded-full bg-white" />}
+                                    <span
+                                        className={`flex size-3.5 items-center justify-center rounded-full border ${scope === 'repertoire' ? 'border-teal-600 bg-teal-600' : 'border-muted-foreground/50'}`}
+                                    >
+                                        {scope === 'repertoire' && (
+                                            <span className="size-1.5 rounded-full bg-white" />
+                                        )}
                                     </span>
-                                    <span className="text-xs font-bold text-foreground">Répertoire</span>
+                                    <span className="text-foreground text-xs font-bold">
+                                        Répertoire
+                                    </span>
                                 </div>
-                                <span className="text-[11px] font-normal text-muted-foreground ml-5">
+                                <span className="text-muted-foreground ml-5 text-[11px] font-normal">
                                     Toutes les classes de l'école
                                 </span>
                             </button>
@@ -198,9 +238,13 @@ export function ImprimerListesModal({
 
                     {/* Sélection de la cible selon le périmètre */}
                     {scope === 'classe' && (
-                        <div className="space-y-1.5 p-3 rounded-lg bg-muted/40 border border-border/70">
-                            <Label htmlFor="classe-select" className="text-xs font-semibold">
-                                Classe à imprimer <span className="text-rose-500">*</span>
+                        <div className="bg-muted/40 border-border/70 space-y-1.5 rounded-lg border p-3">
+                            <Label
+                                htmlFor="classe-select"
+                                className="text-xs font-semibold"
+                            >
+                                Classe à imprimer{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <SearchableSelect
                                 value={targetClasse}
@@ -208,24 +252,39 @@ export function ImprimerListesModal({
                                 options={classeOptions}
                                 placeholder="Choisir une classe..."
                                 searchPlaceholder="Rechercher une classe..."
-                                className="h-9 w-full bg-background"
+                                className="bg-background h-9 w-full"
                             />
                         </div>
                     )}
 
                     {scope === 'niveau' && (
-                        <div className="space-y-1.5 p-3 rounded-lg bg-muted/40 border border-border/70">
-                            <Label htmlFor="niveau-select" className="text-xs font-semibold">
-                                Niveau scolaire à imprimer <span className="text-rose-500">*</span>
+                        <div className="bg-muted/40 border-border/70 space-y-1.5 rounded-lg border p-3">
+                            <Label
+                                htmlFor="niveau-select"
+                                className="text-xs font-semibold"
+                            >
+                                Niveau scolaire à imprimer{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
-                            <Select value={targetNiveau} onValueChange={setTargetNiveau}>
-                                <SelectTrigger id="niveau-select" className="h-9 w-full bg-background">
+                            <Select
+                                value={targetNiveau}
+                                onValueChange={setTargetNiveau}
+                            >
+                                <SelectTrigger
+                                    id="niveau-select"
+                                    className="bg-background h-9 w-full"
+                                >
                                     <SelectValue placeholder="Choisir un niveau (ex: 6e, 5e, 3e...)" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {niveaux.map((n) => (
-                                        <SelectItem key={n.id} value={String(n.id)} className="text-xs">
-                                            {n.nom} {n.code ? `(${n.code})` : ''}
+                                        <SelectItem
+                                            key={n.id}
+                                            value={String(n.id)}
+                                            className="text-xs"
+                                        >
+                                            {n.nom}{' '}
+                                            {n.code ? `(${n.code})` : ''}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
@@ -234,13 +293,16 @@ export function ImprimerListesModal({
                     )}
 
                     {scope === 'repertoire' && (
-                        <div className="p-3 rounded-lg bg-teal-50/50 border border-teal-200 text-teal-800 text-xs">
-                            <p className="font-semibold flex items-center gap-1.5 mb-1">
+                        <div className="rounded-lg border border-teal-200 bg-teal-50/50 p-3 text-xs text-teal-800">
+                            <p className="mb-1 flex items-center gap-1.5 font-semibold">
                                 <School className="size-4 text-teal-600" />
                                 Tableau Récapitulatif Global
                             </p>
-                            <p className="text-[11px] leading-relaxed text-muted-foreground">
-                                Génère la liste officielle complète de toutes les classes de l'établissement avec effectifs globaux, quotas filles/garçons et assignation des professeurs principaux.
+                            <p className="text-muted-foreground text-[11px] leading-relaxed">
+                                Génère la liste officielle complète de toutes
+                                les classes de l'établissement avec effectifs
+                                globaux, quotas filles/garçons et assignation
+                                des professeurs principaux.
                             </p>
                         </div>
                     )}
@@ -248,26 +310,31 @@ export function ImprimerListesModal({
                     {/* Type de document pour les options classe ou niveau */}
                     {scope !== 'repertoire' && (
                         <div className="space-y-2">
-                            <Label className="text-xs font-semibold text-foreground">
+                            <Label className="text-foreground text-xs font-semibold">
                                 2. Type d'état imprimable
                             </Label>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    onClick={() => setDocumentType('definitive')}
-                                    className={`h-auto p-2.5 justify-start text-left cursor-pointer transition-all ${
+                                    onClick={() =>
+                                        setDocumentType('definitive')
+                                    }
+                                    className={`h-auto cursor-pointer justify-start p-2.5 text-left transition-all ${
                                         documentType === 'definitive'
-                                            ? 'border-emerald-600 bg-emerald-50/60 text-emerald-950 font-semibold shadow-2xs'
+                                            ? 'border-emerald-600 bg-emerald-50/60 font-semibold text-emerald-950 shadow-2xs'
                                             : 'hover:bg-muted/50 text-muted-foreground'
                                     }`}
                                 >
                                     <div className="flex items-start gap-2">
-                                        <FileText className="size-4 text-emerald-600 mt-0.5 shrink-0" />
+                                        <FileText className="mt-0.5 size-4 shrink-0 text-emerald-600" />
                                         <div>
-                                            <div className="text-xs font-bold text-foreground">Liste Définitive</div>
-                                            <div className="text-[11px] font-normal text-muted-foreground">
-                                                Inscriptions confirmées & validées
+                                            <div className="text-foreground text-xs font-bold">
+                                                Liste Définitive
+                                            </div>
+                                            <div className="text-muted-foreground text-[11px] font-normal">
+                                                Inscriptions confirmées &
+                                                validées
                                             </div>
                                         </div>
                                     </div>
@@ -276,19 +343,24 @@ export function ImprimerListesModal({
                                 <Button
                                     type="button"
                                     variant="outline"
-                                    onClick={() => setDocumentType('provisoire')}
-                                    className={`h-auto p-2.5 justify-start text-left cursor-pointer transition-all ${
+                                    onClick={() =>
+                                        setDocumentType('provisoire')
+                                    }
+                                    className={`h-auto cursor-pointer justify-start p-2.5 text-left transition-all ${
                                         documentType === 'provisoire'
-                                            ? 'border-amber-600 bg-amber-50/60 text-amber-950 font-semibold shadow-2xs'
+                                            ? 'border-amber-600 bg-amber-50/60 font-semibold text-amber-950 shadow-2xs'
                                             : 'hover:bg-muted/50 text-muted-foreground'
                                     }`}
                                 >
                                     <div className="flex items-start gap-2">
-                                        <FileText className="size-4 text-amber-600 mt-0.5 shrink-0" />
+                                        <FileText className="mt-0.5 size-4 shrink-0 text-amber-600" />
                                         <div>
-                                            <div className="text-xs font-bold text-foreground">Liste Provisoire</div>
-                                            <div className="text-[11px] font-normal text-muted-foreground">
-                                                Tous statuts (y compris en attente)
+                                            <div className="text-foreground text-xs font-bold">
+                                                Liste Provisoire
+                                            </div>
+                                            <div className="text-muted-foreground text-[11px] font-normal">
+                                                Tous statuts (y compris en
+                                                attente)
                                             </div>
                                         </div>
                                     </div>
@@ -300,21 +372,29 @@ export function ImprimerListesModal({
                                         <Button
                                             type="button"
                                             variant="outline"
-                                            onClick={() => setDocumentType('fiche_appel_journaliere')}
-                                            className={`h-auto p-2.5 justify-start text-left cursor-pointer transition-all ${
-                                                documentType === 'fiche_appel_journaliere'
-                                                    ? 'border-teal-600 bg-teal-50/60 text-teal-950 font-semibold shadow-2xs'
+                                            onClick={() =>
+                                                setDocumentType(
+                                                    'fiche_appel_journaliere',
+                                                )
+                                            }
+                                            className={`h-auto cursor-pointer justify-start p-2.5 text-left transition-all ${
+                                                documentType ===
+                                                'fiche_appel_journaliere'
+                                                    ? 'border-teal-600 bg-teal-50/60 font-semibold text-teal-950 shadow-2xs'
                                                     : 'hover:bg-muted/50 text-muted-foreground'
                                             }`}
                                         >
                                             <div className="flex items-start gap-2">
-                                                <Calendar className="size-4 text-teal-600 mt-0.5 shrink-0" />
+                                                <Calendar className="mt-0.5 size-4 shrink-0 text-teal-600" />
                                                 <div>
-                                                    <div className="text-xs font-bold text-foreground">
-                                                        Fiche d'Appel Journalière
+                                                    <div className="text-foreground text-xs font-bold">
+                                                        Fiche d'Appel
+                                                        Journalière
                                                     </div>
-                                                    <div className="text-[11px] font-normal text-muted-foreground">
-                                                        Lundi à Vendredi (1 case / jour, 1 semaine / page)
+                                                    <div className="text-muted-foreground text-[11px] font-normal">
+                                                        Lundi à Vendredi (1 case
+                                                        / jour, 1 semaine /
+                                                        page)
                                                     </div>
                                                 </div>
                                             </div>
@@ -324,21 +404,25 @@ export function ImprimerListesModal({
                                         <Button
                                             type="button"
                                             variant="outline"
-                                            onClick={() => setDocumentType('fiche_appel')}
-                                            className={`h-auto p-2.5 justify-start text-left cursor-pointer transition-all ${
+                                            onClick={() =>
+                                                setDocumentType('fiche_appel')
+                                            }
+                                            className={`h-auto cursor-pointer justify-start p-2.5 text-left transition-all ${
                                                 documentType === 'fiche_appel'
-                                                    ? 'border-sky-600 bg-sky-50/60 text-sky-950 font-semibold shadow-2xs'
+                                                    ? 'border-sky-600 bg-sky-50/60 font-semibold text-sky-950 shadow-2xs'
                                                     : 'hover:bg-muted/50 text-muted-foreground'
                                             }`}
                                         >
                                             <div className="flex items-start gap-2">
-                                                <Calendar className="size-4 text-sky-600 mt-0.5 shrink-0" />
+                                                <Calendar className="mt-0.5 size-4 shrink-0 text-sky-600" />
                                                 <div>
-                                                    <div className="text-xs font-bold text-foreground">
+                                                    <div className="text-foreground text-xs font-bold">
                                                         Fiche d'Appel Horaire
                                                     </div>
-                                                    <div className="text-[11px] font-normal text-muted-foreground">
-                                                        Grille détaillée (8 créneaux horaires / jour)
+                                                    <div className="text-muted-foreground text-[11px] font-normal">
+                                                        Grille détaillée (8
+                                                        créneaux horaires /
+                                                        jour)
                                                     </div>
                                                 </div>
                                             </div>
@@ -361,8 +445,11 @@ export function ImprimerListesModal({
                     <Button
                         type="button"
                         onClick={handlePrint}
-                        disabled={(scope === 'classe' && !targetClasse) || (scope === 'niveau' && !targetNiveau)}
-                        className="bg-teal-600 hover:bg-teal-700 text-white font-semibold gap-1.5"
+                        disabled={
+                            (scope === 'classe' && !targetClasse) ||
+                            (scope === 'niveau' && !targetNiveau)
+                        }
+                        className="gap-1.5 bg-teal-600 font-semibold text-white hover:bg-teal-700"
                     >
                         <Printer className="size-4" />
                         <span>Télécharger le PDF</span>

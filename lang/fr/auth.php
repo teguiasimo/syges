@@ -10,4 +10,3 @@ return [
     'password' => 'Le mot de passe fourni est incorrect.',
     'throttle' => 'Trop de tentatives de connexion. Veuillez patienter :seconds secondes avant de réessayer.',
 ];
-

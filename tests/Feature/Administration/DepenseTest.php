@@ -1,6 +1,6 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\AnneeScolaire;
 use App\Models\Caisse;
@@ -19,6 +19,8 @@ use App\Models\Section;
 use App\Models\User;
 use App\Models\VersementCaisse;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
 use function Pest\Laravel\actingAs;
 
 /**
@@ -32,9 +34,8 @@ use function Pest\Laravel\actingAs;
  * - L'impression de la fiche de décharge / bon de décaissement (PDF A4 Portrait — 2 exemplaires/page).
  * - L'impression du bilan financier entrées/sorties de l'exercice (PDF A4 Portrait).
  */
-
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->withoutVite();
 
     Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
@@ -236,7 +237,7 @@ test('on peut modifier et supprimer une dépense', function () {
     ]);
 });
 
-test("on peut générer la fiche de décharge / bon de décaissement en PDF", function () {
+test('on peut générer la fiche de décharge / bon de décaissement en PDF', function () {
     actingAs($this->adminUser);
 
     $depense = Depense::create([
@@ -274,7 +275,7 @@ test("on peut générer la fiche de décharge / bon de décaissement en PDF", fu
     expect($response->getContent())->toMatch('/\/Count\s+1\b/');
 });
 
-test("on peut générer le bilan financier Entrées/Sorties en PDF", function () {
+test('on peut générer le bilan financier Entrées/Sorties en PDF', function () {
     actingAs($this->adminUser);
 
     // Une dépense
@@ -303,7 +304,7 @@ test("on peut générer le bilan financier Entrées/Sorties en PDF", function ()
     expect($response->headers->get('content-disposition'))->toContain('BILAN_FINANCIER_2026-2027.pdf');
 });
 
-test("les statistiques du bilan calculent correctement le total des versements de caisse via montant_total", function () {
+test('les statistiques du bilan calculent correctement le total des versements de caisse via montant_total', function () {
     actingAs($this->adminUser);
 
     // Structure académique pour l'élève

@@ -6,6 +6,7 @@ use App\Concerns\BelongsToEtablissement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant une Série pédagogique d'un établissement.
@@ -15,13 +16,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $id Identifiant unique de la série
  * @property int $etablissement_id Établissement de rattachement
  * @property string $nom Nom unique de la série
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Etablissement $etablissement Établissement parent
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Etablissement $etablissement Établissement parent
  */
 class Serie extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Liste des séries préconfigurées par défaut pour chaque établissement.
@@ -53,7 +54,7 @@ class Serie extends Model
     /**
      * Relation plusieurs-à-un vers l'Établissement propriétaire.
      *
-     * @return BelongsTo<\App\Models\Etablissement, \App\Models\Serie>
+     * @return BelongsTo<Etablissement, Serie>
      */
     public function etablissement(): BelongsTo
     {
@@ -63,8 +64,7 @@ class Serie extends Model
     /**
      * Assure la présence des séries par défaut pour un établissement donné.
      *
-     * @param int $etablissementId Identifiant de l'établissement.
-     * @return void
+     * @param  int  $etablissementId  Identifiant de l'établissement.
      */
     public static function seedDefaultsForEtablissement(int $etablissementId): void
     {

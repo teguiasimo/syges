@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int|null $penalite_configuration_id Règle de pénalité appliquée
  * @property string $libelle Libellé (ex: 'Pénalité de retard - Tranche 1')
  * @property float $montant Montant de la pénalité
- * @property \Carbon\Carbon $date_application Date d'application
+ * @property Carbon $date_application Date d'application
  * @property string $statut ('a_payer', 'paye', 'annule')
  * @property string|null $motif Justificatif
  * @property int|null $applique_par Utilisateur ayant appliqué la pénalité

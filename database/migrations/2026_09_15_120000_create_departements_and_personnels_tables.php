@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Migration pour la création des tables du Module 8 : Personnel & Ressources Humaines (RH).
  * Conforme au Cahier des Charges Gesco V1.1 (Sections 8.1, 8.2, 8.3).
- * 
+ *
  * Crée :
  * 1. La table `departements` : Structuration des enseignants par famille de disciplines.
  * 2. La table `personnels` : Registre unique et centralisé des employés avec liaison optionnelle vers `users`.
@@ -16,8 +16,6 @@ return new class extends Migration
 {
     /**
      * Exécute les migrations pour créer les tables départements et personnels.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -101,8 +99,6 @@ return new class extends Migration
 
     /**
      * Annule les migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

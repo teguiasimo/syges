@@ -22,7 +22,7 @@ use Inertia\Response as InertiaResponse;
 
 /**
  * Contrôleur de gestion du Cahier de Texte & Progression Pédagogique.
- * 
+ *
  * Conforme au Manuel Aurore (Section 5.1.8) et au Cahier des charges Gesco V1.1.
  * Gère la saisie des fiches de progression des cours par les enseignants,
  * le calcul des taux d'avancement du programme d'enseignement,
@@ -46,11 +46,9 @@ class ProgressionPedagogiqueController extends Controller implements HasMiddlewa
             new Middleware('can:progression.print|progression.view|evaluations.view', only: ['imprimerFiche']),
         ];
     }
+
     /**
      * Affiche la vue principale du cahier de texte et de suivi de la progression.
-     *
-     * @param Request $request
-     * @return InertiaResponse
      */
     public function index(Request $request): InertiaResponse
     {
@@ -80,19 +78,19 @@ class ProgressionPedagogiqueController extends Controller implements HasMiddlewa
             'periode',
             'visePar:id,name',
         ])
-        ->where('etablissement_id', $etablissementId)
-        ->when($anneeId, fn($q) => $q->where('annee_scolaire_id', $anneeId));
+            ->where('etablissement_id', $etablissementId)
+            ->when($anneeId, fn ($q) => $q->where('annee_scolaire_id', $anneeId));
 
         if ($classeId) {
-            $query->whereHas('attribution', fn($q) => $q->where('classe_id', $classeId));
+            $query->whereHas('attribution', fn ($q) => $q->where('classe_id', $classeId));
         }
 
         if ($matiereId) {
-            $query->whereHas('attribution', fn($q) => $q->where('matiere_id', $matiereId));
+            $query->whereHas('attribution', fn ($q) => $q->where('matiere_id', $matiereId));
         }
 
         if ($personnelId) {
-            $query->whereHas('attribution', fn($q) => $q->where('personnel_id', $personnelId));
+            $query->whereHas('attribution', fn ($q) => $q->where('personnel_id', $personnelId));
         }
 
         if ($periodeId) {
@@ -112,8 +110,8 @@ class ProgressionPedagogiqueController extends Controller implements HasMiddlewa
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('chapitre', 'like', "%{$search}%")
-                  ->orWhere('titre_lecon', 'like', "%{$search}%")
-                  ->orWhere('resume_activite', 'like', "%{$search}%");
+                    ->orWhere('titre_lecon', 'like', "%{$search}%")
+                    ->orWhere('resume_activite', 'like', "%{$search}%");
             });
         }
 
@@ -124,7 +122,7 @@ class ProgressionPedagogiqueController extends Controller implements HasMiddlewa
         $totalHeuresEffectuees = (float) $statsQuery->sum('heures_effectuees');
         $totalVisees = (int) (clone $statsQuery)->where('visa_censeur', true)->count();
         $totalEnAttenteVisa = $totalSeances - $totalVisees;
-        
+
         $tauxRealisation = $totalHeuresPrevues > 0
             ? round(($totalHeuresEffectuees / $totalHeuresPrevues) * 100, 1)
             : 0;
@@ -158,7 +156,7 @@ class ProgressionPedagogiqueController extends Controller implements HasMiddlewa
         // Attributions actives
         $attributions = Attribution::with(['classe:id,nom,code', 'matiere:id,nom,code', 'personnel:id,nom,prenom'])
             ->where('annee_scolaire_id', $anneeId)
-            ->whereHas('classe', fn($q) => $q->where('etablissement_id', $etablissementId))
+            ->whereHas('classe', fn ($q) => $q->where('etablissement_id', $etablissementId))
             ->where('is_active', true)
             ->get();
 
@@ -199,9 +197,6 @@ class ProgressionPedagogiqueController extends Controller implements HasMiddlewa
 
     /**
      * Enregistre une nouvelle séance de cours dans le cahier de texte.
-     *
-     * @param Request $request
-     * @return RedirectResponse
      */
     public function store(Request $request): RedirectResponse
     {
@@ -248,10 +243,6 @@ class ProgressionPedagogiqueController extends Controller implements HasMiddlewa
 
     /**
      * Met à jour une séance de cours existante.
-     *
-     * @param Request $request
-     * @param FicheProgression $progression
-     * @return RedirectResponse
      */
     public function update(Request $request, FicheProgression $progression): RedirectResponse
     {
@@ -277,9 +268,6 @@ class ProgressionPedagogiqueController extends Controller implements HasMiddlewa
 
     /**
      * Supprime une séance du cahier de texte.
-     *
-     * @param FicheProgression $progression
-     * @return RedirectResponse
      */
     public function destroy(FicheProgression $progression): RedirectResponse
     {
@@ -290,10 +278,6 @@ class ProgressionPedagogiqueController extends Controller implements HasMiddlewa
 
     /**
      * Appose ou révoque le visa hiérarchique du censeur sur une séance.
-     *
-     * @param Request $request
-     * @param FicheProgression $progression
-     * @return RedirectResponse
      */
     public function viser(Request $request, FicheProgression $progression): RedirectResponse
     {
@@ -325,10 +309,6 @@ class ProgressionPedagogiqueController extends Controller implements HasMiddlewa
     /**
      * Génère et télécharge la fiche officielle de progression pédagogique en PDF.
      * Conforme aux normes d'inspection pédagogique nationale (Aurore 5.1.8).
-     *
-     * @param Request $request
-     * @param int $attributionId
-     * @return Response
      */
     public function imprimerFiche(Request $request, int $attributionId): Response
     {

@@ -1,6 +1,6 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\AnneeScolaire;
 use App\Models\Classe;
@@ -16,6 +16,8 @@ use App\Models\Niveau;
 use App\Models\Section;
 use App\Models\User;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
 use function Pest\Laravel\actingAs;
 
 /**
@@ -28,9 +30,8 @@ use function Pest\Laravel\actingAs;
  * - La génération des lettres de convocation officielles et des Procès-Verbaux de délibération en PDF.
  * - Le registre des heures de consigne et retenues du samedi.
  */
-
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->withoutVite();
 
     Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
@@ -107,7 +108,7 @@ beforeEach(function () {
 });
 
 test('affiche l espace de gestion du Conseil de Discipline et des Heures de Consigne', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     actingAs($this->adminUser);
 
     $response = $this->get(route('administration.discipline.conseil.index', [
@@ -126,7 +127,7 @@ test('affiche l espace de gestion du Conseil de Discipline et des Heures de Cons
 });
 
 test('permet de planifier et gerer une session de Conseil de Discipline', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     actingAs($this->adminUser);
 
     // 1. Création de session
@@ -183,7 +184,7 @@ test('permet de planifier et gerer une session de Conseil de Discipline', functi
 });
 
 test('enregistre et modifie une séance d heure de consigne', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     actingAs($this->adminUser);
 
     // 1. Enregistrement

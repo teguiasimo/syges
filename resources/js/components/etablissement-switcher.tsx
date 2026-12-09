@@ -1,4 +1,3 @@
-import React from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { School, Check, ChevronDown } from 'lucide-react';
 import {
@@ -38,7 +37,9 @@ interface EtablissementSwitcherProps {
  * @param {EtablissementSwitcherProps} props Propriétés CSS optionnelles.
  * @returns {JSX.Element | null} Le sélecteur de campus pour la barre d'en-tête.
  */
-export function EtablissementSwitcher({ className }: EtablissementSwitcherProps) {
+export function EtablissementSwitcher({
+    className,
+}: EtablissementSwitcherProps) {
     const { props } = usePage<{
         currentEtablissement?: EtablissementItem | null;
         availableEtablissements?: EtablissementItem[];
@@ -48,8 +49,12 @@ export function EtablissementSwitcher({ className }: EtablissementSwitcherProps)
 
     const currentEtablissement = props.currentEtablissement;
     const availableEtablissements = props.availableEtablissements || [];
-    const supportsAllEtablissements = Boolean(props.supportsAllEtablissements && availableEtablissements.length > 1);
-    const isAllSelected = Boolean(supportsAllEtablissements && props.isAllEtablissements);
+    const supportsAllEtablissements = Boolean(
+        props.supportsAllEtablissements && availableEtablissements.length > 1,
+    );
+    const isAllSelected = Boolean(
+        supportsAllEtablissements && props.isAllEtablissements,
+    );
 
     if (!currentEtablissement && !isAllSelected) {
         return null;
@@ -60,13 +65,15 @@ export function EtablissementSwitcher({ className }: EtablissementSwitcherProps)
         return (
             <div
                 className={cn(
-                    'hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200',
-                    className
+                    'hidden items-center gap-1.5 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 sm:flex',
+                    className,
                 )}
                 title={`Campus actif : ${currentEtablissement.nom}`}
             >
-                <School className="size-3.5 text-primary" />
-                <span className="truncate max-w-40 md:max-w-55">{currentEtablissement.nom}</span>
+                <School className="text-primary size-3.5" />
+                <span className="max-w-40 truncate md:max-w-55">
+                    {currentEtablissement.nom}
+                </span>
             </div>
         );
     }
@@ -79,7 +86,11 @@ export function EtablissementSwitcher({ className }: EtablissementSwitcherProps)
     const handleSwitchEtablissement = (target: number | 'all') => {
         if (target === 'all') {
             if (isAllSelected) return;
-        } else if (!isAllSelected && currentEtablissement && target === currentEtablissement.id) {
+        } else if (
+            !isAllSelected &&
+            currentEtablissement &&
+            target === currentEtablissement.id
+        ) {
             return;
         }
 
@@ -89,7 +100,7 @@ export function EtablissementSwitcher({ className }: EtablissementSwitcherProps)
             {
                 preserveScroll: true,
                 preserveState: false,
-            }
+            },
         );
     };
 
@@ -100,25 +111,34 @@ export function EtablissementSwitcher({ className }: EtablissementSwitcherProps)
                     type="button"
                     title="Changer de campus"
                     className={cn(
-                        'flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-primary/10 hover:bg-primary/15 text-primary border border-primary/20 text-xs font-bold transition-all shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                        className
+                        'bg-primary/10 hover:bg-primary/15 text-primary border-primary/20 focus-visible:ring-ring flex cursor-pointer items-center gap-1.5 rounded-xl border px-2 py-1 text-xs font-bold shadow-xs transition-all focus-visible:ring-2 focus-visible:outline-none sm:gap-2 sm:px-3 sm:py-1.5',
+                        className,
                     )}
                 >
-                    <School className="size-4 text-primary shrink-0" />
-                    <span className="truncate max-w-21.25 sm:max-w-45 md:max-w-60">
-                        {isAllSelected ? 'Tous les établissements' : currentEtablissement?.nom}
+                    <School className="text-primary size-4 shrink-0" />
+                    <span className="max-w-21.25 truncate sm:max-w-45 md:max-w-60">
+                        {isAllSelected
+                            ? 'Tous les établissements'
+                            : currentEtablissement?.nom}
                     </span>
                     {!isAllSelected && currentEtablissement?.code && (
-                        <Badge variant="outline" className="hidden md:inline-flex text-[9px] px-1.5 py-0 bg-background/60 font-mono">
+                        <Badge
+                            variant="outline"
+                            className="bg-background/60 hidden px-1.5 py-0 font-mono text-[9px] md:inline-flex"
+                        >
                             {currentEtablissement.code}
                         </Badge>
                     )}
-                    <ChevronDown className="size-3.5 text-primary/70 shrink-0" />
+                    <ChevronDown className="text-primary/70 size-3.5 shrink-0" />
                 </button>
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align="end" side="bottom" className="w-64 rounded-xl p-1.5 shadow-lg">
-                <DropdownMenuLabel className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
+            <DropdownMenuContent
+                align="end"
+                side="bottom"
+                className="w-64 rounded-xl p-1.5 shadow-lg"
+            >
+                <DropdownMenuLabel className="text-muted-foreground px-2 py-1.5 text-xs font-semibold">
                     Changer de Campus ({availableEtablissements.length})
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="my-1" />
@@ -128,18 +148,27 @@ export function EtablissementSwitcher({ className }: EtablissementSwitcherProps)
                         <DropdownMenuItem
                             onClick={() => handleSwitchEtablissement('all')}
                             className={cn(
-                                'flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors',
+                                'flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors',
                                 isAllSelected
                                     ? 'bg-primary/10 text-primary font-bold'
-                                    : 'text-foreground hover:bg-muted'
+                                    : 'text-foreground hover:bg-muted',
                             )}
                         >
-                            <div className="flex items-center gap-2 min-w-0">
-                                <School className={cn('size-4 shrink-0', isAllSelected ? 'text-primary' : 'text-muted-foreground')} />
-                                <span className="truncate block font-semibold">Tous les établissements</span>
+                            <div className="flex min-w-0 items-center gap-2">
+                                <School
+                                    className={cn(
+                                        'size-4 shrink-0',
+                                        isAllSelected
+                                            ? 'text-primary'
+                                            : 'text-muted-foreground',
+                                    )}
+                                />
+                                <span className="block truncate font-semibold">
+                                    Tous les établissements
+                                </span>
                             </div>
                             {isAllSelected && (
-                                <Check className="size-4 text-primary shrink-0 ml-2" />
+                                <Check className="text-primary ml-2 size-4 shrink-0" />
                             )}
                         </DropdownMenuItem>
                         <DropdownMenuSeparator className="my-1" />
@@ -147,31 +176,44 @@ export function EtablissementSwitcher({ className }: EtablissementSwitcherProps)
                 )}
 
                 {availableEtablissements.map((etab) => {
-                    const isSelected = !isAllSelected && currentEtablissement?.id === etab.id;
+                    const isSelected =
+                        !isAllSelected && currentEtablissement?.id === etab.id;
                     return (
                         <DropdownMenuItem
                             key={etab.id}
                             onClick={() => handleSwitchEtablissement(etab.id)}
                             className={cn(
-                                'flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium cursor-pointer transition-colors',
+                                'flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium transition-colors',
                                 isSelected
                                     ? 'bg-primary/10 text-primary font-bold'
-                                    : 'text-foreground hover:bg-muted'
+                                    : 'text-foreground hover:bg-muted',
                             )}
                         >
-                            <div className="flex items-center gap-2 min-w-0">
-                                <School className={cn('size-4 shrink-0', isSelected ? 'text-primary' : 'text-muted-foreground')} />
+                            <div className="flex min-w-0 items-center gap-2">
+                                <School
+                                    className={cn(
+                                        'size-4 shrink-0',
+                                        isSelected
+                                            ? 'text-primary'
+                                            : 'text-muted-foreground',
+                                    )}
+                                />
                                 <div className="min-w-0">
-                                    <span className="truncate block font-semibold">{etab.nom}</span>
+                                    <span className="block truncate font-semibold">
+                                        {etab.nom}
+                                    </span>
                                     {etab.ordre_enseignement && (
-                                        <span className="text-[10px] text-muted-foreground block truncate">
-                                            {etab.ordre_enseignement.replace('_', ' ')}
+                                        <span className="text-muted-foreground block truncate text-[10px]">
+                                            {etab.ordre_enseignement.replace(
+                                                '_',
+                                                ' ',
+                                            )}
                                         </span>
                                     )}
                                 </div>
                             </div>
                             {isSelected && (
-                                <Check className="size-4 text-primary shrink-0 ml-2" />
+                                <Check className="text-primary ml-2 size-4 shrink-0" />
                             )}
                         </DropdownMenuItem>
                     );

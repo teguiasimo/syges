@@ -14,7 +14,10 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { SearchableSelect, type SearchableOption } from '@/components/ui/searchable-select';
+import {
+    SearchableSelect,
+    type SearchableOption,
+} from '@/components/ui/searchable-select';
 import type {
     ClasseWithAttributions,
     EnseignantWithWorkload,
@@ -69,14 +72,15 @@ export function CreateAttributionModal({
 }: CreateAttributionModalProps) {
     const defaultClasseId = initialClasseId ? Number(initialClasseId) : '';
 
-    const { data, setData, post, processing, errors, reset, clearErrors } = useForm({
-        annee_scolaire_id: anneeScolaireId,
-        classe_id: defaultClasseId as string | number,
-        matiere_id: '' as string | number,
-        personnel_id: '' as string | number,
-        volume_horaire_reel: 2.0,
-        is_titulaire: false,
-    });
+    const { data, setData, post, processing, errors, reset, clearErrors } =
+        useForm({
+            annee_scolaire_id: anneeScolaireId,
+            classe_id: defaultClasseId as string | number,
+            matiere_id: '' as string | number,
+            personnel_id: '' as string | number,
+            volume_horaire_reel: 2.0,
+            is_titulaire: false,
+        });
 
     // Synchronisation de l'état lors de l'ouverture ou du changement d'initialClasseId / anneeScolaireId
     React.useEffect(() => {
@@ -108,7 +112,9 @@ export function CreateAttributionModal({
             .filter((mn) => {
                 return (
                     mn.niveau_id === niveauId &&
-                    (mn.serie === 'Toutes' || empty(mn.serie) || mn.serie === serie)
+                    (mn.serie === 'Toutes' ||
+                        empty(mn.serie) ||
+                        mn.serie === serie)
                 );
             })
             .map((mn) => mn.matiere_id);
@@ -137,7 +143,9 @@ export function CreateAttributionModal({
     const matiereOptions: SearchableOption[] = useMemo(() => {
         return availableMatieres.map((mat) => {
             // Élimine toute redondance si le nom se termine déjà par le code entre parenthèses
-            const cleanNom = mat.nom.replace(new RegExp(`\\s*\\(${mat.code}\\)$`, 'i'), '').trim();
+            const cleanNom = mat.nom
+                .replace(new RegExp(`\\s*\\(${mat.code}\\)$`, 'i'), '')
+                .trim();
             return {
                 value: String(mat.id),
                 label: `${cleanNom} (${mat.code})`,
@@ -165,14 +173,18 @@ export function CreateAttributionModal({
      * @param {React.FormEvent} e Événement de soumission
      * @param {boolean} continueAdding Si vrai, conserve la classe et prépare l'affectation suivante
      */
-    const handleSubmit = (e: React.FormEvent, continueAdding: boolean = false) => {
+    const handleSubmit = (
+        e: React.FormEvent,
+        continueAdding: boolean = false,
+    ) => {
         e.preventDefault();
 
         post('/administration/attributions', {
             preserveScroll: true,
             onSuccess: () => {
                 toast.success('Attribution validée avec succès !', {
-                    description: 'L\'enseignant a été affecté au cours et ses droits de saisie sont activés.',
+                    description:
+                        "L'enseignant a été affecté au cours et ses droits de saisie sont activés.",
                 });
 
                 if (continueAdding) {
@@ -192,7 +204,7 @@ export function CreateAttributionModal({
                 }
             },
             onError: () => {
-                toast.error('Erreur lors de l\'attribution', {
+                toast.error("Erreur lors de l'attribution", {
                     description: 'Veuillez vérifier les champs du formulaire.',
                 });
             },
@@ -203,22 +215,28 @@ export function CreateAttributionModal({
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader className="border-b pb-4">
-                    <DialogTitle className="text-base sm:text-lg font-bold flex items-center gap-2 text-foreground">
-                        <div className="p-2 rounded-lg bg-teal-50 text-teal-600 border border-teal-200 shrink-0">
+                    <DialogTitle className="text-foreground flex items-center gap-2 text-base font-bold sm:text-lg">
+                        <div className="shrink-0 rounded-lg border border-teal-200 bg-teal-50 p-2 text-teal-600">
                             <Layers className="size-5" />
                         </div>
                         <span>Affecter un Enseignant à un Cours</span>
                     </DialogTitle>
-                    <DialogDescription className="text-xs text-muted-foreground mt-1">
-                        Sélectionnez la classe, la discipline et l'enseignant responsable avec son volume horaire hebdomadaire effectif.
+                    <DialogDescription className="text-muted-foreground mt-1 text-xs">
+                        Sélectionnez la classe, la discipline et l'enseignant
+                        responsable avec son volume horaire hebdomadaire
+                        effectif.
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4 pt-2">
                     {/* Choix de la Classe (avec zone de recherche et regroupement par niveau) */}
                     <div className="space-y-1">
-                        <Label htmlFor="attr_classe_id" className="text-xs font-semibold text-foreground">
-                            Classe d'affectation <span className="text-rose-500">*</span>
+                        <Label
+                            htmlFor="attr_classe_id"
+                            className="text-foreground text-xs font-semibold"
+                        >
+                            Classe d'affectation{' '}
+                            <span className="text-rose-500">*</span>
                         </Label>
                         <SearchableSelect
                             id="attr_classe_id"
@@ -236,53 +254,81 @@ export function CreateAttributionModal({
                             emptyMessage="Aucune classe trouvée pour"
                             className="h-9 text-xs"
                         />
-                        {errors.classe_id && <p className="text-rose-500 text-xs mt-1">{errors.classe_id}</p>}
+                        {errors.classe_id && (
+                            <p className="mt-1 text-xs text-rose-500">
+                                {errors.classe_id}
+                            </p>
+                        )}
                     </div>
 
                     {/* Choix de la Matière (avec zone de recherche et gestion des noms longs) */}
                     <div className="space-y-1">
-                        <Label htmlFor="attr_matiere_id" className="text-xs font-semibold text-foreground">
-                            Matière / Discipline <span className="text-rose-500">*</span>
+                        <Label
+                            htmlFor="attr_matiere_id"
+                            className="text-foreground text-xs font-semibold"
+                        >
+                            Matière / Discipline{' '}
+                            <span className="text-rose-500">*</span>
                         </Label>
                         <SearchableSelect
                             id="attr_matiere_id"
                             options={matiereOptions}
                             value={String(data.matiere_id || '')}
-                            onChange={(val) => setData('matiere_id', val ? Number(val) : '')}
+                            onChange={(val) =>
+                                setData('matiere_id', val ? Number(val) : '')
+                            }
                             placeholder="Sélectionner la discipline..."
                             searchPlaceholder="Rechercher une matière ou un code..."
                             emptyMessage="Aucune discipline trouvée pour"
                             className="h-9 text-xs"
                         />
-                        {errors.matiere_id && <p className="text-rose-500 text-xs mt-1">{errors.matiere_id}</p>}
+                        {errors.matiere_id && (
+                            <p className="mt-1 text-xs text-rose-500">
+                                {errors.matiere_id}
+                            </p>
+                        )}
                     </div>
 
                     {/* Choix de l'Enseignant (avec zone de recherche et protection contre le débordement) */}
                     <div className="space-y-1">
-                        <Label htmlFor="attr_personnel_id" className="text-xs font-semibold text-foreground">
-                            Enseignant responsable <span className="text-rose-500">*</span>
+                        <Label
+                            htmlFor="attr_personnel_id"
+                            className="text-foreground text-xs font-semibold"
+                        >
+                            Enseignant responsable{' '}
+                            <span className="text-rose-500">*</span>
                         </Label>
                         <SearchableSelect
                             id="attr_personnel_id"
                             options={enseignantOptions}
                             value={String(data.personnel_id || '')}
-                            onChange={(val) => setData('personnel_id', val ? Number(val) : '')}
+                            onChange={(val) =>
+                                setData('personnel_id', val ? Number(val) : '')
+                            }
                             placeholder="Sélectionner un enseignant..."
                             searchPlaceholder="Rechercher par nom, prénom, matricule..."
                             emptyMessage="Aucun enseignant trouvé pour"
                             className="h-9 text-xs"
                         />
-                        {errors.personnel_id && <p className="text-rose-500 text-xs mt-1">{errors.personnel_id}</p>}
+                        {errors.personnel_id && (
+                            <p className="mt-1 text-xs text-rose-500">
+                                {errors.personnel_id}
+                            </p>
+                        )}
                     </div>
 
                     {/* Réorganisation compacte : Volume horaire hebdo & Titulaire officiel */}
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-3 bg-muted/40 rounded-lg border">
+                    <div className="bg-muted/40 flex flex-col gap-4 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
-                            <Label htmlFor="attr_volume" className="text-xs font-semibold shrink-0 text-foreground">
-                                Horaire hebdo <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="attr_volume"
+                                className="text-foreground shrink-0 text-xs font-semibold"
+                            >
+                                Horaire hebdo{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <div className="relative w-24">
-                                <Clock className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
+                                <Clock className="text-muted-foreground pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2" />
                                 <Input
                                     id="attr_volume"
                                     type="number"
@@ -291,49 +337,63 @@ export function CreateAttributionModal({
                                     max="30"
                                     required
                                     value={data.volume_horaire_reel}
-                                    onChange={(e) => setData('volume_horaire_reel', parseFloat(e.target.value) || 0)}
-                                    className="pl-8 h-8 text-xs font-bold text-center"
+                                    onChange={(e) =>
+                                        setData(
+                                            'volume_horaire_reel',
+                                            parseFloat(e.target.value) || 0,
+                                        )
+                                    }
+                                    className="h-8 pl-8 text-center text-xs font-bold"
                                 />
                             </div>
-                            <span className="text-[11px] text-muted-foreground shrink-0">heures/sem</span>
+                            <span className="text-muted-foreground shrink-0 text-[11px]">
+                                heures/sem
+                            </span>
                         </div>
 
                         <div className="flex items-center gap-2">
                             <Checkbox
                                 id="attr_is_titulaire"
                                 checked={data.is_titulaire}
-                                onCheckedChange={(checked) => setData('is_titulaire', !!checked)}
+                                onCheckedChange={(checked) =>
+                                    setData('is_titulaire', !!checked)
+                                }
                             />
-                            <Label htmlFor="attr_is_titulaire" className="text-xs font-medium cursor-pointer select-none">
+                            <Label
+                                htmlFor="attr_is_titulaire"
+                                className="cursor-pointer text-xs font-medium select-none"
+                            >
                                 Enseignant titulaire officiel
                             </Label>
                         </div>
                     </div>
                     {errors.volume_horaire_reel && (
-                        <p className="text-rose-500 text-xs mt-0.5">{errors.volume_horaire_reel}</p>
+                        <p className="mt-0.5 text-xs text-rose-500">
+                            {errors.volume_horaire_reel}
+                        </p>
                     )}
 
                     {/* Pied de modale adaptatif empilant les 3 actions sur mobile sans débordement */}
-                    <DialogFooter className="gap-2 border-t pt-4 flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between w-full">
+                    <DialogFooter className="flex w-full flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={onClose}
-                            className="cursor-pointer text-xs w-full sm:w-auto"
+                            className="w-full cursor-pointer text-xs sm:w-auto"
                         >
                             Annuler
                         </Button>
 
-                        <div className="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
+                        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
                             {/* Bouton pour enchaîner les attributions sans fermer la modale */}
                             <Button
                                 type="button"
                                 variant="outline"
                                 disabled={processing}
                                 onClick={(e) => handleSubmit(e, true)}
-                                className="cursor-pointer text-xs border-teal-600/40 text-teal-700 hover:bg-teal-50 font-medium flex-1 sm:flex-initial"
+                                className="flex-1 cursor-pointer border-teal-600/40 text-xs font-medium text-teal-700 hover:bg-teal-50 sm:flex-initial"
                             >
-                                <Plus className="size-3.5 mr-1 text-teal-600" />
+                                <Plus className="mr-1 size-3.5 text-teal-600" />
                                 Affecter & Continuer
                             </Button>
 
@@ -341,10 +401,12 @@ export function CreateAttributionModal({
                             <Button
                                 type="submit"
                                 disabled={processing}
-                                className="bg-teal-600 hover:bg-teal-700 text-white cursor-pointer font-semibold text-xs shadow-xs flex-1 sm:flex-initial"
+                                className="flex-1 cursor-pointer bg-teal-600 text-xs font-semibold text-white shadow-xs hover:bg-teal-700 sm:flex-initial"
                             >
-                                <Check className="size-4 mr-1.5" />
-                                {processing ? 'Enregistrement...' : 'Affecter le cours'}
+                                <Check className="mr-1.5 size-4" />
+                                {processing
+                                    ? 'Enregistrement...'
+                                    : 'Affecter le cours'}
                             </Button>
                         </div>
                     </DialogFooter>

@@ -387,4 +387,3 @@ test('les deux sélecteurs fonctionnent de façon synchronisée et « Tous les �
             ->has('listesOfficielles', 221)
         );
 });
-

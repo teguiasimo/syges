@@ -67,37 +67,52 @@ export default function RechargerSoldeModal({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-sm">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-slate-800">
-                        <Coins className="w-5 h-5 text-amber-500 shrink-0" />
+                    <DialogTitle className="flex items-center gap-2 text-base font-bold text-slate-800 sm:text-lg">
+                        <Coins className="h-5 w-5 shrink-0 text-amber-500" />
                         <span>Recharger le Solde SMS</span>
                     </DialogTitle>
                     <DialogDescription className="text-xs sm:text-sm">
-                        Solde actuel : <strong>{soldeActuel} crédits SMS</strong>.
+                        Solde actuel :{' '}
+                        <strong>{soldeActuel} crédits SMS</strong>.
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4 py-2">
                     <div className="space-y-1">
-                        <Label htmlFor="credits" className="text-xs font-semibold">
+                        <Label
+                            htmlFor="credits"
+                            className="text-xs font-semibold"
+                        >
                             Pack de crédits à ajouter
                         </Label>
                         <Select
                             value={data.credits}
                             onValueChange={(val) => setData('credits', val)}
                         >
-                            <SelectTrigger id="credits" className="text-xs h-9 w-full">
+                            <SelectTrigger
+                                id="credits"
+                                className="h-9 w-full text-xs"
+                            >
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="100">+100 SMS (Pack Découverte)</SelectItem>
-                                <SelectItem value="500">+500 SMS (Pack Établissement Standard)</SelectItem>
-                                <SelectItem value="1000">+1 000 SMS (Pack Grand Campus)</SelectItem>
-                                <SelectItem value="5000">+5 000 SMS (Pack Illimité Rentrée)</SelectItem>
+                                <SelectItem value="100">
+                                    +100 SMS (Pack Découverte)
+                                </SelectItem>
+                                <SelectItem value="500">
+                                    +500 SMS (Pack Établissement Standard)
+                                </SelectItem>
+                                <SelectItem value="1000">
+                                    +1 000 SMS (Pack Grand Campus)
+                                </SelectItem>
+                                <SelectItem value="5000">
+                                    +5 000 SMS (Pack Illimité Rentrée)
+                                </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
 
-                    <DialogFooter className="flex-col sm:flex-row gap-2 pt-2">
+                    <DialogFooter className="flex-col gap-2 pt-2 sm:flex-row">
                         <Button
                             type="button"
                             variant="outline"
@@ -109,10 +124,12 @@ export default function RechargerSoldeModal({
                         </Button>
                         <Button
                             type="submit"
-                            className="bg-amber-500 hover:bg-amber-600 text-white font-semibold w-full sm:w-auto"
+                            className="w-full bg-amber-500 font-semibold text-white hover:bg-amber-600 sm:w-auto"
                             disabled={processing}
                         >
-                            {processing ? 'Crédit en cours...' : 'Recharger le Solde'}
+                            {processing
+                                ? 'Crédit en cours...'
+                                : 'Recharger le Solde'}
                         </Button>
                     </DialogFooter>
                 </form>

@@ -26,7 +26,6 @@ use App\Models\Eleve;
 use App\Models\Etablissement;
 use App\Models\Evaluation;
 use App\Models\FraisScolaire;
-use App\Models\GroupeMatiere;
 use App\Models\Inscription;
 use App\Models\Institution;
 use App\Models\Matiere;
@@ -40,7 +39,6 @@ use App\Models\VersementCaisse;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 uses(RefreshDatabase::class);

@@ -6,9 +6,20 @@ import { ClasseRef } from './eleve';
 import { Attribution } from './attribution';
 import { Personnel } from './personnel';
 
-export type JourSemaine = 'lundi' | 'mardi' | 'mercredi' | 'jeudi' | 'vendredi' | 'samedi';
+export type JourSemaine =
+    | 'lundi'
+    | 'mardi'
+    | 'mercredi'
+    | 'jeudi'
+    | 'vendredi'
+    | 'samedi';
 
-export type TypeSalle = 'standard' | 'laboratoire' | 'informatique' | 'sport' | 'polyvalente';
+export type TypeSalle =
+    | 'standard'
+    | 'laboratoire'
+    | 'informatique'
+    | 'sport'
+    | 'polyvalente';
 
 export type StatutSalle = 'disponible' | 'indisponible';
 

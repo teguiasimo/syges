@@ -50,7 +50,11 @@ import type {
     StatutSession,
     StatutConsigne,
 } from '@/types/conseil-discipline';
-import type { Inscription, EtablissementRef, AnneeScolaireRef } from '@/types/eleve';
+import type {
+    Inscription,
+    EtablissementRef,
+    AnneeScolaireRef,
+} from '@/types/eleve';
 
 /**
  * Propriétés passées par le contrôleur ConseilDisciplineController.
@@ -94,21 +98,34 @@ export default function ConseilDisciplineIndex({
     filters,
 }: ConseilDisciplinePageProps) {
     const [selectedEtab, _setSelectedEtab] = useState<number>(selectedEtabId);
-    const [selectedAnnee, _setSelectedAnnee] = useState<number>(selectedAnneeId);
-    const [_selectedStatut, _setSelectedStatut] = useState<string>(filters.statut || '');
-    const [_searchTerm, _setSearchTerm] = useState<string>(filters.search || '');
+    const [selectedAnnee, _setSelectedAnnee] =
+        useState<number>(selectedAnneeId);
+    const [_selectedStatut, _setSelectedStatut] = useState<string>(
+        filters.statut || '',
+    );
+    const [_searchTerm, _setSearchTerm] = useState<string>(
+        filters.search || '',
+    );
 
     // Récupération de l'établissement actif pour préremplir les sessions
-    const currentEtab = useMemo(() => etablissements.find((e) => e.id === selectedEtab), [etablissements, selectedEtab]);
+    const currentEtab = useMemo(
+        () => etablissements.find((e) => e.id === selectedEtab),
+        [etablissements, selectedEtab],
+    );
 
     // États des dialogues
-    const [isSessionModalOpen, setIsSessionModalOpen] = useState<boolean>(false);
-    const [isDossierModalOpen, setIsDossierModalOpen] = useState<boolean>(false);
-    const [isConsigneModalOpen, setIsConsigneModalOpen] = useState<boolean>(false);
+    const [isSessionModalOpen, setIsSessionModalOpen] =
+        useState<boolean>(false);
+    const [isDossierModalOpen, setIsDossierModalOpen] =
+        useState<boolean>(false);
+    const [isConsigneModalOpen, setIsConsigneModalOpen] =
+        useState<boolean>(false);
     const [isEditDossierOpen, setIsEditDossierOpen] = useState<boolean>(false);
 
-    const [activeSession, setActiveSession] = useState<ConseilDisciplineSessionItem | null>(null);
-    const [editingDossier, setEditingDossier] = useState<DossierConseilDisciplineItem | null>(null);
+    const [activeSession, setActiveSession] =
+        useState<ConseilDisciplineSessionItem | null>(null);
+    const [editingDossier, setEditingDossier] =
+        useState<DossierConseilDisciplineItem | null>(null);
     const [expandedSessionIds, setExpandedSessionIds] = useState<number[]>([]);
 
     // Formulaire de session
@@ -144,7 +161,8 @@ export default function ConseilDisciplineIndex({
         heure_fin: '12:00',
         nombre_heures: 4,
         motif: '',
-        travail_assigne: 'Devoirs de mathématiques sous surveillance et remise en état de la cour',
+        travail_assigne:
+            'Devoirs de mathématiques sous surveillance et remise en état de la cour',
         surveillant_responsable: 'Surveillant Général',
         statut: 'programmee' as StatutConsigne,
     });
@@ -154,7 +172,9 @@ export default function ConseilDisciplineIndex({
      */
     const toggleExpand = (sessionId: number) => {
         setExpandedSessionIds((prev) =>
-            prev.includes(sessionId) ? prev.filter((id) => id !== sessionId) : [...prev, sessionId]
+            prev.includes(sessionId)
+                ? prev.filter((id) => id !== sessionId)
+                : [...prev, sessionId],
         );
     };
 
@@ -188,11 +208,14 @@ export default function ConseilDisciplineIndex({
                     });
                 },
                 onError: (errs) => {
-                    toast.error(Object.values(errs)[0] || 'Erreur de création.', {
-                        position: 'top-right',
-                    });
+                    toast.error(
+                        Object.values(errs)[0] || 'Erreur de création.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
                 },
-            }
+            },
         );
     };
 
@@ -203,7 +226,9 @@ export default function ConseilDisciplineIndex({
         e.preventDefault();
         if (!activeSession) return;
         if (!dossierFormData.inscription_id) {
-            toast.error('Veuillez sélectionner un élève à traduire.', { position: 'top-right' });
+            toast.error('Veuillez sélectionner un élève à traduire.', {
+                position: 'top-right',
+            });
             return;
         }
 
@@ -240,16 +265,23 @@ export default function ConseilDisciplineIndex({
                         parent_present: false,
                         is_convocation_envoyee: true,
                     });
-                    toast.success('Élève traduit et dossier ajouté au Conseil de Discipline.', {
-                        position: 'top-right',
-                    });
+                    toast.success(
+                        'Élève traduit et dossier ajouté au Conseil de Discipline.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
                 },
                 onError: (errs) => {
-                    toast.error(Object.values(errs)[0] || 'Erreur lors de l’ajout du dossier.', {
-                        position: 'top-right',
-                    });
+                    toast.error(
+                        Object.values(errs)[0] ||
+                            'Erreur lors de l’ajout du dossier.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
                 },
-            }
+            },
         );
     };
 
@@ -287,11 +319,15 @@ export default function ConseilDisciplineIndex({
                     });
                 },
                 onError: (errs) => {
-                    toast.error(Object.values(errs)[0] || 'Erreur lors de la mise à jour.', {
-                        position: 'top-right',
-                    });
+                    toast.error(
+                        Object.values(errs)[0] ||
+                            'Erreur lors de la mise à jour.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
                 },
-            }
+            },
         );
     };
 
@@ -299,30 +335,49 @@ export default function ConseilDisciplineIndex({
      * Supprime un dossier d'élève.
      */
     const handleDeleteDossier = (dossier: DossierConseilDisciplineItem) => {
-        if (!confirm(`Retirer le dossier de l'élève ${dossier.eleve.nom} ${dossier.eleve.prenom} de la session ?`)) return;
+        if (
+            !confirm(
+                `Retirer le dossier de l'élève ${dossier.eleve.nom} ${dossier.eleve.prenom} de la session ?`,
+            )
+        )
+            return;
 
-        router.delete(`/administration/discipline/conseil/dossiers/${dossier.id}`, {
-            onSuccess: () => {
-                toast.success('Dossier élève retiré du conseil.', {
-                    position: 'top-right',
-                });
+        router.delete(
+            `/administration/discipline/conseil/dossiers/${dossier.id}`,
+            {
+                onSuccess: () => {
+                    toast.success('Dossier élève retiré du conseil.', {
+                        position: 'top-right',
+                    });
+                },
             },
-        });
+        );
     };
 
     /**
      * Supprime une session entière.
      */
     const handleDeleteSession = (session: ConseilDisciplineSessionItem) => {
-        if (!confirm(`Supprimer la session ${session.numero_session} et tous ses dossiers associés ?`)) return;
+        if (
+            !confirm(
+                `Supprimer la session ${session.numero_session} et tous ses dossiers associés ?`,
+            )
+        )
+            return;
 
-        router.delete(`/administration/discipline/conseil/sessions/${session.id}`, {
-            onSuccess: () => {
-                toast.success('Session de Conseil de Discipline supprimée.', {
-                    position: 'top-right',
-                });
+        router.delete(
+            `/administration/discipline/conseil/sessions/${session.id}`,
+            {
+                onSuccess: () => {
+                    toast.success(
+                        'Session de Conseil de Discipline supprimée.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
+                },
             },
-        });
+        );
     };
 
     /**
@@ -331,7 +386,9 @@ export default function ConseilDisciplineIndex({
     const handleCreateConsigne = (e: React.FormEvent) => {
         e.preventDefault();
         if (!consigneFormData.inscription_id) {
-            toast.error('Veuillez sélectionner un élève concerné.', { position: 'top-right' });
+            toast.error('Veuillez sélectionner un élève concerné.', {
+                position: 'top-right',
+            });
             return;
         }
         router.post(
@@ -355,23 +412,33 @@ export default function ConseilDisciplineIndex({
                         surveillant_responsable: 'Surveillant Général',
                         statut: 'programmee',
                     });
-                    toast.success('Séance de consigne programmée avec succès.', {
-                        position: 'top-right',
-                    });
+                    toast.success(
+                        'Séance de consigne programmée avec succès.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
                 },
                 onError: (errs) => {
-                    toast.error(Object.values(errs)[0] || 'Erreur lors de la programmation de la consigne.', {
-                        position: 'top-right',
-                    });
+                    toast.error(
+                        Object.values(errs)[0] ||
+                            'Erreur lors de la programmation de la consigne.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
                 },
-            }
+            },
         );
     };
 
     /**
      * Met à jour le statut d'une heure de consigne.
      */
-    const handleUpdateConsigneStatut = (consigne: HeureConsigneItem, newStatut: StatutConsigne) => {
+    const handleUpdateConsigneStatut = (
+        consigne: HeureConsigneItem,
+        newStatut: StatutConsigne,
+    ) => {
         router.put(
             `/administration/discipline/heures-consigne/${consigne.id}`,
             {
@@ -383,7 +450,7 @@ export default function ConseilDisciplineIndex({
                         position: 'top-right',
                     });
                 },
-            }
+            },
         );
     };
 
@@ -391,15 +458,23 @@ export default function ConseilDisciplineIndex({
      * Supprime une consigne.
      */
     const handleDeleteConsigne = (consigne: HeureConsigneItem) => {
-        if (!confirm(`Supprimer la consigne pour ${consigne.eleve.nom} ${consigne.eleve.prenom} ?`)) return;
+        if (
+            !confirm(
+                `Supprimer la consigne pour ${consigne.eleve.nom} ${consigne.eleve.prenom} ?`,
+            )
+        )
+            return;
 
-        router.delete(`/administration/discipline/heures-consigne/${consigne.id}`, {
-            onSuccess: () => {
-                toast.success('Séance de consigne supprimée.', {
-                    position: 'top-right',
-                });
+        router.delete(
+            `/administration/discipline/heures-consigne/${consigne.id}`,
+            {
+                onSuccess: () => {
+                    toast.success('Séance de consigne supprimée.', {
+                        position: 'top-right',
+                    });
+                },
             },
-        });
+        );
     };
 
     // Table TanStack des Sessions de CD
@@ -414,7 +489,7 @@ export default function ConseilDisciplineIndex({
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="size-6 text-muted-foreground"
+                            className="text-muted-foreground size-6"
                             onClick={() => toggleExpand(row.original.id)}
                         >
                             {expandedSessionIds.includes(row.original.id) ? (
@@ -424,8 +499,12 @@ export default function ConseilDisciplineIndex({
                             )}
                         </Button>
                         <div>
-                            <span className="font-bold text-foreground text-sm font-mono">{row.original.numero_session}</span>
-                            <div className="text-[11px] text-muted-foreground">{row.original.lieu}</div>
+                            <span className="text-foreground font-mono text-sm font-bold">
+                                {row.original.numero_session}
+                            </span>
+                            <div className="text-muted-foreground text-[11px]">
+                                {row.original.lieu}
+                            </div>
                         </div>
                     </div>
                 ),
@@ -435,9 +514,13 @@ export default function ConseilDisciplineIndex({
                 header: 'Date & Heure',
                 cell: ({ row }) => (
                     <div className="text-xs">
-                        <div className="font-semibold text-foreground">{formatDate(row.original.date_conseil)}</div>
+                        <div className="text-foreground font-semibold">
+                            {formatDate(row.original.date_conseil)}
+                        </div>
                         <div className="text-muted-foreground text-[11px]">
-                            {new Date(row.original.date_conseil).toLocaleTimeString('fr-FR', {
+                            {new Date(
+                                row.original.date_conseil,
+                            ).toLocaleTimeString('fr-FR', {
                                 hour: '2-digit',
                                 minute: '2-digit',
                             })}
@@ -450,8 +533,12 @@ export default function ConseilDisciplineIndex({
                 header: 'Président / Rapporteur',
                 cell: ({ row }) => (
                     <div className="text-xs">
-                        <div className="font-medium text-foreground">{row.original.president_seance}</div>
-                        <div className="text-muted-foreground text-[11px]">Rapporteur : {row.original.rapporteur}</div>
+                        <div className="text-foreground font-medium">
+                            {row.original.president_seance}
+                        </div>
+                        <div className="text-muted-foreground text-[11px]">
+                            Rapporteur : {row.original.rapporteur}
+                        </div>
                     </div>
                 ),
             },
@@ -459,7 +546,10 @@ export default function ConseilDisciplineIndex({
                 id: 'dossiers_count',
                 header: 'Dossiers Traduits',
                 cell: ({ row }) => (
-                    <Badge variant="outline" className="font-semibold border-indigo-200 bg-indigo-50/50 text-indigo-700">
+                    <Badge
+                        variant="outline"
+                        className="border-indigo-200 bg-indigo-50/50 font-semibold text-indigo-700"
+                    >
                         {row.original.dossiers.length} élève(s)
                     </Badge>
                 ),
@@ -470,15 +560,31 @@ export default function ConseilDisciplineIndex({
                 cell: ({ row }) => {
                     const st = row.original.statut;
                     if (st === 'tenu') {
-                        return <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300">Tenu</Badge>;
+                        return (
+                            <Badge className="border-emerald-300 bg-emerald-100 text-emerald-800">
+                                Tenu
+                            </Badge>
+                        );
                     }
                     if (st === 'en_cours') {
-                        return <Badge className="bg-amber-100 text-amber-800 border-amber-300">En cours</Badge>;
+                        return (
+                            <Badge className="border-amber-300 bg-amber-100 text-amber-800">
+                                En cours
+                            </Badge>
+                        );
                     }
                     if (st === 'planifie') {
-                        return <Badge className="bg-sky-100 text-sky-800 border-sky-300">Planifié</Badge>;
+                        return (
+                            <Badge className="border-sky-300 bg-sky-100 text-sky-800">
+                                Planifié
+                            </Badge>
+                        );
                     }
-                    return <Badge className="bg-gray-100 text-gray-700">Annulé</Badge>;
+                    return (
+                        <Badge className="bg-gray-100 text-gray-700">
+                            Annulé
+                        </Badge>
+                    );
                 },
             },
             {
@@ -489,17 +595,21 @@ export default function ConseilDisciplineIndex({
                         <Button
                             variant="outline"
                             size="sm"
-                            className="h-7 px-2 gap-1 text-[11px] font-medium text-indigo-600 border-indigo-200 hover:bg-indigo-50"
+                            className="h-7 gap-1 border-indigo-200 px-2 text-[11px] font-medium text-indigo-600 hover:bg-indigo-50"
                             onClick={() => {
                                 setActiveSession(row.original);
                                 setDossierFormData({
-                                    inscription_id: inscriptions[0]?.id ? String(inscriptions[0].id) : '',
+                                    inscription_id: inscriptions[0]?.id
+                                        ? String(inscriptions[0].id)
+                                        : '',
                                     motifs_renvoi: '',
                                     plaidoirie_eleve: '',
                                     decision_finale: 'en_attente',
                                     nombre_jours_exclusion: 3,
                                     nombre_heures_consigne: 4,
-                                    date_convocation: formatDateForInput(new Date()),
+                                    date_convocation: formatDateForInput(
+                                        new Date(),
+                                    ),
                                     parent_present: false,
                                     is_convocation_envoyee: true,
                                 });
@@ -514,10 +624,16 @@ export default function ConseilDisciplineIndex({
                         <Button
                             variant="outline"
                             size="sm"
-                            className="h-7 px-2 gap-1 text-[11px] font-medium text-teal-700 border-teal-200 hover:bg-teal-50"
+                            className="h-7 gap-1 border-teal-200 px-2 text-[11px] font-medium text-teal-700 hover:bg-teal-50"
                             onClick={() => {
-                                window.open(`/administration/discipline/conseil/sessions/${row.original.id}/pv-pdf`, '_blank');
-                                toast.success('PV officiel de Conseil de Discipline généré.', { position: 'top-right' });
+                                window.open(
+                                    `/administration/discipline/conseil/sessions/${row.original.id}/pv-pdf`,
+                                    '_blank',
+                                );
+                                toast.success(
+                                    'PV officiel de Conseil de Discipline généré.',
+                                    { position: 'top-right' },
+                                );
                             }}
                             title="Imprimer PV officiel de CD"
                         >
@@ -528,7 +644,7 @@ export default function ConseilDisciplineIndex({
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="size-7 text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                            className="size-7 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
                             onClick={() => handleDeleteSession(row.original)}
                             title="Supprimer la session"
                         >
@@ -538,7 +654,7 @@ export default function ConseilDisciplineIndex({
                 ),
             },
         ],
-        [expandedSessionIds, inscriptions]
+        [expandedSessionIds, inscriptions],
     );
 
     const sessionTable = useReactTable({
@@ -561,11 +677,12 @@ export default function ConseilDisciplineIndex({
                 header: 'Élève & Classe',
                 cell: ({ row }) => (
                     <div>
-                        <div className="font-semibold text-foreground text-sm">
+                        <div className="text-foreground text-sm font-semibold">
                             {row.original.eleve.nom} {row.original.eleve.prenom}
                         </div>
-                        <div className="text-xs text-muted-foreground">
-                            {row.original.eleve.matricule} • {row.original.inscription.classe?.nom}
+                        <div className="text-muted-foreground text-xs">
+                            {row.original.eleve.matricule} •{' '}
+                            {row.original.inscription.classe?.nom}
                         </div>
                     </div>
                 ),
@@ -575,9 +692,13 @@ export default function ConseilDisciplineIndex({
                 header: 'Date & Horaires',
                 cell: ({ row }) => (
                     <div className="text-xs">
-                        <div className="font-medium text-foreground">{formatDate(row.original.date_consigne)}</div>
+                        <div className="text-foreground font-medium">
+                            {formatDate(row.original.date_consigne)}
+                        </div>
                         <div className="text-muted-foreground text-[11px]">
-                            {row.original.heure_debut?.substring(0, 5)} - {row.original.heure_fin?.substring(0, 5)} ({row.original.nombre_heures}h)
+                            {row.original.heure_debut?.substring(0, 5)} -{' '}
+                            {row.original.heure_fin?.substring(0, 5)} (
+                            {row.original.nombre_heures}h)
                         </div>
                     </div>
                 ),
@@ -587,9 +708,11 @@ export default function ConseilDisciplineIndex({
                 header: 'Motif & Travail Assigné',
                 cell: ({ row }) => (
                     <div className="max-w-xs text-xs">
-                        <p className="font-medium text-foreground line-clamp-1">{row.original.motif}</p>
+                        <p className="text-foreground line-clamp-1 font-medium">
+                            {row.original.motif}
+                        </p>
                         {row.original.travail_assigne && (
-                            <p className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
+                            <p className="text-muted-foreground mt-0.5 line-clamp-1 text-[11px]">
                                 Tâche : {row.original.travail_assigne}
                             </p>
                         )}
@@ -600,7 +723,9 @@ export default function ConseilDisciplineIndex({
                 accessorKey: 'surveillant_responsable',
                 header: 'Surveillant',
                 cell: ({ row }) => (
-                    <span className="text-xs text-muted-foreground">{row.original.surveillant_responsable || '-'}</span>
+                    <span className="text-muted-foreground text-xs">
+                        {row.original.surveillant_responsable || '-'}
+                    </span>
                 ),
             },
             {
@@ -609,15 +734,31 @@ export default function ConseilDisciplineIndex({
                 cell: ({ row }) => {
                     const st = row.original.statut;
                     if (st === 'effectuee') {
-                        return <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300">Effectuée</Badge>;
+                        return (
+                            <Badge className="border-emerald-300 bg-emerald-100 text-emerald-800">
+                                Effectuée
+                            </Badge>
+                        );
                     }
                     if (st === 'programmee') {
-                        return <Badge className="bg-amber-100 text-amber-800 border-amber-300">Programmée</Badge>;
+                        return (
+                            <Badge className="border-amber-300 bg-amber-100 text-amber-800">
+                                Programmée
+                            </Badge>
+                        );
                     }
                     if (st === 'non_effectuee') {
-                        return <Badge className="bg-rose-100 text-rose-800 border-rose-300">Absent / Non effectuée</Badge>;
+                        return (
+                            <Badge className="border-rose-300 bg-rose-100 text-rose-800">
+                                Absent / Non effectuée
+                            </Badge>
+                        );
                     }
-                    return <Badge className="bg-gray-100 text-gray-700">Reportée</Badge>;
+                    return (
+                        <Badge className="bg-gray-100 text-gray-700">
+                            Reportée
+                        </Badge>
+                    );
                 },
             },
             {
@@ -629,8 +770,13 @@ export default function ConseilDisciplineIndex({
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                className="size-7 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
-                                onClick={() => handleUpdateConsigneStatut(row.original, 'effectuee')}
+                                className="size-7 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
+                                onClick={() =>
+                                    handleUpdateConsigneStatut(
+                                        row.original,
+                                        'effectuee',
+                                    )
+                                }
                                 title="Marquer comme effectuée"
                             >
                                 <Check className="size-3.5" />
@@ -639,7 +785,7 @@ export default function ConseilDisciplineIndex({
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="size-7 text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                            className="size-7 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
                             onClick={() => handleDeleteConsigne(row.original)}
                             title="Supprimer la consigne"
                         >
@@ -649,7 +795,7 @@ export default function ConseilDisciplineIndex({
                 ),
             },
         ],
-        []
+        [],
     );
 
     const consigneTable = useReactTable({
@@ -668,12 +814,17 @@ export default function ConseilDisciplineIndex({
             <Head title="Conseil de Discipline & Heures de Consigne" />
 
             {/* Conteneur principal plein écran fluide et responsive sans contrainte artificielle de largeur */}
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8 w-full min-w-0">
+            <div className="flex h-full w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 {/* En-tête & navigation */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <div className="flex items-center gap-2 mb-1">
-                            <Button variant="ghost" size="sm" asChild className="h-8 px-2 gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+                        <div className="mb-1 flex items-center gap-2">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                asChild
+                                className="text-muted-foreground hover:text-foreground h-8 gap-1.5 px-2 text-xs"
+                            >
                                 <Link href="/administration/discipline">
                                     <ArrowLeft className="size-3.5" />
                                     Retour à la Vie Scolaire & Assiduité
@@ -681,39 +832,47 @@ export default function ConseilDisciplineIndex({
                             </Button>
                         </div>
                         <div className="flex items-center gap-2.5">
-                            <div className="p-2.5 rounded-xl bg-linear-to-br from-rose-600 to-red-800 text-white shadow-md shadow-rose-500/20 shrink-0">
+                            <div className="shrink-0 rounded-xl bg-linear-to-br from-rose-600 to-red-800 p-2.5 text-white shadow-md shadow-rose-500/20">
                                 <Gavel className="size-6" />
                             </div>
                             <div>
-                                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                                <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
                                     Conseil de Discipline & Consignes
                                 </h1>
-                                <p className="text-xs sm:text-sm text-muted-foreground">
-                                    Convocations officielles, procès-verbaux de délibération, exclusions et heures de retenue du samedi.
+                                <p className="text-muted-foreground text-xs sm:text-sm">
+                                    Convocations officielles, procès-verbaux de
+                                    délibération, exclusions et heures de
+                                    retenue du samedi.
                                 </p>
                             </div>
                         </div>
                     </div>
 
                     {/* Actions d'ajout responsive */}
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                    <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
                         <Button
                             variant="outline"
                             onClick={() => {
                                 setConsigneFormData({
-                                    inscription_id: inscriptions[0]?.id ? String(inscriptions[0].id) : '',
-                                    date_consigne: formatDateForInput(new Date()),
+                                    inscription_id: inscriptions[0]?.id
+                                        ? String(inscriptions[0].id)
+                                        : '',
+                                    date_consigne: formatDateForInput(
+                                        new Date(),
+                                    ),
                                     heure_debut: '08:00',
                                     heure_fin: '12:00',
                                     nombre_heures: 4,
                                     motif: '',
-                                    travail_assigne: 'Devoirs sous surveillance',
-                                    surveillant_responsable: 'Surveillant Général',
+                                    travail_assigne:
+                                        'Devoirs sous surveillance',
+                                    surveillant_responsable:
+                                        'Surveillant Général',
                                     statut: 'programmee',
                                 });
                                 setIsConsigneModalOpen(true);
                             }}
-                            className="gap-2 h-9 text-xs font-semibold border-amber-300 text-amber-700 hover:bg-amber-50 w-full sm:w-auto"
+                            className="h-9 w-full gap-2 border-amber-300 text-xs font-semibold text-amber-700 hover:bg-amber-50 sm:w-auto"
                         >
                             <Clock className="size-3.5" />
                             Programmer Consigne
@@ -723,17 +882,23 @@ export default function ConseilDisciplineIndex({
                                 const seqNum = sessions.length + 1;
                                 setSessionFormData({
                                     numero_session: `CD-2026/S${seqNum}`,
-                                    date_conseil: formatDateForInput(new Date()) + 'T09:00',
+                                    date_conseil:
+                                        formatDateForInput(new Date()) +
+                                        'T09:00',
                                     lieu: 'Salle des Actes / Bureau du Chef d’Établissement',
-                                    president_seance: currentEtab?.nom_chef_etablissement || 'Le Chef d’Établissement',
-                                    rapporteur: 'Le Censeur / Surveillant Général',
-                                    membres_presents: 'Proviseur, Censeur, SG, Représentant Enseignants, Président APEE',
+                                    president_seance:
+                                        currentEtab?.nom_chef_etablissement ||
+                                        'Le Chef d’Établissement',
+                                    rapporteur:
+                                        'Le Censeur / Surveillant Général',
+                                    membres_presents:
+                                        'Proviseur, Censeur, SG, Représentant Enseignants, Président APEE',
                                     observations_generales: '',
                                     statut: 'planifie',
                                 });
                                 setIsSessionModalOpen(true);
                             }}
-                            className="gap-2 h-9 text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm w-full sm:w-auto"
+                            className="h-9 w-full gap-2 bg-rose-600 text-xs font-semibold text-white shadow-sm hover:bg-rose-700 sm:w-auto"
                         >
                             <Plus className="size-4" />
                             Nouvelle Session CD
@@ -742,50 +907,66 @@ export default function ConseilDisciplineIndex({
                 </div>
 
                 {/* Cartes KPI responsive */}
-                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-4">
                     <Card className="border-border/60 shadow-sm">
-                        <CardContent className="p-4 flex items-center justify-between">
+                        <CardContent className="flex items-center justify-between p-4">
                             <div>
-                                <p className="text-xs font-medium text-muted-foreground">Sessions de Conseil</p>
-                                <h3 className="text-2xl font-bold tracking-tight text-foreground mt-0.5">{stats.total_sessions}</h3>
+                                <p className="text-muted-foreground text-xs font-medium">
+                                    Sessions de Conseil
+                                </p>
+                                <h3 className="text-foreground mt-0.5 text-2xl font-bold tracking-tight">
+                                    {stats.total_sessions}
+                                </h3>
                             </div>
-                            <div className="p-2.5 rounded-lg bg-rose-100 text-rose-700">
+                            <div className="rounded-lg bg-rose-100 p-2.5 text-rose-700">
                                 <Gavel className="size-5" />
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-border/60 shadow-sm">
-                        <CardContent className="p-4 flex items-center justify-between">
+                        <CardContent className="flex items-center justify-between p-4">
                             <div>
-                                <p className="text-xs font-medium text-muted-foreground">Élèves Traduits</p>
-                                <h3 className="text-2xl font-bold tracking-tight text-foreground mt-0.5">{stats.total_dossiers}</h3>
+                                <p className="text-muted-foreground text-xs font-medium">
+                                    Élèves Traduits
+                                </p>
+                                <h3 className="text-foreground mt-0.5 text-2xl font-bold tracking-tight">
+                                    {stats.total_dossiers}
+                                </h3>
                             </div>
-                            <div className="p-2.5 rounded-lg bg-blue-100 text-blue-700">
+                            <div className="rounded-lg bg-blue-100 p-2.5 text-blue-700">
                                 <Users className="size-5" />
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-border/60 shadow-sm">
-                        <CardContent className="p-4 flex items-center justify-between">
+                        <CardContent className="flex items-center justify-between p-4">
                             <div>
-                                <p className="text-xs font-medium text-muted-foreground">Exclusions Prononcées</p>
-                                <h3 className="text-2xl font-bold tracking-tight text-foreground mt-0.5">{stats.total_exclusions}</h3>
+                                <p className="text-muted-foreground text-xs font-medium">
+                                    Exclusions Prononcées
+                                </p>
+                                <h3 className="text-foreground mt-0.5 text-2xl font-bold tracking-tight">
+                                    {stats.total_exclusions}
+                                </h3>
                             </div>
-                            <div className="p-2.5 rounded-lg bg-red-100 text-red-700">
+                            <div className="rounded-lg bg-red-100 p-2.5 text-red-700">
                                 <AlertOctagon className="size-5" />
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-border/60 shadow-sm">
-                        <CardContent className="p-4 flex items-center justify-between">
+                        <CardContent className="flex items-center justify-between p-4">
                             <div>
-                                <p className="text-xs font-medium text-muted-foreground">Heures de Consigne Cumulées</p>
-                                <h3 className="text-2xl font-bold tracking-tight text-foreground mt-0.5">{stats.total_heures_consigne} h</h3>
+                                <p className="text-muted-foreground text-xs font-medium">
+                                    Heures de Consigne Cumulées
+                                </p>
+                                <h3 className="text-foreground mt-0.5 text-2xl font-bold tracking-tight">
+                                    {stats.total_heures_consigne} h
+                                </h3>
                             </div>
-                            <div className="p-2.5 rounded-lg bg-amber-100 text-amber-700">
+                            <div className="rounded-lg bg-amber-100 p-2.5 text-amber-700">
                                 <Clock className="size-5" />
                             </div>
                         </CardContent>
@@ -794,188 +975,395 @@ export default function ConseilDisciplineIndex({
 
                 {/* Onglets : Sessions vs Consignes */}
                 <Tabs defaultValue="sessions" className="w-full">
-                    <TabsList className="grid w-full sm:w-96 grid-cols-2">
-                        <TabsTrigger value="sessions" className="text-xs font-medium">
-                            <Gavel className="size-3.5 mr-1.5" />
+                    <TabsList className="grid w-full grid-cols-2 sm:w-96">
+                        <TabsTrigger
+                            value="sessions"
+                            className="text-xs font-medium"
+                        >
+                            <Gavel className="mr-1.5 size-3.5" />
                             Conseil de Discipline ({sessions.length})
                         </TabsTrigger>
-                        <TabsTrigger value="consignes" className="text-xs font-medium">
-                            <Clock className="size-3.5 mr-1.5" />
+                        <TabsTrigger
+                            value="consignes"
+                            className="text-xs font-medium"
+                        >
+                            <Clock className="mr-1.5 size-3.5" />
                             Heures de Consigne ({consignes.length})
                         </TabsTrigger>
                     </TabsList>
 
                     {/* ONGLET 1 : SESSIONS DE CONSEIL DE DISCIPLINE */}
                     <TabsContent value="sessions" className="mt-4 space-y-4">
-                        <Card className="border-border/60 shadow-sm overflow-hidden">
+                        <Card className="border-border/60 overflow-hidden shadow-sm">
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse text-sm">
+                                <table className="w-full border-collapse text-left text-sm">
                                     <thead>
-                                        {sessionTable.getHeaderGroups().map((headerGroup) => (
-                                            <tr key={headerGroup.id} className="border-b bg-muted/40 text-muted-foreground text-xs font-semibold">
-                                                {headerGroup.headers.map((header) => (
-                                                    <th key={header.id} className="p-3.5">
-                                                        {header.isPlaceholder
-                                                            ? null
-                                                            : flexRender(header.column.columnDef.header, header.getContext())}
-                                                    </th>
-                                                ))}
-                                            </tr>
-                                        ))}
-                                    </thead>
-                                    <tbody className="divide-y divide-border/50">
-                                        {sessionTable.getRowModel().rows.length > 0 ? (
-                                            sessionTable.getRowModel().rows.map((row) => (
-                                                <React.Fragment key={row.id}>
-                                                    <tr className="hover:bg-muted/30 transition-colors">
-                                                        {row.getVisibleCells().map((cell) => (
-                                                            <td key={cell.id} className="p-3.5">
-                                                                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                                            </td>
-                                                        ))}
-                                                    </tr>
-
-                                                    {/* Ligne dépliée des dossiers d'élèves de cette session */}
-                                                    {expandedSessionIds.includes(row.original.id) && (
-                                                        <tr className="bg-muted/15 border-y border-indigo-100">
-                                                            <td colSpan={sessionColumns.length} className="p-4">
-                                                                <div className="space-y-3">
-                                                                    <div className="flex items-center justify-between">
-                                                                        <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                                                                            <Users className="size-3.5 text-indigo-600" />
-                                                                            Dossiers des élèves traduits pour {row.original.numero_session} ({row.original.dossiers.length})
-                                                                        </h4>
-                                                                    </div>
-
-                                                                    {row.original.dossiers.length === 0 ? (
-                                                                        <p className="text-xs text-muted-foreground italic py-2">
-                                                                            Aucun dossier d'élève rattaché à cette session. Cliquez sur « Traduire élève » ci-dessus pour ajouter une comparution.
-                                                                        </p>
-                                                                    ) : (
-                                                                        <div className="grid grid-cols-1 gap-2.5">
-                                                                            {row.original.dossiers.map((dossier) => (
-                                                                                <div
-                                                                                    key={dossier.id}
-                                                                                    className="p-3 rounded-lg border bg-background shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs"
-                                                                                >
-                                                                                    <div>
-                                                                                        <div className="flex items-center gap-2">
-                                                                                            <span className="font-semibold text-foreground text-sm">
-                                                                                                {dossier.eleve.nom} {dossier.eleve.prenom}
-                                                                                            </span>
-                                                                                            <span className="font-mono text-xs text-muted-foreground">
-                                                                                                ({dossier.eleve.matricule} - {dossier.inscription?.classe?.nom})
-                                                                                            </span>
-                                                                                            {dossier.parent_present && (
-                                                                                                <Badge variant="outline" className="text-[10px] h-4 border-emerald-300 text-emerald-700 bg-emerald-50">
-                                                                                                    Parent présent
-                                                                                                </Badge>
-                                                                                            )}
-                                                                                        </div>
-                                                                                        <p className="text-foreground text-xs mt-1">
-                                                                                            <strong className="text-rose-600">Motif :</strong> {dossier.motifs_renvoi}
-                                                                                        </p>
-                                                                                        {dossier.plaidoirie_eleve && (
-                                                                                            <p className="text-muted-foreground text-[11px] mt-0.5 italic">
-                                                                                                Défense : {dossier.plaidoirie_eleve}
-                                                                                            </p>
-                                                                                        )}
-                                                                                    </div>
-
-                                                                                    <div className="flex items-center gap-2 shrink-0">
-                                                                                        <div>
-                                                                                            {dossier.decision_finale === 'exclusion_definitive' && (
-                                                                                                <Badge className="bg-rose-600 text-white font-bold text-xs">Exclusion Définitive</Badge>
-                                                                                            )}
-                                                                                            {dossier.decision_finale === 'exclusion_temporaire' && (
-                                                                                                <Badge className="bg-rose-100 text-rose-800 border-rose-300 text-xs">
-                                                                                                    Exclusion {dossier.nombre_jours_exclusion}j
-                                                                                                </Badge>
-                                                                                            )}
-                                                                                            {dossier.decision_finale === 'consigne' && (
-                                                                                                <Badge className="bg-amber-100 text-amber-800 border-amber-300 text-xs">
-                                                                                                    Consigne {dossier.nombre_heures_consigne}h
-                                                                                                </Badge>
-                                                                                            )}
-                                                                                            {dossier.decision_finale === 'blame' && (
-                                                                                                <Badge className="bg-amber-100 text-amber-800 border-amber-300 text-xs">Blâme</Badge>
-                                                                                            )}
-                                                                                            {dossier.decision_finale === 'avertissement' && (
-                                                                                                <Badge className="bg-amber-100 text-amber-800 border-amber-300 text-xs">Avertissement</Badge>
-                                                                                            )}
-                                                                                            {dossier.decision_finale === 'acquittement' && (
-                                                                                                <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs">Acquitté</Badge>
-                                                                                            )}
-                                                                                            {dossier.decision_finale === 'en_attente' && (
-                                                                                                <Badge variant="outline" className="text-xs">En délibération</Badge>
-                                                                                            )}
-                                                                                        </div>
-
-                                                                                        <Button
-                                                                                            variant="outline"
-                                                                                            size="sm"
-                                                                                            className="h-7 px-2 gap-1 text-[11px] font-medium text-blue-700 border-blue-200 hover:bg-blue-50"
-                                                                                            onClick={() => {
-                                                                                                window.open(`/administration/discipline/conseil/dossiers/${dossier.id}/convocation-pdf`, '_blank');
-                                                                                                toast.success('Lettre de convocation avec coupon générée en PDF.', { position: 'top-right' });
-                                                                                            }}
-                                                                                            title="Télécharger la convocation officielle"
-                                                                                        >
-                                                                                            <Mail className="size-3" />
-                                                                                            Convocation
-                                                                                        </Button>
-
-                                                                                        <Button
-                                                                                            variant="ghost"
-                                                                                            size="icon"
-                                                                                            className="size-7 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                                                                                            onClick={() => {
-                                                                                                setEditingDossier(dossier);
-                                                                                                setDossierFormData({
-                                                                                                    inscription_id: String(dossier.inscription_id),
-                                                                                                    motifs_renvoi: dossier.motifs_renvoi,
-                                                                                                    plaidoirie_eleve: dossier.plaidoirie_eleve || '',
-                                                                                                    decision_finale: dossier.decision_finale,
-                                                                                                    nombre_jours_exclusion: dossier.nombre_jours_exclusion || 3,
-                                                                                                    nombre_heures_consigne: dossier.nombre_heures_consigne || 4,
-                                                                                                    date_convocation: formatDateForInput(dossier.date_convocation),
-                                                                                                    parent_present: dossier.parent_present,
-                                                                                                    is_convocation_envoyee: dossier.is_convocation_envoyee,
-                                                                                                });
-                                                                                                setIsEditDossierOpen(true);
-                                                                                            }}
-                                                                                            title="Modifier la délibération"
-                                                                                        >
-                                                                                            <Edit2 className="size-3.5" />
-                                                                                        </Button>
-
-                                                                                        <Button
-                                                                                            variant="ghost"
-                                                                                            size="icon"
-                                                                                            className="size-7 text-rose-600 hover:text-rose-700 hover:bg-rose-50"
-                                                                                            onClick={() => handleDeleteDossier(dossier)}
-                                                                                            title="Supprimer ce dossier"
-                                                                                        >
-                                                                                            <Trash2 className="size-3.5" />
-                                                                                        </Button>
-                                                                                    </div>
-                                                                                </div>
-                                                                            ))}
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                            </td>
-                                                        </tr>
+                                        {sessionTable
+                                            .getHeaderGroups()
+                                            .map((headerGroup) => (
+                                                <tr
+                                                    key={headerGroup.id}
+                                                    className="bg-muted/40 text-muted-foreground border-b text-xs font-semibold"
+                                                >
+                                                    {headerGroup.headers.map(
+                                                        (header) => (
+                                                            <th
+                                                                key={header.id}
+                                                                className="p-3.5"
+                                                            >
+                                                                {header.isPlaceholder
+                                                                    ? null
+                                                                    : flexRender(
+                                                                          header
+                                                                              .column
+                                                                              .columnDef
+                                                                              .header,
+                                                                          header.getContext(),
+                                                                      )}
+                                                            </th>
+                                                        ),
                                                     )}
-                                                </React.Fragment>
-                                            ))
+                                                </tr>
+                                            ))}
+                                    </thead>
+                                    <tbody className="divide-border/50 divide-y">
+                                        {sessionTable.getRowModel().rows
+                                            .length > 0 ? (
+                                            sessionTable
+                                                .getRowModel()
+                                                .rows.map((row) => (
+                                                    <React.Fragment
+                                                        key={row.id}
+                                                    >
+                                                        <tr className="hover:bg-muted/30 transition-colors">
+                                                            {row
+                                                                .getVisibleCells()
+                                                                .map((cell) => (
+                                                                    <td
+                                                                        key={
+                                                                            cell.id
+                                                                        }
+                                                                        className="p-3.5"
+                                                                    >
+                                                                        {flexRender(
+                                                                            cell
+                                                                                .column
+                                                                                .columnDef
+                                                                                .cell,
+                                                                            cell.getContext(),
+                                                                        )}
+                                                                    </td>
+                                                                ))}
+                                                        </tr>
+
+                                                        {/* Ligne dépliée des dossiers d'élèves de cette session */}
+                                                        {expandedSessionIds.includes(
+                                                            row.original.id,
+                                                        ) && (
+                                                            <tr className="bg-muted/15 border-y border-indigo-100">
+                                                                <td
+                                                                    colSpan={
+                                                                        sessionColumns.length
+                                                                    }
+                                                                    className="p-4"
+                                                                >
+                                                                    <div className="space-y-3">
+                                                                        <div className="flex items-center justify-between">
+                                                                            <h4 className="text-muted-foreground flex items-center gap-1.5 text-xs font-bold tracking-wider uppercase">
+                                                                                <Users className="size-3.5 text-indigo-600" />
+                                                                                Dossiers
+                                                                                des
+                                                                                élèves
+                                                                                traduits
+                                                                                pour{' '}
+                                                                                {
+                                                                                    row
+                                                                                        .original
+                                                                                        .numero_session
+                                                                                }{' '}
+                                                                                (
+                                                                                {
+                                                                                    row
+                                                                                        .original
+                                                                                        .dossiers
+                                                                                        .length
+                                                                                }
+                                                                                )
+                                                                            </h4>
+                                                                        </div>
+
+                                                                        {row
+                                                                            .original
+                                                                            .dossiers
+                                                                            .length ===
+                                                                        0 ? (
+                                                                            <p className="text-muted-foreground py-2 text-xs italic">
+                                                                                Aucun
+                                                                                dossier
+                                                                                d'élève
+                                                                                rattaché
+                                                                                à
+                                                                                cette
+                                                                                session.
+                                                                                Cliquez
+                                                                                sur
+                                                                                «
+                                                                                Traduire
+                                                                                élève
+                                                                                »
+                                                                                ci-dessus
+                                                                                pour
+                                                                                ajouter
+                                                                                une
+                                                                                comparution.
+                                                                            </p>
+                                                                        ) : (
+                                                                            <div className="grid grid-cols-1 gap-2.5">
+                                                                                {row.original.dossiers.map(
+                                                                                    (
+                                                                                        dossier,
+                                                                                    ) => (
+                                                                                        <div
+                                                                                            key={
+                                                                                                dossier.id
+                                                                                            }
+                                                                                            className="bg-background flex flex-col gap-3 rounded-lg border p-3 text-xs shadow-xs sm:flex-row sm:items-center sm:justify-between"
+                                                                                        >
+                                                                                            <div>
+                                                                                                <div className="flex items-center gap-2">
+                                                                                                    <span className="text-foreground text-sm font-semibold">
+                                                                                                        {
+                                                                                                            dossier
+                                                                                                                .eleve
+                                                                                                                .nom
+                                                                                                        }{' '}
+                                                                                                        {
+                                                                                                            dossier
+                                                                                                                .eleve
+                                                                                                                .prenom
+                                                                                                        }
+                                                                                                    </span>
+                                                                                                    <span className="text-muted-foreground font-mono text-xs">
+                                                                                                        (
+                                                                                                        {
+                                                                                                            dossier
+                                                                                                                .eleve
+                                                                                                                .matricule
+                                                                                                        }{' '}
+                                                                                                        -{' '}
+                                                                                                        {
+                                                                                                            dossier
+                                                                                                                .inscription
+                                                                                                                ?.classe
+                                                                                                                ?.nom
+                                                                                                        }
+                                                                                                        )
+                                                                                                    </span>
+                                                                                                    {dossier.parent_present && (
+                                                                                                        <Badge
+                                                                                                            variant="outline"
+                                                                                                            className="h-4 border-emerald-300 bg-emerald-50 text-[10px] text-emerald-700"
+                                                                                                        >
+                                                                                                            Parent
+                                                                                                            présent
+                                                                                                        </Badge>
+                                                                                                    )}
+                                                                                                </div>
+                                                                                                <p className="text-foreground mt-1 text-xs">
+                                                                                                    <strong className="text-rose-600">
+                                                                                                        Motif
+                                                                                                        :
+                                                                                                    </strong>{' '}
+                                                                                                    {
+                                                                                                        dossier.motifs_renvoi
+                                                                                                    }
+                                                                                                </p>
+                                                                                                {dossier.plaidoirie_eleve && (
+                                                                                                    <p className="text-muted-foreground mt-0.5 text-[11px] italic">
+                                                                                                        Défense
+                                                                                                        :{' '}
+                                                                                                        {
+                                                                                                            dossier.plaidoirie_eleve
+                                                                                                        }
+                                                                                                    </p>
+                                                                                                )}
+                                                                                            </div>
+
+                                                                                            <div className="flex shrink-0 items-center gap-2">
+                                                                                                <div>
+                                                                                                    {dossier.decision_finale ===
+                                                                                                        'exclusion_definitive' && (
+                                                                                                        <Badge className="bg-rose-600 text-xs font-bold text-white">
+                                                                                                            Exclusion
+                                                                                                            Définitive
+                                                                                                        </Badge>
+                                                                                                    )}
+                                                                                                    {dossier.decision_finale ===
+                                                                                                        'exclusion_temporaire' && (
+                                                                                                        <Badge className="border-rose-300 bg-rose-100 text-xs text-rose-800">
+                                                                                                            Exclusion{' '}
+                                                                                                            {
+                                                                                                                dossier.nombre_jours_exclusion
+                                                                                                            }
+                                                                                                            j
+                                                                                                        </Badge>
+                                                                                                    )}
+                                                                                                    {dossier.decision_finale ===
+                                                                                                        'consigne' && (
+                                                                                                        <Badge className="border-amber-300 bg-amber-100 text-xs text-amber-800">
+                                                                                                            Consigne{' '}
+                                                                                                            {
+                                                                                                                dossier.nombre_heures_consigne
+                                                                                                            }
+                                                                                                            h
+                                                                                                        </Badge>
+                                                                                                    )}
+                                                                                                    {dossier.decision_finale ===
+                                                                                                        'blame' && (
+                                                                                                        <Badge className="border-amber-300 bg-amber-100 text-xs text-amber-800">
+                                                                                                            Blâme
+                                                                                                        </Badge>
+                                                                                                    )}
+                                                                                                    {dossier.decision_finale ===
+                                                                                                        'avertissement' && (
+                                                                                                        <Badge className="border-amber-300 bg-amber-100 text-xs text-amber-800">
+                                                                                                            Avertissement
+                                                                                                        </Badge>
+                                                                                                    )}
+                                                                                                    {dossier.decision_finale ===
+                                                                                                        'acquittement' && (
+                                                                                                        <Badge className="border-emerald-300 bg-emerald-100 text-xs text-emerald-800">
+                                                                                                            Acquitté
+                                                                                                        </Badge>
+                                                                                                    )}
+                                                                                                    {dossier.decision_finale ===
+                                                                                                        'en_attente' && (
+                                                                                                        <Badge
+                                                                                                            variant="outline"
+                                                                                                            className="text-xs"
+                                                                                                        >
+                                                                                                            En
+                                                                                                            délibération
+                                                                                                        </Badge>
+                                                                                                    )}
+                                                                                                </div>
+
+                                                                                                <Button
+                                                                                                    variant="outline"
+                                                                                                    size="sm"
+                                                                                                    className="h-7 gap-1 border-blue-200 px-2 text-[11px] font-medium text-blue-700 hover:bg-blue-50"
+                                                                                                    onClick={() => {
+                                                                                                        window.open(
+                                                                                                            `/administration/discipline/conseil/dossiers/${dossier.id}/convocation-pdf`,
+                                                                                                            '_blank',
+                                                                                                        );
+                                                                                                        toast.success(
+                                                                                                            'Lettre de convocation avec coupon générée en PDF.',
+                                                                                                            {
+                                                                                                                position:
+                                                                                                                    'top-right',
+                                                                                                            },
+                                                                                                        );
+                                                                                                    }}
+                                                                                                    title="Télécharger la convocation officielle"
+                                                                                                >
+                                                                                                    <Mail className="size-3" />
+                                                                                                    Convocation
+                                                                                                </Button>
+
+                                                                                                <Button
+                                                                                                    variant="ghost"
+                                                                                                    size="icon"
+                                                                                                    className="size-7 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
+                                                                                                    onClick={() => {
+                                                                                                        setEditingDossier(
+                                                                                                            dossier,
+                                                                                                        );
+                                                                                                        setDossierFormData(
+                                                                                                            {
+                                                                                                                inscription_id:
+                                                                                                                    String(
+                                                                                                                        dossier.inscription_id,
+                                                                                                                    ),
+                                                                                                                motifs_renvoi:
+                                                                                                                    dossier.motifs_renvoi,
+                                                                                                                plaidoirie_eleve:
+                                                                                                                    dossier.plaidoirie_eleve ||
+                                                                                                                    '',
+                                                                                                                decision_finale:
+                                                                                                                    dossier.decision_finale,
+                                                                                                                nombre_jours_exclusion:
+                                                                                                                    dossier.nombre_jours_exclusion ||
+                                                                                                                    3,
+                                                                                                                nombre_heures_consigne:
+                                                                                                                    dossier.nombre_heures_consigne ||
+                                                                                                                    4,
+                                                                                                                date_convocation:
+                                                                                                                    formatDateForInput(
+                                                                                                                        dossier.date_convocation,
+                                                                                                                    ),
+                                                                                                                parent_present:
+                                                                                                                    dossier.parent_present,
+                                                                                                                is_convocation_envoyee:
+                                                                                                                    dossier.is_convocation_envoyee,
+                                                                                                            },
+                                                                                                        );
+                                                                                                        setIsEditDossierOpen(
+                                                                                                            true,
+                                                                                                        );
+                                                                                                    }}
+                                                                                                    title="Modifier la délibération"
+                                                                                                >
+                                                                                                    <Edit2 className="size-3.5" />
+                                                                                                </Button>
+
+                                                                                                <Button
+                                                                                                    variant="ghost"
+                                                                                                    size="icon"
+                                                                                                    className="size-7 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                                                                                                    onClick={() =>
+                                                                                                        handleDeleteDossier(
+                                                                                                            dossier,
+                                                                                                        )
+                                                                                                    }
+                                                                                                    title="Supprimer ce dossier"
+                                                                                                >
+                                                                                                    <Trash2 className="size-3.5" />
+                                                                                                </Button>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    ),
+                                                                                )}
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        )}
+                                                    </React.Fragment>
+                                                ))
                                         ) : (
                                             <tr>
-                                                <td colSpan={sessionColumns.length} className="text-center py-12 text-muted-foreground">
+                                                <td
+                                                    colSpan={
+                                                        sessionColumns.length
+                                                    }
+                                                    className="text-muted-foreground py-12 text-center"
+                                                >
                                                     <div className="flex flex-col items-center justify-center gap-2">
-                                                        <Gavel className="size-8 text-muted-foreground/40" />
-                                                        <p className="text-sm font-medium">Aucune session de Conseil de Discipline enregistrée.</p>
-                                                        <p className="text-xs">Cliquez sur « Nouvelle Session CD » pour planifier une séance officielle.</p>
+                                                        <Gavel className="text-muted-foreground/40 size-8" />
+                                                        <p className="text-sm font-medium">
+                                                            Aucune session de
+                                                            Conseil de
+                                                            Discipline
+                                                            enregistrée.
+                                                        </p>
+                                                        <p className="text-xs">
+                                                            Cliquez sur «
+                                                            Nouvelle Session CD
+                                                            » pour planifier une
+                                                            séance officielle.
+                                                        </p>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -988,40 +1376,90 @@ export default function ConseilDisciplineIndex({
 
                     {/* ONGLET 2 : HEURES DE CONSIGNE (RETENUES DU SAMEDI) */}
                     <TabsContent value="consignes" className="mt-4 space-y-4">
-                        <Card className="border-border/60 shadow-sm overflow-hidden">
+                        <Card className="border-border/60 overflow-hidden shadow-sm">
                             <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse text-sm">
+                                <table className="w-full border-collapse text-left text-sm">
                                     <thead>
-                                        {consigneTable.getHeaderGroups().map((headerGroup) => (
-                                            <tr key={headerGroup.id} className="border-b bg-muted/40 text-muted-foreground text-xs font-semibold">
-                                                {headerGroup.headers.map((header) => (
-                                                    <th key={header.id} className="p-3.5">
-                                                        {header.isPlaceholder
-                                                            ? null
-                                                            : flexRender(header.column.columnDef.header, header.getContext())}
-                                                    </th>
-                                                ))}
-                                            </tr>
-                                        ))}
-                                    </thead>
-                                    <tbody className="divide-y divide-border/50">
-                                        {consigneTable.getRowModel().rows.length > 0 ? (
-                                            consigneTable.getRowModel().rows.map((row) => (
-                                                <tr key={row.id} className="hover:bg-muted/30 transition-colors">
-                                                    {row.getVisibleCells().map((cell) => (
-                                                        <td key={cell.id} className="p-3.5">
-                                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                                        </td>
-                                                    ))}
+                                        {consigneTable
+                                            .getHeaderGroups()
+                                            .map((headerGroup) => (
+                                                <tr
+                                                    key={headerGroup.id}
+                                                    className="bg-muted/40 text-muted-foreground border-b text-xs font-semibold"
+                                                >
+                                                    {headerGroup.headers.map(
+                                                        (header) => (
+                                                            <th
+                                                                key={header.id}
+                                                                className="p-3.5"
+                                                            >
+                                                                {header.isPlaceholder
+                                                                    ? null
+                                                                    : flexRender(
+                                                                          header
+                                                                              .column
+                                                                              .columnDef
+                                                                              .header,
+                                                                          header.getContext(),
+                                                                      )}
+                                                            </th>
+                                                        ),
+                                                    )}
                                                 </tr>
-                                            ))
+                                            ))}
+                                    </thead>
+                                    <tbody className="divide-border/50 divide-y">
+                                        {consigneTable.getRowModel().rows
+                                            .length > 0 ? (
+                                            consigneTable
+                                                .getRowModel()
+                                                .rows.map((row) => (
+                                                    <tr
+                                                        key={row.id}
+                                                        className="hover:bg-muted/30 transition-colors"
+                                                    >
+                                                        {row
+                                                            .getVisibleCells()
+                                                            .map((cell) => (
+                                                                <td
+                                                                    key={
+                                                                        cell.id
+                                                                    }
+                                                                    className="p-3.5"
+                                                                >
+                                                                    {flexRender(
+                                                                        cell
+                                                                            .column
+                                                                            .columnDef
+                                                                            .cell,
+                                                                        cell.getContext(),
+                                                                    )}
+                                                                </td>
+                                                            ))}
+                                                    </tr>
+                                                ))
                                         ) : (
                                             <tr>
-                                                <td colSpan={consigneColumns.length} className="text-center py-12 text-muted-foreground">
+                                                <td
+                                                    colSpan={
+                                                        consigneColumns.length
+                                                    }
+                                                    className="text-muted-foreground py-12 text-center"
+                                                >
                                                     <div className="flex flex-col items-center justify-center gap-2">
-                                                        <Clock className="size-8 text-muted-foreground/40" />
-                                                        <p className="text-sm font-medium">Aucune heure de consigne enregistrée.</p>
-                                                        <p className="text-xs">Cliquez sur « Programmer Consigne » pour sanctionner une retenue du samedi.</p>
+                                                        <Clock className="text-muted-foreground/40 size-8" />
+                                                        <p className="text-sm font-medium">
+                                                            Aucune heure de
+                                                            consigne
+                                                            enregistrée.
+                                                        </p>
+                                                        <p className="text-xs">
+                                                            Cliquez sur «
+                                                            Programmer Consigne
+                                                            » pour sanctionner
+                                                            une retenue du
+                                                            samedi.
+                                                        </p>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -1035,90 +1473,148 @@ export default function ConseilDisciplineIndex({
             </div>
 
             {/* MODAL 1 : NOUVELLE SESSION DE CD */}
-            <Dialog open={isSessionModalOpen} onOpenChange={setIsSessionModalOpen}>
-                <DialogContent className="w-[95vw] sm:max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+            <Dialog
+                open={isSessionModalOpen}
+                onOpenChange={setIsSessionModalOpen}
+            >
+                <DialogContent className="max-h-[90vh] w-[95vw] overflow-y-auto p-4 sm:max-w-lg sm:p-6">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold flex items-center gap-2">
+                        <DialogTitle className="flex items-center gap-2 text-base font-bold">
                             <Gavel className="size-4 text-rose-600" />
                             Créer une Session de Conseil de Discipline
                         </DialogTitle>
                     </DialogHeader>
 
-                    <form onSubmit={handleCreateSession} className="space-y-3.5 py-2">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <form
+                        onSubmit={handleCreateSession}
+                        className="space-y-3.5 py-2"
+                    >
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                                <label className="text-xs font-semibold text-foreground mb-1 block">Numéro de session *</label>
+                                <label className="text-foreground mb-1 block text-xs font-semibold">
+                                    Numéro de session *
+                                </label>
                                 <Input
                                     required
                                     placeholder="Ex: CD-2026/S1"
                                     value={sessionFormData.numero_session}
-                                    onChange={(e) => setSessionFormData({ ...sessionFormData, numero_session: e.target.value })}
-                                    className="h-9 text-xs font-mono"
+                                    onChange={(e) =>
+                                        setSessionFormData({
+                                            ...sessionFormData,
+                                            numero_session: e.target.value,
+                                        })
+                                    }
+                                    className="h-9 font-mono text-xs"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-xs font-semibold text-foreground mb-1 block">Date & Heure *</label>
+                                <label className="text-foreground mb-1 block text-xs font-semibold">
+                                    Date & Heure *
+                                </label>
                                 <Input
                                     type="datetime-local"
                                     required
                                     value={sessionFormData.date_conseil}
-                                    onChange={(e) => setSessionFormData({ ...sessionFormData, date_conseil: e.target.value })}
+                                    onChange={(e) =>
+                                        setSessionFormData({
+                                            ...sessionFormData,
+                                            date_conseil: e.target.value,
+                                        })
+                                    }
                                     className="h-9 text-xs"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label className="text-xs font-semibold text-foreground mb-1 block">Lieu de la session *</label>
+                            <label className="text-foreground mb-1 block text-xs font-semibold">
+                                Lieu de la session *
+                            </label>
                             <Input
                                 required
                                 value={sessionFormData.lieu}
-                                onChange={(e) => setSessionFormData({ ...sessionFormData, lieu: e.target.value })}
+                                onChange={(e) =>
+                                    setSessionFormData({
+                                        ...sessionFormData,
+                                        lieu: e.target.value,
+                                    })
+                                }
                                 className="h-9 text-xs"
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                                <label className="text-xs font-semibold text-foreground mb-1 block">Président de séance *</label>
+                                <label className="text-foreground mb-1 block text-xs font-semibold">
+                                    Président de séance *
+                                </label>
                                 <Input
                                     required
                                     placeholder="Nom du Proviseur / Principal"
                                     value={sessionFormData.president_seance}
-                                    onChange={(e) => setSessionFormData({ ...sessionFormData, president_seance: e.target.value })}
+                                    onChange={(e) =>
+                                        setSessionFormData({
+                                            ...sessionFormData,
+                                            president_seance: e.target.value,
+                                        })
+                                    }
                                     className="h-9 text-xs"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-xs font-semibold text-foreground mb-1 block">Rapporteur *</label>
+                                <label className="text-foreground mb-1 block text-xs font-semibold">
+                                    Rapporteur *
+                                </label>
                                 <Input
                                     required
                                     placeholder="Nom du Censeur / Surveillant Général"
                                     value={sessionFormData.rapporteur}
-                                    onChange={(e) => setSessionFormData({ ...sessionFormData, rapporteur: e.target.value })}
+                                    onChange={(e) =>
+                                        setSessionFormData({
+                                            ...sessionFormData,
+                                            rapporteur: e.target.value,
+                                        })
+                                    }
                                     className="h-9 text-xs"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label className="text-xs font-medium text-muted-foreground mb-1 block">Membres présents (liste nominative)</label>
+                            <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                Membres présents (liste nominative)
+                            </label>
                             <textarea
                                 rows={2}
                                 placeholder="Proviseur, Censeur, Surveillant Général, Représentants Enseignants, Président APEE..."
                                 value={sessionFormData.membres_presents}
-                                onChange={(e) => setSessionFormData({ ...sessionFormData, membres_presents: e.target.value })}
-                                className="w-full p-2.5 rounded-md border border-input bg-background text-xs"
+                                onChange={(e) =>
+                                    setSessionFormData({
+                                        ...sessionFormData,
+                                        membres_presents: e.target.value,
+                                    })
+                                }
+                                className="border-input bg-background w-full rounded-md border p-2.5 text-xs"
                             />
                         </div>
 
-                        <DialogFooter className="pt-2 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
-                            <Button type="button" variant="outline" size="sm" onClick={() => setIsSessionModalOpen(false)} className="w-full sm:w-auto">
+                        <DialogFooter className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsSessionModalOpen(false)}
+                                className="w-full sm:w-auto"
+                            >
                                 Annuler
                             </Button>
-                            <Button type="submit" size="sm" className="bg-rose-600 hover:bg-rose-700 text-white w-full sm:w-auto">
+                            <Button
+                                type="submit"
+                                size="sm"
+                                className="w-full bg-rose-600 text-white hover:bg-rose-700 sm:w-auto"
+                            >
                                 Créer la Session
                             </Button>
                         </DialogFooter>
@@ -1127,18 +1623,29 @@ export default function ConseilDisciplineIndex({
             </Dialog>
 
             {/* MODAL 2 : TRADUIRE UN ÉLÈVE EN CD */}
-            <Dialog open={isDossierModalOpen} onOpenChange={setIsDossierModalOpen}>
-                <DialogContent className="w-[95vw] sm:max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+            <Dialog
+                open={isDossierModalOpen}
+                onOpenChange={setIsDossierModalOpen}
+            >
+                <DialogContent className="max-h-[90vh] w-[95vw] overflow-y-auto p-4 sm:max-w-lg sm:p-6">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold flex items-center gap-2">
+                        <DialogTitle className="flex items-center gap-2 text-base font-bold">
                             <UserPlus className="size-4 text-teal-600" />
-                            <span>Traduire un Élève devant {activeSession?.numero_session}</span>
+                            <span>
+                                Traduire un Élève devant{' '}
+                                {activeSession?.numero_session}
+                            </span>
                         </DialogTitle>
                     </DialogHeader>
 
-                    <form onSubmit={handleCreateDossier} className="space-y-3.5 py-2">
+                    <form
+                        onSubmit={handleCreateDossier}
+                        className="space-y-3.5 py-2"
+                    >
                         <div className="min-w-0">
-                            <label className="text-xs font-semibold text-foreground mb-1 block">Élève à traduire *</label>
+                            <label className="text-foreground mb-1 block text-xs font-semibold">
+                                Élève à traduire *
+                            </label>
                             <SearchableSelect
                                 options={inscriptions.map((i) => ({
                                     value: String(i.id),
@@ -1147,7 +1654,12 @@ export default function ConseilDisciplineIndex({
                                     group: i.classe?.nom || 'Autres',
                                 }))}
                                 value={dossierFormData.inscription_id}
-                                onValueChange={(v) => setDossierFormData({ ...dossierFormData, inscription_id: v })}
+                                onValueChange={(v) =>
+                                    setDossierFormData({
+                                        ...dossierFormData,
+                                        inscription_id: v,
+                                    })
+                                }
                                 placeholder="Sélectionner un élève..."
                                 searchPlaceholder="Rechercher un élève (nom, matricule, classe)..."
                                 emptyMessage="Aucun élève trouvé."
@@ -1155,44 +1667,85 @@ export default function ConseilDisciplineIndex({
                         </div>
 
                         <div>
-                            <label className="text-xs font-semibold text-foreground mb-1 block">Faits et fautes graves reprochés *</label>
+                            <label className="text-foreground mb-1 block text-xs font-semibold">
+                                Faits et fautes graves reprochés *
+                            </label>
                             <textarea
                                 required
                                 rows={3}
                                 placeholder="Détail des infractions disciplinaires constatées..."
                                 value={dossierFormData.motifs_renvoi}
-                                onChange={(e) => setDossierFormData({ ...dossierFormData, motifs_renvoi: e.target.value })}
-                                className="w-full p-2.5 rounded-md border border-input bg-background text-xs"
+                                onChange={(e) =>
+                                    setDossierFormData({
+                                        ...dossierFormData,
+                                        motifs_renvoi: e.target.value,
+                                    })
+                                }
+                                className="border-input bg-background w-full rounded-md border p-2.5 text-xs"
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="min-w-0">
-                                <label className="text-xs font-semibold text-foreground mb-1 block">Décision / Sanction *</label>
+                                <label className="text-foreground mb-1 block text-xs font-semibold">
+                                    Décision / Sanction *
+                                </label>
                                 <select
                                     value={dossierFormData.decision_finale}
-                                    onChange={(e) => setDossierFormData({ ...dossierFormData, decision_finale: e.target.value as DecisionConseil })}
-                                    className="w-full h-9 px-3 rounded-md border border-input bg-background text-xs font-medium"
+                                    onChange={(e) =>
+                                        setDossierFormData({
+                                            ...dossierFormData,
+                                            decision_finale: e.target
+                                                .value as DecisionConseil,
+                                        })
+                                    }
+                                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-xs font-medium"
                                 >
-                                    <option value="en_attente">En délibération (Attente)</option>
-                                    <option value="acquittement">Acquittement</option>
-                                    <option value="avertissement">Avertissement</option>
-                                    <option value="blame">Blâme de conduite</option>
-                                    <option value="consigne">Consigne / Retenue</option>
-                                    <option value="exclusion_temporaire">Exclusion temporaire</option>
-                                    <option value="exclusion_definitive">Exclusion définitive</option>
+                                    <option value="en_attente">
+                                        En délibération (Attente)
+                                    </option>
+                                    <option value="acquittement">
+                                        Acquittement
+                                    </option>
+                                    <option value="avertissement">
+                                        Avertissement
+                                    </option>
+                                    <option value="blame">
+                                        Blâme de conduite
+                                    </option>
+                                    <option value="consigne">
+                                        Consigne / Retenue
+                                    </option>
+                                    <option value="exclusion_temporaire">
+                                        Exclusion temporaire
+                                    </option>
+                                    <option value="exclusion_definitive">
+                                        Exclusion définitive
+                                    </option>
                                 </select>
                             </div>
 
-                            {dossierFormData.decision_finale === 'exclusion_temporaire' && (
+                            {dossierFormData.decision_finale ===
+                                'exclusion_temporaire' && (
                                 <div>
-                                    <label className="text-xs font-semibold text-foreground mb-1 block">Nombre de jours d'exclusion *</label>
+                                    <label className="text-foreground mb-1 block text-xs font-semibold">
+                                        Nombre de jours d'exclusion *
+                                    </label>
                                     <Input
                                         type="number"
                                         min={1}
                                         max={30}
-                                        value={dossierFormData.nombre_jours_exclusion}
-                                        onChange={(e) => setDossierFormData({ ...dossierFormData, nombre_jours_exclusion: parseInt(e.target.value) || 1 })}
+                                        value={
+                                            dossierFormData.nombre_jours_exclusion
+                                        }
+                                        onChange={(e) =>
+                                            setDossierFormData({
+                                                ...dossierFormData,
+                                                nombre_jours_exclusion:
+                                                    parseInt(e.target.value) ||
+                                                    1,
+                                            })
+                                        }
                                         className="h-9 text-xs"
                                     />
                                 </div>
@@ -1200,35 +1753,65 @@ export default function ConseilDisciplineIndex({
 
                             {dossierFormData.decision_finale === 'consigne' && (
                                 <div>
-                                    <label className="text-xs font-semibold text-foreground mb-1 block">Heures de consigne *</label>
+                                    <label className="text-foreground mb-1 block text-xs font-semibold">
+                                        Heures de consigne *
+                                    </label>
                                     <Input
                                         type="number"
                                         min={1}
                                         max={20}
-                                        value={dossierFormData.nombre_heures_consigne}
-                                        onChange={(e) => setDossierFormData({ ...dossierFormData, nombre_heures_consigne: parseInt(e.target.value) || 1 })}
+                                        value={
+                                            dossierFormData.nombre_heures_consigne
+                                        }
+                                        onChange={(e) =>
+                                            setDossierFormData({
+                                                ...dossierFormData,
+                                                nombre_heures_consigne:
+                                                    parseInt(e.target.value) ||
+                                                    1,
+                                            })
+                                        }
                                         className="h-9 text-xs"
                                     />
                                 </div>
                             )}
                         </div>
 
-                        <div className="flex items-center gap-2 p-2 rounded-md bg-muted/40">
+                        <div className="bg-muted/40 flex items-center gap-2 rounded-md p-2">
                             <Checkbox
                                 id="parent_pres"
                                 checked={dossierFormData.parent_present}
-                                onCheckedChange={(c) => setDossierFormData({ ...dossierFormData, parent_present: !!c })}
+                                onCheckedChange={(c) =>
+                                    setDossierFormData({
+                                        ...dossierFormData,
+                                        parent_present: !!c,
+                                    })
+                                }
                             />
-                            <label htmlFor="parent_pres" className="text-xs text-foreground cursor-pointer font-medium">
-                                Parent ou tuteur légal présent lors de la comparution
+                            <label
+                                htmlFor="parent_pres"
+                                className="text-foreground cursor-pointer text-xs font-medium"
+                            >
+                                Parent ou tuteur légal présent lors de la
+                                comparution
                             </label>
                         </div>
 
-                        <DialogFooter className="pt-2 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
-                            <Button type="button" variant="outline" size="sm" onClick={() => setIsDossierModalOpen(false)} className="w-full sm:w-auto">
+                        <DialogFooter className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsDossierModalOpen(false)}
+                                className="w-full sm:w-auto"
+                            >
                                 Annuler
                             </Button>
-                            <Button type="submit" size="sm" className="bg-teal-600 hover:bg-teal-700 text-white w-full sm:w-auto">
+                            <Button
+                                type="submit"
+                                size="sm"
+                                className="w-full bg-teal-600 text-white hover:bg-teal-700 sm:w-auto"
+                            >
                                 Enregistrer le Dossier
                             </Button>
                         </DialogFooter>
@@ -1237,64 +1820,118 @@ export default function ConseilDisciplineIndex({
             </Dialog>
 
             {/* MODAL 3 : MODIFIER DÉLIBÉRATION */}
-            <Dialog open={isEditDossierOpen} onOpenChange={setIsEditDossierOpen}>
-                <DialogContent className="w-[95vw] sm:max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+            <Dialog
+                open={isEditDossierOpen}
+                onOpenChange={setIsEditDossierOpen}
+            >
+                <DialogContent className="max-h-[90vh] w-[95vw] overflow-y-auto p-4 sm:max-w-lg sm:p-6">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold flex items-center gap-2">
+                        <DialogTitle className="flex items-center gap-2 text-base font-bold">
                             <Edit2 className="size-4 text-blue-600" />
                             <span>Délibération du Dossier</span>
                         </DialogTitle>
                     </DialogHeader>
 
-                    <form onSubmit={handleUpdateDossier} className="space-y-3.5 py-2">
+                    <form
+                        onSubmit={handleUpdateDossier}
+                        className="space-y-3.5 py-2"
+                    >
                         <div>
-                            <label className="text-xs font-semibold text-foreground mb-1 block">Faits reprochés *</label>
+                            <label className="text-foreground mb-1 block text-xs font-semibold">
+                                Faits reprochés *
+                            </label>
                             <textarea
                                 required
                                 rows={2}
                                 value={dossierFormData.motifs_renvoi}
-                                onChange={(e) => setDossierFormData({ ...dossierFormData, motifs_renvoi: e.target.value })}
-                                className="w-full p-2.5 rounded-md border border-input bg-background text-xs"
+                                onChange={(e) =>
+                                    setDossierFormData({
+                                        ...dossierFormData,
+                                        motifs_renvoi: e.target.value,
+                                    })
+                                }
+                                className="border-input bg-background w-full rounded-md border p-2.5 text-xs"
                             />
                         </div>
 
                         <div>
-                            <label className="text-xs font-medium text-muted-foreground mb-1 block">Plaidoirie / Défense de l'élève</label>
+                            <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                Plaidoirie / Défense de l'élève
+                            </label>
                             <textarea
                                 rows={2}
                                 value={dossierFormData.plaidoirie_eleve}
-                                onChange={(e) => setDossierFormData({ ...dossierFormData, plaidoirie_eleve: e.target.value })}
-                                className="w-full p-2.5 rounded-md border border-input bg-background text-xs"
+                                onChange={(e) =>
+                                    setDossierFormData({
+                                        ...dossierFormData,
+                                        plaidoirie_eleve: e.target.value,
+                                    })
+                                }
+                                className="border-input bg-background w-full rounded-md border p-2.5 text-xs"
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                                <label className="text-xs font-semibold text-foreground mb-1 block">Sanction arrêtée *</label>
+                                <label className="text-foreground mb-1 block text-xs font-semibold">
+                                    Sanction arrêtée *
+                                </label>
                                 <select
                                     value={dossierFormData.decision_finale}
-                                    onChange={(e) => setDossierFormData({ ...dossierFormData, decision_finale: e.target.value as DecisionConseil })}
-                                    className="w-full h-9 px-3 rounded-md border border-input bg-background text-xs font-medium"
+                                    onChange={(e) =>
+                                        setDossierFormData({
+                                            ...dossierFormData,
+                                            decision_finale: e.target
+                                                .value as DecisionConseil,
+                                        })
+                                    }
+                                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-xs font-medium"
                                 >
-                                    <option value="en_attente">En délibération</option>
-                                    <option value="acquittement">Acquittement</option>
-                                    <option value="avertissement">Avertissement</option>
-                                    <option value="blame">Blâme de conduite</option>
-                                    <option value="consigne">Consigne / Retenue</option>
-                                    <option value="exclusion_temporaire">Exclusion temporaire</option>
-                                    <option value="exclusion_definitive">Exclusion définitive</option>
+                                    <option value="en_attente">
+                                        En délibération
+                                    </option>
+                                    <option value="acquittement">
+                                        Acquittement
+                                    </option>
+                                    <option value="avertissement">
+                                        Avertissement
+                                    </option>
+                                    <option value="blame">
+                                        Blâme de conduite
+                                    </option>
+                                    <option value="consigne">
+                                        Consigne / Retenue
+                                    </option>
+                                    <option value="exclusion_temporaire">
+                                        Exclusion temporaire
+                                    </option>
+                                    <option value="exclusion_definitive">
+                                        Exclusion définitive
+                                    </option>
                                 </select>
                             </div>
 
-                            {dossierFormData.decision_finale === 'exclusion_temporaire' && (
+                            {dossierFormData.decision_finale ===
+                                'exclusion_temporaire' && (
                                 <div>
-                                    <label className="text-xs font-semibold text-foreground mb-1 block">Jours d'exclusion *</label>
+                                    <label className="text-foreground mb-1 block text-xs font-semibold">
+                                        Jours d'exclusion *
+                                    </label>
                                     <Input
                                         type="number"
                                         min={1}
                                         max={30}
-                                        value={dossierFormData.nombre_jours_exclusion}
-                                        onChange={(e) => setDossierFormData({ ...dossierFormData, nombre_jours_exclusion: parseInt(e.target.value) || 1 })}
+                                        value={
+                                            dossierFormData.nombre_jours_exclusion
+                                        }
+                                        onChange={(e) =>
+                                            setDossierFormData({
+                                                ...dossierFormData,
+                                                nombre_jours_exclusion:
+                                                    parseInt(e.target.value) ||
+                                                    1,
+                                            })
+                                        }
                                         className="h-9 text-xs"
                                     />
                                 </div>
@@ -1302,35 +1939,64 @@ export default function ConseilDisciplineIndex({
 
                             {dossierFormData.decision_finale === 'consigne' && (
                                 <div>
-                                    <label className="text-xs font-semibold text-foreground mb-1 block">Heures de consigne *</label>
+                                    <label className="text-foreground mb-1 block text-xs font-semibold">
+                                        Heures de consigne *
+                                    </label>
                                     <Input
                                         type="number"
                                         min={1}
                                         max={20}
-                                        value={dossierFormData.nombre_heures_consigne}
-                                        onChange={(e) => setDossierFormData({ ...dossierFormData, nombre_heures_consigne: parseInt(e.target.value) || 1 })}
+                                        value={
+                                            dossierFormData.nombre_heures_consigne
+                                        }
+                                        onChange={(e) =>
+                                            setDossierFormData({
+                                                ...dossierFormData,
+                                                nombre_heures_consigne:
+                                                    parseInt(e.target.value) ||
+                                                    1,
+                                            })
+                                        }
                                         className="h-9 text-xs"
                                     />
                                 </div>
                             )}
                         </div>
 
-                        <div className="flex items-center gap-2 p-2 rounded-md bg-muted/40">
+                        <div className="bg-muted/40 flex items-center gap-2 rounded-md p-2">
                             <Checkbox
                                 id="parent_pres_edit"
                                 checked={dossierFormData.parent_present}
-                                onCheckedChange={(c) => setDossierFormData({ ...dossierFormData, parent_present: !!c })}
+                                onCheckedChange={(c) =>
+                                    setDossierFormData({
+                                        ...dossierFormData,
+                                        parent_present: !!c,
+                                    })
+                                }
                             />
-                            <label htmlFor="parent_pres_edit" className="text-xs text-foreground cursor-pointer font-medium">
+                            <label
+                                htmlFor="parent_pres_edit"
+                                className="text-foreground cursor-pointer text-xs font-medium"
+                            >
                                 Parent présent lors de la délibération
                             </label>
                         </div>
 
-                        <DialogFooter className="pt-2 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
-                            <Button type="button" variant="outline" size="sm" onClick={() => setIsEditDossierOpen(false)} className="w-full sm:w-auto">
+                        <DialogFooter className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsEditDossierOpen(false)}
+                                className="w-full sm:w-auto"
+                            >
                                 Annuler
                             </Button>
-                            <Button type="submit" size="sm" className="bg-teal-600 hover:bg-teal-700 text-white w-full sm:w-auto">
+                            <Button
+                                type="submit"
+                                size="sm"
+                                className="w-full bg-teal-600 text-white hover:bg-teal-700 sm:w-auto"
+                            >
                                 Sauvegarder la Décision
                             </Button>
                         </DialogFooter>
@@ -1339,18 +2005,28 @@ export default function ConseilDisciplineIndex({
             </Dialog>
 
             {/* MODAL 4 : PROGRAMMER UNE CONSIGNE */}
-            <Dialog open={isConsigneModalOpen} onOpenChange={setIsConsigneModalOpen}>
-                <DialogContent className="w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+            <Dialog
+                open={isConsigneModalOpen}
+                onOpenChange={setIsConsigneModalOpen}
+            >
+                <DialogContent className="max-h-[90vh] w-[95vw] overflow-y-auto p-4 sm:max-w-md sm:p-6">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold flex items-center gap-2">
+                        <DialogTitle className="flex items-center gap-2 text-base font-bold">
                             <Clock className="size-4 text-amber-600" />
-                            <span>Programmer une Séance de Consigne (Retenue)</span>
+                            <span>
+                                Programmer une Séance de Consigne (Retenue)
+                            </span>
                         </DialogTitle>
                     </DialogHeader>
 
-                    <form onSubmit={handleCreateConsigne} className="space-y-3.5 py-2">
+                    <form
+                        onSubmit={handleCreateConsigne}
+                        className="space-y-3.5 py-2"
+                    >
                         <div className="min-w-0">
-                            <label className="text-xs font-semibold text-foreground mb-1 block">Élève *</label>
+                            <label className="text-foreground mb-1 block text-xs font-semibold">
+                                Élève *
+                            </label>
                             <SearchableSelect
                                 options={inscriptions.map((i) => ({
                                     value: String(i.id),
@@ -1359,64 +2035,108 @@ export default function ConseilDisciplineIndex({
                                     group: i.classe?.nom || 'Autres',
                                 }))}
                                 value={consigneFormData.inscription_id}
-                                onValueChange={(v) => setConsigneFormData({ ...consigneFormData, inscription_id: v })}
+                                onValueChange={(v) =>
+                                    setConsigneFormData({
+                                        ...consigneFormData,
+                                        inscription_id: v,
+                                    })
+                                }
                                 placeholder="Sélectionner un élève..."
                                 searchPlaceholder="Rechercher un élève (nom, matricule, classe)..."
                                 emptyMessage="Aucun élève trouvé."
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                                <label className="text-xs font-semibold text-foreground mb-1 block">Date retenue *</label>
+                                <label className="text-foreground mb-1 block text-xs font-semibold">
+                                    Date retenue *
+                                </label>
                                 <Input
                                     type="date"
                                     required
                                     value={consigneFormData.date_consigne}
-                                    onChange={(e) => setConsigneFormData({ ...consigneFormData, date_consigne: e.target.value })}
+                                    onChange={(e) =>
+                                        setConsigneFormData({
+                                            ...consigneFormData,
+                                            date_consigne: e.target.value,
+                                        })
+                                    }
                                     className="h-9 text-xs"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-xs font-semibold text-foreground mb-1 block">Volume horaire *</label>
+                                <label className="text-foreground mb-1 block text-xs font-semibold">
+                                    Volume horaire *
+                                </label>
                                 <Input
                                     type="number"
                                     min={1}
                                     max={12}
                                     required
                                     value={consigneFormData.nombre_heures}
-                                    onChange={(e) => setConsigneFormData({ ...consigneFormData, nombre_heures: parseInt(e.target.value) || 1 })}
+                                    onChange={(e) =>
+                                        setConsigneFormData({
+                                            ...consigneFormData,
+                                            nombre_heures:
+                                                parseInt(e.target.value) || 1,
+                                        })
+                                    }
                                     className="h-9 text-xs"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label className="text-xs font-semibold text-foreground mb-1 block">Motif de la consigne *</label>
+                            <label className="text-foreground mb-1 block text-xs font-semibold">
+                                Motif de la consigne *
+                            </label>
                             <Input
                                 required
                                 placeholder="Ex: Retards répétitifs, bavardages persistants..."
                                 value={consigneFormData.motif}
-                                onChange={(e) => setConsigneFormData({ ...consigneFormData, motif: e.target.value })}
+                                onChange={(e) =>
+                                    setConsigneFormData({
+                                        ...consigneFormData,
+                                        motif: e.target.value,
+                                    })
+                                }
                                 className="h-9 text-xs"
                             />
                         </div>
 
                         <div>
-                            <label className="text-xs font-medium text-muted-foreground mb-1 block">Travail ou corvée assignée</label>
+                            <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                Travail ou corvée assignée
+                            </label>
                             <Input
                                 value={consigneFormData.travail_assigne}
-                                onChange={(e) => setConsigneFormData({ ...consigneFormData, travail_assigne: e.target.value })}
+                                onChange={(e) =>
+                                    setConsigneFormData({
+                                        ...consigneFormData,
+                                        travail_assigne: e.target.value,
+                                    })
+                                }
                                 className="h-9 text-xs"
                             />
                         </div>
 
-                        <DialogFooter className="pt-2 flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
-                            <Button type="button" variant="outline" size="sm" onClick={() => setIsConsigneModalOpen(false)} className="w-full sm:w-auto">
+                        <DialogFooter className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsConsigneModalOpen(false)}
+                                className="w-full sm:w-auto"
+                            >
                                 Annuler
                             </Button>
-                            <Button type="submit" size="sm" className="bg-amber-600 hover:bg-amber-700 text-white w-full sm:w-auto">
+                            <Button
+                                type="submit"
+                                size="sm"
+                                className="w-full bg-amber-600 text-white hover:bg-amber-700 sm:w-auto"
+                            >
                                 Programmer
                             </Button>
                         </DialogFooter>

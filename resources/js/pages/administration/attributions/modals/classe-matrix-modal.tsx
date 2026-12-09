@@ -6,7 +6,7 @@ import {
     type ColumnDef,
 } from '@tanstack/react-table';
 import { Layers, Save } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -92,13 +92,18 @@ export function ClasseMatrixModal({
         const relevantMatiereNiveaux = matiereNiveaux.filter((mn) => {
             return (
                 mn.niveau_id === niveauId &&
-                (mn.serie === 'Toutes' || mn.serie === null || mn.serie === '' || mn.serie === serie)
+                (mn.serie === 'Toutes' ||
+                    mn.serie === null ||
+                    mn.serie === '' ||
+                    mn.serie === serie)
             );
         });
 
         const newRows: MatrixRowState[] = relevantMatiereNiveaux.map((mn) => {
             // Recherche si une attribution existe déjà dans cette classe
-            const existingAttr = classe.attributions.find((a) => a.matiere_id === mn.matiere_id);
+            const existingAttr = classe.attributions.find(
+                (a) => a.matiere_id === mn.matiere_id,
+            );
 
             return {
                 matiere_id: mn.matiere_id,
@@ -107,7 +112,11 @@ export function ClasseMatrixModal({
                 coefficient: mn.coefficient,
                 groupe_nom: mn.groupe_matiere?.nom || 'Général',
                 personnel_id: existingAttr ? existingAttr.personnel_id : null,
-                volume_horaire_reel: existingAttr ? Number(existingAttr.volume_horaire_reel) : (mn.coefficient >= 3 ? 4.0 : 2.0),
+                volume_horaire_reel: existingAttr
+                    ? Number(existingAttr.volume_horaire_reel)
+                    : mn.coefficient >= 3
+                      ? 4.0
+                      : 2.0,
             };
         });
 
@@ -119,20 +128,23 @@ export function ClasseMatrixModal({
     /**
      * Modification d'un enseignant ou volume horaire dans une ligne.
      */
-    const handleRowChange = useCallback((
-        matiereId: number,
-        field: 'personnel_id' | 'volume_horaire_reel',
-        value: number | null
-    ) => {
-        setRows((prev) =>
-            prev.map((r) => {
-                if (r.matiere_id === matiereId) {
-                    return { ...r, [field]: value };
-                }
-                return r;
-            })
-        );
-    }, []);
+    const handleRowChange = useCallback(
+        (
+            matiereId: number,
+            field: 'personnel_id' | 'volume_horaire_reel',
+            value: number | null,
+        ) => {
+            setRows((prev) =>
+                prev.map((r) => {
+                    if (r.matiere_id === matiereId) {
+                        return { ...r, [field]: value };
+                    }
+                    return r;
+                }),
+            );
+        },
+        [],
+    );
 
     /**
      * Colonnes TanStack Table pour la matrice des matières de la classe.
@@ -146,15 +158,20 @@ export function ClasseMatrixModal({
                     const r = row.original;
                     return (
                         <div className="py-0.5">
-                            <div className="font-semibold text-foreground text-xs truncate max-w-55" title={r.nom}>
+                            <div
+                                className="text-foreground max-w-55 truncate text-xs font-semibold"
+                                title={r.nom}
+                            >
                                 {truncateText(r.nom, 40)}
                             </div>
-                            <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-muted-foreground">
-                                <span className="font-mono bg-muted px-1 rounded border">
+                            <div className="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-[11px]">
+                                <span className="bg-muted rounded border px-1 font-mono">
                                     {r.code}
                                 </span>
                                 <span>•</span>
-                                <span className="truncate max-w-37.5">{r.groupe_nom}</span>
+                                <span className="max-w-37.5 truncate">
+                                    {r.groupe_nom}
+                                </span>
                             </div>
                         </div>
                     );
@@ -164,7 +181,7 @@ export function ClasseMatrixModal({
                 accessorKey: 'coefficient',
                 header: () => <div className="text-center">Coeff</div>,
                 cell: ({ row }) => (
-                    <div className="text-center font-bold text-xs text-foreground">
+                    <div className="text-foreground text-center text-xs font-bold">
                         {Number(row.original.coefficient).toFixed(1)}
                     </div>
                 ),
@@ -187,21 +204,29 @@ export function ClasseMatrixModal({
                                         value: String(ens.id),
                                         label: `${[ens.nom, ens.prenom].filter(Boolean).join(' ')} (${ens.matricule})`,
                                         description: `${ens.specialite || 'Enseignement'} • [${ens.heures_attribuees}h / ${ens.volume_horaire_hebdo}h]`,
-                                        group: ens.departement?.nom || 'Corps professoral',
+                                        group:
+                                            ens.departement?.nom ||
+                                            'Corps professoral',
                                     })),
                                 ]}
-                                value={r.personnel_id ? String(r.personnel_id) : 'none'}
+                                value={
+                                    r.personnel_id
+                                        ? String(r.personnel_id)
+                                        : 'none'
+                                }
                                 onValueChange={(val) =>
                                     handleRowChange(
                                         r.matiere_id,
                                         'personnel_id',
-                                        !val || val === 'none' ? null : Number(val)
+                                        !val || val === 'none'
+                                            ? null
+                                            : Number(val),
                                     )
                                 }
                                 placeholder="Choisir un enseignant"
                                 searchPlaceholder="Rechercher un enseignant..."
                                 emptyMessage="Aucun enseignant trouvé."
-                                className="h-8 text-xs font-normal bg-background"
+                                className="bg-background h-8 text-xs font-normal"
                             />
                         </div>
                     );
@@ -224,10 +249,10 @@ export function ClasseMatrixModal({
                                     handleRowChange(
                                         r.matiere_id,
                                         'volume_horaire_reel',
-                                        parseFloat(e.target.value) || 0
+                                        parseFloat(e.target.value) || 0,
                                     )
                                 }
-                                className="h-8 text-xs text-center font-mono w-20 mx-auto"
+                                className="mx-auto h-8 w-20 text-center font-mono text-xs"
                             />
                         </div>
                     );
@@ -239,11 +264,14 @@ export function ClasseMatrixModal({
                 cell: ({ row }) => (
                     <div className="text-right">
                         {row.original.personnel_id ? (
-                            <Badge className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] font-semibold">
+                            <Badge className="border-emerald-200 bg-emerald-50 text-[10px] font-semibold text-emerald-700">
                                 Pourvu
                             </Badge>
                         ) : (
-                            <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 text-[10px] font-semibold">
+                            <Badge
+                                variant="outline"
+                                className="border-amber-200 bg-amber-50 text-[10px] font-semibold text-amber-700"
+                            >
                                 Non pourvu
                             </Badge>
                         )}
@@ -251,7 +279,7 @@ export function ClasseMatrixModal({
                 ),
             },
         ],
-        [enseignants, handleRowChange]
+        [enseignants, handleRowChange],
     );
 
     const matrixTable = useReactTable({
@@ -288,10 +316,12 @@ export function ClasseMatrixModal({
                     onClose();
                 },
                 onError: () => {
-                    toast.error('Erreur lors de l\'enregistrement de la matrice');
+                    toast.error(
+                        "Erreur lors de l'enregistrement de la matrice",
+                    );
                     setIsSubmitting(false);
                 },
-            }
+            },
         );
     };
 
@@ -300,74 +330,122 @@ export function ClasseMatrixModal({
     // Statistiques de pourvoi de la classe
     const pourvuesCount = rows.filter((r) => r.personnel_id !== null).length;
     const totalCount = rows.length;
-    const pourvoiPercent = totalCount > 0 ? Math.round((pourvuesCount / totalCount) * 100) : 100;
+    const pourvoiPercent =
+        totalCount > 0 ? Math.round((pourvuesCount / totalCount) * 100) : 100;
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="sm:max-w-4xl">
                 <DialogHeader className="border-b pb-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                        <div className="flex items-start sm:items-center gap-3 min-w-0">
-                            <div className="p-2.5 rounded-xl bg-teal-50 text-teal-600 border border-teal-200 shrink-0">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex min-w-0 items-start gap-3 sm:items-center">
+                            <div className="shrink-0 rounded-xl border border-teal-200 bg-teal-50 p-2.5 text-teal-600">
                                 <Layers className="size-6" />
                             </div>
                             <div className="min-w-0">
-                                <DialogTitle className="text-base sm:text-xl font-bold text-foreground flex flex-wrap items-center gap-2">
-                                    <span>Grille des Attributions : {classe.nom}</span>
+                                <DialogTitle className="text-foreground flex flex-wrap items-center gap-2 text-base font-bold sm:text-xl">
+                                    <span>
+                                        Grille des Attributions : {classe.nom}
+                                    </span>
                                     {classe.serie && (
-                                        <Badge variant="outline" className="text-xs">
+                                        <Badge
+                                            variant="outline"
+                                            className="text-xs"
+                                        >
                                             Série {classe.serie}
                                         </Badge>
                                     )}
                                 </DialogTitle>
-                                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                                    Niveau : {classe.niveau?.nom} | Campus : {classe.niveau?.cycle?.section?.etablissement?.nom || 'Principal'}
+                                <DialogDescription className="text-muted-foreground mt-0.5 text-xs">
+                                    Niveau : {classe.niveau?.nom} | Campus :{' '}
+                                    {classe.niveau?.cycle?.section
+                                        ?.etablissement?.nom || 'Principal'}
                                 </DialogDescription>
                             </div>
                         </div>
 
                         {/* Taux de couverture de la classe */}
-                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/60 border text-xs font-semibold w-fit shrink-0">
-                            <span className="text-muted-foreground">Couverture :</span>
-                            <span className={pourvoiPercent === 100 ? 'text-emerald-600' : 'text-amber-600'}>
-                                {pourvuesCount} / {totalCount} ({pourvoiPercent}%)
+                        <div className="bg-muted/60 flex w-fit shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold">
+                            <span className="text-muted-foreground">
+                                Couverture :
+                            </span>
+                            <span
+                                className={
+                                    pourvoiPercent === 100
+                                        ? 'text-emerald-600'
+                                        : 'text-amber-600'
+                                }
+                            >
+                                {pourvuesCount} / {totalCount} ({pourvoiPercent}
+                                %)
                             </span>
                         </div>
                     </div>
                 </DialogHeader>
 
                 {/* TABLEAU TANSTACK TABLE DES MATIÈRES AU PROGRAMME */}
-                <div className="space-y-4 pt-2 min-w-0">
-                    <div className="rounded-lg border overflow-hidden">
+                <div className="min-w-0 space-y-4 pt-2">
+                    <div className="overflow-hidden rounded-lg border">
                         <Table className="min-w-170 text-xs">
-                            <TableHeader className="bg-muted/50 text-muted-foreground font-semibold uppercase text-[10px] tracking-wider">
-                                {matrixTable.getHeaderGroups().map((headerGroup) => (
-                                    <TableRow key={headerGroup.id}>
-                                        {headerGroup.headers.map((header) => (
-                                            <TableHead key={header.id} className="py-2.5 px-3">
-                                                {header.isPlaceholder
-                                                    ? null
-                                                    : flexRender(header.column.columnDef.header, header.getContext())}
-                                            </TableHead>
-                                        ))}
-                                    </TableRow>
-                                ))}
+                            <TableHeader className="bg-muted/50 text-muted-foreground text-[10px] font-semibold tracking-wider uppercase">
+                                {matrixTable
+                                    .getHeaderGroups()
+                                    .map((headerGroup) => (
+                                        <TableRow key={headerGroup.id}>
+                                            {headerGroup.headers.map(
+                                                (header) => (
+                                                    <TableHead
+                                                        key={header.id}
+                                                        className="px-3 py-2.5"
+                                                    >
+                                                        {header.isPlaceholder
+                                                            ? null
+                                                            : flexRender(
+                                                                  header.column
+                                                                      .columnDef
+                                                                      .header,
+                                                                  header.getContext(),
+                                                              )}
+                                                    </TableHead>
+                                                ),
+                                            )}
+                                        </TableRow>
+                                    ))}
                             </TableHeader>
                             <TableBody>
                                 {matrixTable.getRowModel().rows.length > 0 ? (
-                                    matrixTable.getRowModel().rows.map((row) => (
-                                        <TableRow key={row.id} className="hover:bg-muted/30 transition-colors">
-                                            {row.getVisibleCells().map((cell) => (
-                                                <TableCell key={cell.id} className="py-2.5 px-3">
-                                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                                </TableCell>
-                                            ))}
-                                        </TableRow>
-                                    ))
+                                    matrixTable
+                                        .getRowModel()
+                                        .rows.map((row) => (
+                                            <TableRow
+                                                key={row.id}
+                                                className="hover:bg-muted/30 transition-colors"
+                                            >
+                                                {row
+                                                    .getVisibleCells()
+                                                    .map((cell) => (
+                                                        <TableCell
+                                                            key={cell.id}
+                                                            className="px-3 py-2.5"
+                                                        >
+                                                            {flexRender(
+                                                                cell.column
+                                                                    .columnDef
+                                                                    .cell,
+                                                                cell.getContext(),
+                                                            )}
+                                                        </TableCell>
+                                                    ))}
+                                            </TableRow>
+                                        ))
                                 ) : (
                                     <TableRow>
-                                        <TableCell colSpan={matrixColumns.length} className="h-20 text-center text-muted-foreground">
-                                            Aucune matière configurée pour ce niveau.
+                                        <TableCell
+                                            colSpan={matrixColumns.length}
+                                            className="text-muted-foreground h-20 text-center"
+                                        >
+                                            Aucune matière configurée pour ce
+                                            niveau.
                                         </TableCell>
                                     </TableRow>
                                 )}
@@ -381,7 +459,7 @@ export function ClasseMatrixModal({
                         type="button"
                         variant="outline"
                         onClick={onClose}
-                        className="cursor-pointer w-full sm:w-auto"
+                        className="w-full cursor-pointer sm:w-auto"
                     >
                         Annuler
                     </Button>
@@ -389,10 +467,12 @@ export function ClasseMatrixModal({
                         type="button"
                         onClick={handleSaveBatch}
                         disabled={isSubmitting}
-                        className="bg-teal-600 hover:bg-teal-700 text-white cursor-pointer font-semibold w-full sm:w-auto"
+                        className="w-full cursor-pointer bg-teal-600 font-semibold text-white hover:bg-teal-700 sm:w-auto"
                     >
-                        <Save className="size-4 mr-1.5" />
-                        {isSubmitting ? 'Enregistrement en cours...' : 'Enregistrer la répartition'}
+                        <Save className="mr-1.5 size-4" />
+                        {isSubmitting
+                            ? 'Enregistrement en cours...'
+                            : 'Enregistrer la répartition'}
                     </Button>
                 </DialogFooter>
             </DialogContent>

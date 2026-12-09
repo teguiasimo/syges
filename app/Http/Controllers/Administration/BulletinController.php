@@ -254,7 +254,7 @@ class BulletinController extends Controller implements HasMiddleware
             ->setOption('isRemoteEnabled', false)
             ->setOption('isHtml5ParserEnabled', true);
 
-        return $pdf->stream($nomFichier, ['Attachment' => false]);
+        return $pdf->stream($nomFichier);
     }
 
     /**

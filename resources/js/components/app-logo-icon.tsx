@@ -9,7 +9,11 @@ import type { SVGAttributes } from 'react';
  */
 export default function AppLogoIcon(props: SVGAttributes<SVGElement>) {
     return (
-        <svg {...props} viewBox="0 0 208 208" xmlns="http://www.w3.org/2000/svg">
+        <svg
+            {...props}
+            viewBox="0 0 208 208"
+            xmlns="http://www.w3.org/2000/svg"
+        >
             <image href="/images/syges-icon.png" width="208" height="208" />
         </svg>
     );

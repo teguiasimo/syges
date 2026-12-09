@@ -6,6 +6,7 @@ use App\Models\Etablissement;
 use App\Models\Institution;
 use App\Models\Personnel;
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -20,11 +21,14 @@ use Tests\TestCase;
  */
 class EtablissementSwitchTest extends TestCase
 {
-    use \Illuminate\Foundation\Testing\RefreshDatabase;
+    use RefreshDatabase;
 
     public ?Institution $institution = null;
+
     public ?Etablissement $etablissementA = null;
+
     public ?Etablissement $etablissementB = null;
+
     public ?User $superAdmin = null;
 
     protected function setUp(): void

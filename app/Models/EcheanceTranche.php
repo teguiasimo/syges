@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $modele_echeance_id Modèle d'échéance parent
  * @property int $tranche_numero Numéro de tranche (1, 2, 3...)
  * @property string $libelle Libellé de la tranche (ex: 'Tranche 1 - Rentrée')
- * @property \Carbon\Carbon $date_limite Date limite d'exigibilité
+ * @property Carbon $date_limite Date limite d'exigibilité
  * @property float $pourcentage_exigible Pourcentage cumulé exigible à cette date (ex: 50.00%)
  */
 class EcheanceTranche extends Model

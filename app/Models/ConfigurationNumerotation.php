@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Modèle ConfigurationNumerotation - Masques & Souches de Numérotation (Aurore §3.15).
- * 
+ *
  * Permet de définir les radicaux, préfixes et formats séquentiels personnalisés
  * pour les matricules d'élèves/personnel, les reçus de caisse et les certificats officiels.
  *
@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
  */
 class ConfigurationNumerotation extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Nom de la table associée.
@@ -61,9 +61,9 @@ class ConfigurationNumerotation extends Model
     /**
      * Génère de manière atomique et sécurisée le prochain numéro séquentiel selon le masque configuré.
      *
-     * @param int $etablissementId Identifiant du campus
-     * @param string $typeDocument Type de document visé
-     * @param string|null $annee Année scolaire ou civile de référence (défaut année courante)
+     * @param  int  $etablissementId  Identifiant du campus
+     * @param  string  $typeDocument  Type de document visé
+     * @param  string|null  $annee  Année scolaire ou civile de référence (défaut année courante)
      * @return string Le numéro séquentiel formaté
      */
     public static function genererNumero(int $etablissementId, string $typeDocument, ?string $annee = null): string
@@ -79,7 +79,7 @@ class ConfigurationNumerotation extends Model
                 ->first();
 
             // Si aucune configuration spécifique, on initialise une configuration par défaut
-            if (!$config) {
+            if (! $config) {
                 $defaults = static::getDefaultsForType($typeDocument, $etablissementId);
                 $config = static::create([
                     'etablissement_id' => $etablissementId,
@@ -126,15 +126,13 @@ class ConfigurationNumerotation extends Model
      * Fournit les paramètres par défaut selon le type de pièce ou matricule.
      * Intègre dynamiquement le code officiel du campus si fourni.
      *
-     * @param string $typeDocument
-     * @param int|null $etablissementId
      * @return array{prefixe: string, format_masque: string}
      */
     public static function getDefaultsForType(string $typeDocument, ?int $etablissementId = null): array
     {
         $code = null;
         if ($etablissementId) {
-            $etab = \App\Models\Etablissement::find($etablissementId);
+            $etab = Etablissement::find($etablissementId);
             $code = $etab?->code ? strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $etab->code)) : null;
         }
 

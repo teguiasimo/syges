@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { router } from '@inertiajs/react';
 import {
     Dialog,
@@ -34,8 +34,14 @@ import {
     User,
     RefreshCw,
 } from 'lucide-react';
-import { SearchableSelect, type SearchableOption } from '@/components/ui/searchable-select';
-import { buildClasseSearchOptions, flattenClassesFromEtablissements } from '@/lib/utils';
+import {
+    SearchableSelect,
+    type SearchableOption,
+} from '@/components/ui/searchable-select';
+import {
+    buildClasseSearchOptions,
+    flattenClassesFromEtablissements,
+} from '@/lib/utils';
 import type { EtablissementRef, AnneeScolaireRef } from '@/types/eleve';
 
 /**
@@ -129,7 +135,8 @@ export function ReinscriptionModal({
     const [searchQuery, setSearchQuery] = useState('');
     const [searching, setSearching] = useState(false);
     const [searchResults, setSearchResults] = useState<AncienEleveResult[]>([]);
-    const [selectedEleve, setSelectedEleve] = useState<AncienEleveResult | null>(null);
+    const [selectedEleve, setSelectedEleve] =
+        useState<AncienEleveResult | null>(null);
 
     const [targetClasseId, setTargetClasseId] = useState('');
     const [isRedoublant, setIsRedoublant] = useState('0');
@@ -148,12 +155,12 @@ export function ReinscriptionModal({
     // Aplatissement des classes disponibles et formatage pour SearchableSelect (sans troncature du campus)
     const availableClasses = useMemo(
         () => flattenClassesFromEtablissements(etablissements),
-        [etablissements]
+        [etablissements],
     );
 
     const classeOptions: SearchableOption[] = useMemo(
         () => buildClasseSearchOptions(availableClasses),
-        [availableClasses]
+        [availableClasses],
     );
 
     // ─────────────────────────────────────────────────────────────
@@ -165,7 +172,9 @@ export function ReinscriptionModal({
         if (!searchQuery.trim()) return;
         setSearching(true);
         try {
-            const res = await fetch(`/administration/eleves/search-anciens?q=${encodeURIComponent(searchQuery)}&annee_id=${selectedAnneeId}`);
+            const res = await fetch(
+                `/administration/eleves/search-anciens?q=${encodeURIComponent(searchQuery)}&annee_id=${selectedAnneeId}`,
+            );
             if (res.ok) {
                 const data = await res.json();
                 setSearchResults(data);
@@ -190,8 +199,13 @@ export function ReinscriptionModal({
         }
 
         // Si l'élève avait un impayé, pré-remplir le montant
-        if (el.derniere_classe?.solde_impaye_precedent && el.derniere_classe.solde_impaye_precedent > 0) {
-            setArrieresAnterieurs(String(el.derniere_classe.solde_impaye_precedent));
+        if (
+            el.derniere_classe?.solde_impaye_precedent &&
+            el.derniere_classe.solde_impaye_precedent > 0
+        ) {
+            setArrieresAnterieurs(
+                String(el.derniere_classe.solde_impaye_precedent),
+            );
         } else {
             setArrieresAnterieurs('');
         }
@@ -203,7 +217,9 @@ export function ReinscriptionModal({
      *
      * @param {'save_and_close' | 'save_and_new'} action Type d'action après enregistrement
      */
-    const handleIndividualSubmit = (action: 'save_and_close' | 'save_and_new') => {
+    const handleIndividualSubmit = (
+        action: 'save_and_close' | 'save_and_new',
+    ) => {
         if (!selectedEleve) {
             toast.error('Veuillez sélectionner un élève à réinscrire.', {
                 position: 'top-right',
@@ -220,51 +236,58 @@ export function ReinscriptionModal({
 
         setLoading(true);
 
-        router.post('/administration/eleves/reinscrire', {
-            eleve_id: selectedEleve.id,
-            classe_id: targetClasseId,
-            annee_scolaire_id: selectedAnneeId,
-            is_redoublant: isRedoublant === '1',
-            statut,
-            arrieres_anterieurs: Number(arrieresAnterieurs) || 0,
-            observations,
-        }, {
-            onSuccess: () => {
-                setLoading(false);
-                toast.success(`L'élève ${selectedEleve.nom_complet} a été réinscrit avec succès !`, {
-                    position: 'top-right',
-                    style: {
-                        backgroundColor: '#10b981',
-                        color: '#ffffff',
-                        border: '1px solid #059669',
-                    },
-                });
+        router.post(
+            '/administration/eleves/reinscrire',
+            {
+                eleve_id: selectedEleve.id,
+                classe_id: targetClasseId,
+                annee_scolaire_id: selectedAnneeId,
+                is_redoublant: isRedoublant === '1',
+                statut,
+                arrieres_anterieurs: Number(arrieresAnterieurs) || 0,
+                observations,
+            },
+            {
+                onSuccess: () => {
+                    setLoading(false);
+                    toast.success(
+                        `L'élève ${selectedEleve.nom_complet} a été réinscrit avec succès !`,
+                        {
+                            position: 'top-right',
+                            style: {
+                                backgroundColor: '#10b981',
+                                color: '#ffffff',
+                                border: '1px solid #059669',
+                            },
+                        },
+                    );
 
-                if (action === 'save_and_new') {
-                    // Réinitialisation de l'élève actuel tout en conservant la classe sélectionnée
-                    setSelectedEleve(null);
-                    setSearchQuery('');
-                    setSearchResults([]);
-                    setArrieresAnterieurs('');
-                    setObservations('');
-                } else {
-                    // Fermeture de la modale
-                    onOpenChange(false);
-                    setSelectedEleve(null);
-                    setSearchQuery('');
-                    setSearchResults([]);
-                    setTargetClasseId('');
-                    setArrieresAnterieurs('');
-                    setObservations('');
-                }
+                    if (action === 'save_and_new') {
+                        // Réinitialisation de l'élève actuel tout en conservant la classe sélectionnée
+                        setSelectedEleve(null);
+                        setSearchQuery('');
+                        setSearchResults([]);
+                        setArrieresAnterieurs('');
+                        setObservations('');
+                    } else {
+                        // Fermeture de la modale
+                        onOpenChange(false);
+                        setSelectedEleve(null);
+                        setSearchQuery('');
+                        setSearchResults([]);
+                        setTargetClasseId('');
+                        setArrieresAnterieurs('');
+                        setObservations('');
+                    }
+                },
+                onError: () => {
+                    setLoading(false);
+                    toast.error("Erreur lors de la réinscription de l'élève.", {
+                        position: 'top-right',
+                    });
+                },
             },
-            onError: () => {
-                setLoading(false);
-                toast.error('Erreur lors de la réinscription de l\'élève.', {
-                    position: 'top-right',
-                });
-            },
-        });
+        );
     };
 
     // ─────────────────────────────────────────────────────────────
@@ -285,7 +308,9 @@ export function ReinscriptionModal({
 
         setBatchLoading(true);
         try {
-            const res = await fetch(`/administration/eleves/classe-anciens?classe_id=${sourceId}&annee_destination_id=${selectedAnneeId}`);
+            const res = await fetch(
+                `/administration/eleves/classe-anciens?classe_id=${sourceId}&annee_destination_id=${selectedAnneeId}`,
+            );
             if (res.ok) {
                 const data: any[] = await res.json();
                 const formatted: BatchEleveItem[] = data.map((d) => ({
@@ -303,7 +328,8 @@ export function ReinscriptionModal({
                     decision_conseil: d.decision_conseil,
                     statut_retenu: d.statut_retenu,
                     is_redoublant_preconise: Boolean(d.is_redoublant_preconise),
-                    solde_impaye_precedent: Number(d.solde_impaye_precedent) || 0,
+                    solde_impaye_precedent:
+                        Number(d.solde_impaye_precedent) || 0,
                     // Par défaut, cocher uniquement les élèves qui ne sont pas déjà inscrits
                     is_selected: !d.deja_inscrit,
                     is_redoublant: Boolean(d.is_redoublant_preconise),
@@ -312,9 +338,12 @@ export function ReinscriptionModal({
                 setBatchEleves(formatted);
             }
         } catch {
-            toast.error('Impossible de charger les élèves de la classe sélectionnée.', {
-                position: 'top-right',
-            });
+            toast.error(
+                'Impossible de charger les élèves de la classe sélectionnée.',
+                {
+                    position: 'top-right',
+                },
+            );
         } finally {
             setBatchLoading(false);
         }
@@ -327,27 +356,39 @@ export function ReinscriptionModal({
 
     // Nombre d'élèves actuellement cochés
     const selectedBatchCount = useMemo(() => {
-        return batchEleves.filter((e) => e.is_selected && !e.deja_inscrit).length;
+        return batchEleves.filter((e) => e.is_selected && !e.deja_inscrit)
+            .length;
     }, [batchEleves]);
 
     // Bascule globale de sélection
     const toggleAllBatch = (checked: boolean) => {
         setBatchEleves((prev) =>
-            prev.map((e) => (e.deja_inscrit ? e : { ...e, is_selected: checked }))
+            prev.map((e) =>
+                e.deja_inscrit ? e : { ...e, is_selected: checked },
+            ),
         );
     };
 
     // Bascule de sélection d'une ligne
     const toggleBatchItem = (eleveId: number, checked: boolean) => {
         setBatchEleves((prev) =>
-            prev.map((e) => (e.eleve_id === eleveId ? { ...e, is_selected: checked } : e))
+            prev.map((e) =>
+                e.eleve_id === eleveId ? { ...e, is_selected: checked } : e,
+            ),
         );
     };
 
     // Modification du régime (Promu vs Redoublant) d'une ligne
-    const toggleBatchRedoublant = (eleveId: number, isRedoublantVal: boolean) => {
+    const toggleBatchRedoublant = (
+        eleveId: number,
+        isRedoublantVal: boolean,
+    ) => {
         setBatchEleves((prev) =>
-            prev.map((e) => (e.eleve_id === eleveId ? { ...e, is_redoublant: isRedoublantVal } : e))
+            prev.map((e) =>
+                e.eleve_id === eleveId
+                    ? { ...e, is_redoublant: isRedoublantVal }
+                    : e,
+            ),
         );
     };
 
@@ -362,72 +403,90 @@ export function ReinscriptionModal({
             return;
         }
 
-        const toRegister = batchEleves.filter((e) => e.is_selected && !e.deja_inscrit);
+        const toRegister = batchEleves.filter(
+            (e) => e.is_selected && !e.deja_inscrit,
+        );
         if (toRegister.length === 0) {
-            toast.error('Veuillez sélectionner au moins un élève à réinscrire.', {
-                position: 'top-right',
-            });
+            toast.error(
+                'Veuillez sélectionner au moins un élève à réinscrire.',
+                {
+                    position: 'top-right',
+                },
+            );
             return;
         }
 
         setLoading(true);
 
-        router.post('/administration/eleves/reinscrire-lot', {
-            annee_scolaire_id: selectedAnneeId,
-            target_classe_id: batchTargetClasseId,
-            eleves: toRegister.map((e) => ({
-                eleve_id: e.eleve_id,
-                is_redoublant: e.is_redoublant,
-                arrieres_anterieurs: e.arrieres_anterieurs,
-            })),
-            statut: 'validee',
-        }, {
-            onSuccess: () => {
-                setLoading(false);
-                toast.success(`${toRegister.length} élève(s) réinscrit(s) avec succès en lot !`, {
-                    position: 'top-right',
-                    style: {
-                        backgroundColor: '#10b981',
-                        color: '#ffffff',
-                        border: '1px solid #059669',
-                    },
-                });
-                onOpenChange(false);
-                setBatchEleves([]);
-                setBatchSourceClasseId('');
-                setBatchTargetClasseId('');
+        router.post(
+            '/administration/eleves/reinscrire-lot',
+            {
+                annee_scolaire_id: selectedAnneeId,
+                target_classe_id: batchTargetClasseId,
+                eleves: toRegister.map((e) => ({
+                    eleve_id: e.eleve_id,
+                    is_redoublant: e.is_redoublant,
+                    arrieres_anterieurs: e.arrieres_anterieurs,
+                })),
+                statut: 'validee',
             },
-            onError: () => {
-                setLoading(false);
-                toast.error('Erreur lors de la réinscription collective en lot.', {
-                    position: 'top-right',
-                });
+            {
+                onSuccess: () => {
+                    setLoading(false);
+                    toast.success(
+                        `${toRegister.length} élève(s) réinscrit(s) avec succès en lot !`,
+                        {
+                            position: 'top-right',
+                            style: {
+                                backgroundColor: '#10b981',
+                                color: '#ffffff',
+                                border: '1px solid #059669',
+                            },
+                        },
+                    );
+                    onOpenChange(false);
+                    setBatchEleves([]);
+                    setBatchSourceClasseId('');
+                    setBatchTargetClasseId('');
+                },
+                onError: () => {
+                    setLoading(false);
+                    toast.error(
+                        'Erreur lors de la réinscription collective en lot.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
+                },
             },
-        });
+        );
     };
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             {/* Contenu modale avec largeur responsive fluide et défilement */}
-            <DialogContent className="w-[95vw] sm:max-w-3xl max-h-[92vh] overflow-y-auto p-4 sm:p-6">
+            <DialogContent className="max-h-[92vh] w-[95vw] overflow-y-auto p-4 sm:max-w-3xl sm:p-6">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl font-bold">
-                        <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 shrink-0">
+                    <DialogTitle className="flex items-center gap-2 text-lg font-bold sm:text-xl">
+                        <div className="shrink-0 rounded-xl border border-emerald-200 bg-emerald-50 p-2 text-emerald-600">
                             <UserCheck className="size-5" />
                         </div>
-                        <span>Réinscription des Anciens Élèves (Rentrée Scolaire)</span>
+                        <span>
+                            Réinscription des Anciens Élèves (Rentrée Scolaire)
+                        </span>
                     </DialogTitle>
                     <DialogDescription className="text-xs sm:text-sm">
-                        Affectez les anciens élèves dans leurs nouvelles classes pour l'année scolaire en cours.
+                        Affectez les anciens élèves dans leurs nouvelles classes
+                        pour l'année scolaire en cours.
                     </DialogDescription>
                 </DialogHeader>
 
                 {/* Commutateur de mode : Individuel vs En Lot */}
-                <div className="flex items-center p-1 bg-muted/50 rounded-xl border border-border w-fit gap-1">
+                <div className="bg-muted/50 border-border flex w-fit items-center gap-1 rounded-xl border p-1">
                     <button
                         type="button"
                         onClick={() => setMode('individuelle')}
-                        className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                        className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
                             mode === 'individuelle'
                                 ? 'bg-background text-foreground shadow-xs'
                                 : 'text-muted-foreground hover:text-foreground'
@@ -439,7 +498,7 @@ export function ReinscriptionModal({
                     <button
                         type="button"
                         onClick={() => setMode('lot')}
-                        className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                        className={`flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
                             mode === 'lot'
                                 ? 'bg-background text-emerald-700 shadow-xs'
                                 : 'text-muted-foreground hover:text-foreground'
@@ -447,7 +506,7 @@ export function ReinscriptionModal({
                     >
                         <Users className="size-3.5 text-emerald-600" />
                         Réinscription Collective (En Lot)
-                        <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-700 font-bold">
+                        <span className="py-0.2 rounded-full bg-emerald-100 px-1.5 text-[10px] font-bold text-emerald-700">
                             Par Classe
                         </span>
                     </button>
@@ -466,23 +525,29 @@ export function ReinscriptionModal({
                     >
                         {/* Étape 1 : Recherche de l'élève */}
                         <div className="space-y-2">
-                            <Label className="font-semibold text-xs text-foreground">
-                                1. Rechercher l'élève (par Nom, Prénom ou Matricule)
+                            <Label className="text-foreground text-xs font-semibold">
+                                1. Rechercher l'élève (par Nom, Prénom ou
+                                Matricule)
                             </Label>
                             <div className="flex gap-2">
                                 <Input
                                     value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
-                                    onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleSearch())}
+                                    onChange={(e) =>
+                                        setSearchQuery(e.target.value)
+                                    }
+                                    onKeyDown={(e) =>
+                                        e.key === 'Enter' &&
+                                        (e.preventDefault(), handleSearch())
+                                    }
                                     placeholder="Ex: Talla, Kamga, 25-0012..."
-                                    className="flex-1 h-9 text-sm"
+                                    className="h-9 flex-1 text-sm"
                                 />
                                 <Button
                                     type="button"
                                     variant="secondary"
                                     onClick={handleSearch}
                                     disabled={searching}
-                                    className="gap-2 h-9 text-xs"
+                                    className="h-9 gap-2 text-xs"
                                 >
                                     <Search className="size-3.5" />
                                     {searching ? 'Recherche...' : 'Chercher'}
@@ -492,59 +557,89 @@ export function ReinscriptionModal({
 
                         {/* Résultats de recherche */}
                         {searchResults.length > 0 && !selectedEleve && (
-                            <div className="border border-border rounded-xl max-h-52 overflow-y-auto divide-y divide-border shadow-inner">
+                            <div className="border-border divide-border max-h-52 divide-y overflow-y-auto rounded-xl border shadow-inner">
                                 {searchResults.map((el) => {
                                     const dc = el.derniere_classe;
                                     return (
                                         <div
                                             key={el.id}
-                                            onClick={() => handleSelectEleve(el)}
-                                            className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer transition-colors hover:bg-muted/50"
+                                            onClick={() =>
+                                                handleSelectEleve(el)
+                                            }
+                                            className="hover:bg-muted/50 flex cursor-pointer flex-col justify-between gap-2 p-3 transition-colors sm:flex-row sm:items-center"
                                         >
                                             <div className="space-y-1">
-                                                <div className="flex items-center gap-2 flex-wrap">
-                                                    <p className="text-sm font-bold text-foreground">{el.nom_complet}</p>
-                                                    <Badge variant="outline" className="font-mono text-xs text-muted-foreground">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <p className="text-foreground text-sm font-bold">
+                                                        {el.nom_complet}
+                                                    </p>
+                                                    <Badge
+                                                        variant="outline"
+                                                        className="text-muted-foreground font-mono text-xs"
+                                                    >
                                                         {el.matricule}
                                                     </Badge>
-                                                    <span className="text-xs text-muted-foreground">
-                                                        {el.telephone_parent ? `• Tél: ${el.telephone_parent}` : ''}
+                                                    <span className="text-muted-foreground text-xs">
+                                                        {el.telephone_parent
+                                                            ? `• Tél: ${el.telephone_parent}`
+                                                            : ''}
                                                     </span>
                                                 </div>
 
                                                 {/* Dernière classe et avis du conseil */}
                                                 {dc ? (
-                                                    <div className="flex items-center gap-1.5 flex-wrap text-xs pt-0.5">
-                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-medium">
+                                                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5 text-xs">
+                                                        <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 font-medium text-blue-700">
                                                             <School className="size-3" />
-                                                            Dernière classe : <strong>{dc.classe_nom}</strong> ({dc.annee_nom})
+                                                            Dernière classe :{' '}
+                                                            <strong>
+                                                                {dc.classe_nom}
+                                                            </strong>{' '}
+                                                            ({dc.annee_nom})
                                                         </span>
 
                                                         {dc.decision_conseil && (
-                                                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-medium ${
-                                                                dc.statut_retenu === 'redouble'
-                                                                    ? 'bg-amber-50 text-amber-700'
-                                                                    : 'bg-emerald-50 text-emerald-700'
-                                                            }`}>
-                                                                {dc.decision_conseil}
+                                                            <span
+                                                                className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium ${
+                                                                    dc.statut_retenu ===
+                                                                    'redouble'
+                                                                        ? 'bg-amber-50 text-amber-700'
+                                                                        : 'bg-emerald-50 text-emerald-700'
+                                                                }`}
+                                                            >
+                                                                {
+                                                                    dc.decision_conseil
+                                                                }
                                                             </span>
                                                         )}
 
-                                                        {dc.solde_impaye_precedent && dc.solde_impaye_precedent > 0 ? (
-                                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 font-semibold">
+                                                        {dc.solde_impaye_precedent &&
+                                                        dc.solde_impaye_precedent >
+                                                            0 ? (
+                                                            <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 font-semibold text-rose-700">
                                                                 <AlertCircle className="size-3" />
-                                                                Impayé : {dc.solde_impaye_precedent.toLocaleString('fr-FR')} FCFA
+                                                                Impayé :{' '}
+                                                                {dc.solde_impaye_precedent.toLocaleString(
+                                                                    'fr-FR',
+                                                                )}{' '}
+                                                                FCFA
                                                             </span>
                                                         ) : null}
                                                     </div>
                                                 ) : (
-                                                    <p className="text-xs text-muted-foreground italic">
-                                                        Élève sans antécédent d'inscription enregistré
+                                                    <p className="text-muted-foreground text-xs italic">
+                                                        Élève sans antécédent
+                                                        d'inscription enregistré
                                                     </p>
                                                 )}
                                             </div>
 
-                                            <Button type="button" size="sm" variant="ghost" className="gap-1 shrink-0 text-primary self-end sm:self-center h-8 text-xs">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="ghost"
+                                                className="text-primary h-8 shrink-0 gap-1 self-end text-xs sm:self-center"
+                                            >
                                                 Choisir
                                                 <ArrowRight className="size-3.5" />
                                             </Button>
@@ -556,17 +651,27 @@ export function ReinscriptionModal({
 
                         {/* Fiche de l'élève sélectionné */}
                         {selectedEleve && (
-                            <div className="p-3.5 bg-slate-50 border border-border rounded-xl space-y-2.5">
+                            <div className="border-border space-y-2.5 rounded-xl border bg-slate-50 p-3.5">
                                 <div className="flex items-start justify-between gap-3">
                                     <div>
-                                        <span className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1">
+                                        <span className="flex items-center gap-1 text-[11px] font-bold tracking-wider text-emerald-700 uppercase">
                                             <CheckCircle2 className="size-3.5" />
                                             Élève prêt pour la réinscription
                                         </span>
-                                        <p className="text-base font-bold text-foreground mt-0.5">{selectedEleve.nom_complet}</p>
-                                        <p className="text-xs text-muted-foreground font-mono">
-                                            Matricule : {selectedEleve.matricule} • {selectedEleve.sexe === 'M' ? 'Garçon' : selectedEleve.sexe === 'F' ? 'Fille' : 'Sexe à compléter'}
-                                            {selectedEleve.telephone_parent ? ` • Tél: ${selectedEleve.telephone_parent}` : ''}
+                                        <p className="text-foreground mt-0.5 text-base font-bold">
+                                            {selectedEleve.nom_complet}
+                                        </p>
+                                        <p className="text-muted-foreground font-mono text-xs">
+                                            Matricule :{' '}
+                                            {selectedEleve.matricule} •{' '}
+                                            {selectedEleve.sexe === 'M'
+                                                ? 'Garçon'
+                                                : selectedEleve.sexe === 'F'
+                                                  ? 'Fille'
+                                                  : 'Sexe à compléter'}
+                                            {selectedEleve.telephone_parent
+                                                ? ` • Tél: ${selectedEleve.telephone_parent}`
+                                                : ''}
                                         </p>
                                     </div>
                                     <Button
@@ -584,37 +689,73 @@ export function ReinscriptionModal({
                                 </div>
 
                                 {selectedEleve.derniere_classe && (
-                                    <div className="pt-2 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                                        <div className="flex items-center gap-2 flex-wrap">
-                                            <span className="text-muted-foreground">Historique :</span>
-                                            <span className="font-semibold text-foreground">
-                                                {selectedEleve.derniere_classe.classe_nom} ({selectedEleve.derniere_classe.annee_nom})
+                                    <div className="border-border flex flex-col justify-between gap-2 border-t pt-2 text-xs sm:flex-row sm:items-center">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="text-muted-foreground">
+                                                Historique :
                                             </span>
-                                            {selectedEleve.derniere_classe.decision_conseil && (
+                                            <span className="text-foreground font-semibold">
+                                                {
+                                                    selectedEleve
+                                                        .derniere_classe
+                                                        .classe_nom
+                                                }{' '}
+                                                (
+                                                {
+                                                    selectedEleve
+                                                        .derniere_classe
+                                                        .annee_nom
+                                                }
+                                                )
+                                            </span>
+                                            {selectedEleve.derniere_classe
+                                                .decision_conseil && (
                                                 <Badge
                                                     variant="outline"
                                                     className={`text-[11px] font-semibold ${
-                                                        selectedEleve.derniere_classe.statut_retenu === 'redouble'
-                                                            ? 'border-amber-400 text-amber-700 bg-amber-50'
-                                                            : 'border-emerald-400 text-emerald-700 bg-emerald-50'
+                                                        selectedEleve
+                                                            .derniere_classe
+                                                            .statut_retenu ===
+                                                        'redouble'
+                                                            ? 'border-amber-400 bg-amber-50 text-amber-700'
+                                                            : 'border-emerald-400 bg-emerald-50 text-emerald-700'
                                                     }`}
                                                 >
-                                                    {selectedEleve.derniere_classe.decision_conseil}
+                                                    {
+                                                        selectedEleve
+                                                            .derniere_classe
+                                                            .decision_conseil
+                                                    }
                                                 </Badge>
                                             )}
                                         </div>
 
-                                        {selectedEleve.derniere_classe.solde_impaye_precedent && selectedEleve.derniere_classe.solde_impaye_precedent > 0 ? (
+                                        {selectedEleve.derniere_classe
+                                            .solde_impaye_precedent &&
+                                        selectedEleve.derniere_classe
+                                            .solde_impaye_precedent > 0 ? (
                                             <div className="flex items-center gap-2">
-                                                <span className="text-rose-600 font-semibold text-xs">
-                                                    Dette : {selectedEleve.derniere_classe.solde_impaye_precedent.toLocaleString('fr-FR')} FCFA
+                                                <span className="text-xs font-semibold text-rose-600">
+                                                    Dette :{' '}
+                                                    {selectedEleve.derniere_classe.solde_impaye_precedent.toLocaleString(
+                                                        'fr-FR',
+                                                    )}{' '}
+                                                    FCFA
                                                 </span>
                                                 <Button
                                                     type="button"
                                                     size="sm"
                                                     variant="secondary"
-                                                    className="h-6 text-[10px] px-2 bg-rose-100 hover:bg-rose-200 text-rose-800 gap-1"
-                                                    onClick={() => setArrieresAnterieurs(String(selectedEleve.derniere_classe?.solde_impaye_precedent))}
+                                                    className="h-6 gap-1 bg-rose-100 px-2 text-[10px] text-rose-800 hover:bg-rose-200"
+                                                    onClick={() =>
+                                                        setArrieresAnterieurs(
+                                                            String(
+                                                                selectedEleve
+                                                                    .derniere_classe
+                                                                    ?.solde_impaye_precedent,
+                                                            ),
+                                                        )
+                                                    }
                                                 >
                                                     <ArrowRight className="size-3" />
                                                     Reporter
@@ -627,9 +768,12 @@ export function ReinscriptionModal({
                         )}
 
                         {/* Étape 2 : Choix de la classe et options */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border">
+                        <div className="border-border grid grid-cols-1 gap-4 border-t pt-2 sm:grid-cols-2">
                             <div className="sm:col-span-2">
-                                <Label htmlFor="target_classe" className="font-semibold text-xs">
+                                <Label
+                                    htmlFor="target_classe"
+                                    className="text-xs font-semibold"
+                                >
                                     2. Nouvelle Classe d'Affectation *
                                 </Label>
                                 <div className="mt-1">
@@ -645,47 +789,72 @@ export function ReinscriptionModal({
                             </div>
 
                             <div>
-                                <Label htmlFor="reinsc_redoublant" className="font-semibold text-xs">
+                                <Label
+                                    htmlFor="reinsc_redoublant"
+                                    className="text-xs font-semibold"
+                                >
                                     Régime de l'Élève
                                 </Label>
                                 <select
                                     id="reinsc_redoublant"
                                     value={isRedoublant}
-                                    onChange={(e) => setIsRedoublant(e.target.value)}
-                                    className="w-full mt-1 h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                                    onChange={(e) =>
+                                        setIsRedoublant(e.target.value)
+                                    }
+                                    className="border-input bg-background focus:ring-ring mt-1 h-9 w-full rounded-md border px-3 text-sm focus:ring-2 focus:outline-none"
                                 >
-                                    <option value="0">Promu (Niveau supérieur)</option>
-                                    <option value="1">Redoublant (Répète la classe)</option>
+                                    <option value="0">
+                                        Promu (Niveau supérieur)
+                                    </option>
+                                    <option value="1">
+                                        Redoublant (Répète la classe)
+                                    </option>
                                 </select>
                             </div>
 
                             <div>
-                                <Label htmlFor="reinsc_statut" className="font-semibold text-xs">
+                                <Label
+                                    htmlFor="reinsc_statut"
+                                    className="text-xs font-semibold"
+                                >
                                     Statut de la Réinscription
                                 </Label>
                                 <select
                                     id="reinsc_statut"
                                     value={statut}
                                     onChange={(e) => setStatut(e.target.value)}
-                                    className="w-full mt-1 h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                                    className="border-input bg-background focus:ring-ring mt-1 h-9 w-full rounded-md border px-3 text-sm focus:ring-2 focus:outline-none"
                                 >
-                                    <option value="validee">Validée (Officielle - Effectif confirmé)</option>
-                                    <option value="en_attente">En attente (Pré-inscription)</option>
+                                    <option value="validee">
+                                        Validée (Officielle - Effectif confirmé)
+                                    </option>
+                                    <option value="en_attente">
+                                        En attente (Pré-inscription)
+                                    </option>
                                 </select>
                             </div>
 
                             {/* Report d'arriérés */}
-                            <div className="sm:col-span-2 p-3 bg-amber-50/60 border border-amber-200/80 rounded-xl space-y-1">
+                            <div className="space-y-1 rounded-xl border border-amber-200/80 bg-amber-50/60 p-3 sm:col-span-2">
                                 <div className="flex items-center justify-between">
-                                    <Label htmlFor="reinsc_arrieres" className="font-bold text-amber-900 flex items-center gap-1.5 text-xs">
-                                        <Coins className="size-3.5 text-amber-600 shrink-0" />
-                                        Arriérés de l'année précédente à reporter (FCFA)
+                                    <Label
+                                        htmlFor="reinsc_arrieres"
+                                        className="flex items-center gap-1.5 text-xs font-bold text-amber-900"
+                                    >
+                                        <Coins className="size-3.5 shrink-0 text-amber-600" />
+                                        Arriérés de l'année précédente à
+                                        reporter (FCFA)
                                     </Label>
-                                    {arrieresAnterieurs && Number(arrieresAnterieurs) > 0 && (
-                                        <span className="text-xs font-bold text-amber-700">
-                                            + {Number(arrieresAnterieurs).toLocaleString('fr-FR')} FCFA
-                                        </span>
-                                    )}
+                                    {arrieresAnterieurs &&
+                                        Number(arrieresAnterieurs) > 0 && (
+                                            <span className="text-xs font-bold text-amber-700">
+                                                +{' '}
+                                                {Number(
+                                                    arrieresAnterieurs,
+                                                ).toLocaleString('fr-FR')}{' '}
+                                                FCFA
+                                            </span>
+                                        )}
                                 </div>
                                 <Input
                                     id="reinsc_arrieres"
@@ -693,20 +862,27 @@ export function ReinscriptionModal({
                                     min={0}
                                     step={500}
                                     value={arrieresAnterieurs}
-                                    onChange={(e) => setArrieresAnterieurs(e.target.value)}
+                                    onChange={(e) =>
+                                        setArrieresAnterieurs(e.target.value)
+                                    }
                                     placeholder="0 (Laissez vide si pas d'arriérés)"
                                     className="bg-background mt-1 h-8 text-sm font-semibold"
                                 />
                             </div>
 
                             <div className="sm:col-span-2">
-                                <Label htmlFor="reinsc_obs" className="font-semibold text-xs">
+                                <Label
+                                    htmlFor="reinsc_obs"
+                                    className="text-xs font-semibold"
+                                >
                                     Observations Administratives
                                 </Label>
                                 <Input
                                     id="reinsc_obs"
                                     value={observations}
-                                    onChange={(e) => setObservations(e.target.value)}
+                                    onChange={(e) =>
+                                        setObservations(e.target.value)
+                                    }
                                     placeholder="Remarques particulières (ex: dispense, réorientation...)"
                                     className="mt-1 h-9 text-sm"
                                 />
@@ -714,17 +890,17 @@ export function ReinscriptionModal({
                         </div>
 
                         {/* Footer responsive avec hiérarchie : Annuler | + Réinscrire & Nouveau | Valider */}
-                        <DialogFooter className="pt-3 border-t border-border flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                        <DialogFooter className="border-border flex flex-col-reverse items-stretch justify-between gap-2 border-t pt-3 sm:flex-row sm:items-center">
                             <Button
                                 type="button"
                                 variant="ghost"
                                 onClick={() => onOpenChange(false)}
-                                className="w-full sm:w-auto text-xs h-9"
+                                className="h-9 w-full text-xs sm:w-auto"
                             >
                                 Annuler
                             </Button>
 
-                            <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
+                            <div className="flex w-full flex-col items-center gap-2 sm:w-auto sm:flex-row">
                                 {/* Bouton Réinscrire et Nouveau (garde la modale ouverte pour le prochain cas) */}
                                 <TooltipProvider>
                                     <Tooltip>
@@ -732,27 +908,46 @@ export function ReinscriptionModal({
                                             <Button
                                                 type="button"
                                                 variant="outline"
-                                                disabled={loading || !selectedEleve || !targetClasseId}
-                                                onClick={() => handleIndividualSubmit('save_and_new')}
-                                                className="w-full sm:w-auto text-xs h-9 border-teal-500/60 text-teal-700 hover:bg-teal-50 gap-1.5 font-medium"
+                                                disabled={
+                                                    loading ||
+                                                    !selectedEleve ||
+                                                    !targetClasseId
+                                                }
+                                                onClick={() =>
+                                                    handleIndividualSubmit(
+                                                        'save_and_new',
+                                                    )
+                                                }
+                                                className="h-9 w-full gap-1.5 border-teal-500/60 text-xs font-medium text-teal-700 hover:bg-teal-50 sm:w-auto"
                                             >
                                                 <PlusCircle className="size-3.5 text-teal-600" />
                                                 Réinscrire et Nouveau
                                             </Button>
                                         </TooltipTrigger>
-                                        <TooltipContent side="top" className="text-xs">
-                                            Valide cette réinscription et réinitialise l'élève pour réinscrire le suivant sans fermer la boîte.
+                                        <TooltipContent
+                                            side="top"
+                                            className="text-xs"
+                                        >
+                                            Valide cette réinscription et
+                                            réinitialise l'élève pour réinscrire
+                                            le suivant sans fermer la boîte.
                                         </TooltipContent>
                                     </Tooltip>
                                 </TooltipProvider>
 
                                 <Button
                                     type="submit"
-                                    disabled={loading || !selectedEleve || !targetClasseId}
-                                    className="w-full sm:w-auto gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-9"
+                                    disabled={
+                                        loading ||
+                                        !selectedEleve ||
+                                        !targetClasseId
+                                    }
+                                    className="h-9 w-full gap-2 bg-emerald-600 text-xs text-white hover:bg-emerald-700 sm:w-auto"
                                 >
                                     <Check className="size-3.5" />
-                                    {loading ? 'Enregistrement...' : 'Valider la Réinscription'}
+                                    {loading
+                                        ? 'Enregistrement...'
+                                        : 'Valider la Réinscription'}
                                 </Button>
                             </div>
                         </DialogFooter>
@@ -765,9 +960,9 @@ export function ReinscriptionModal({
                 {mode === 'lot' && (
                     <div className="space-y-4 pt-1">
                         {/* Sélecteurs des deux classes : Source et Cible */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 border border-border">
+                        <div className="border-border grid grid-cols-1 gap-4 rounded-xl border bg-slate-50 p-4 sm:grid-cols-2">
                             <div>
-                                <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                                <Label className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
                                     <School className="size-3.5 text-blue-600" />
                                     1. Classe d'origine (Année précédente) *
                                 </Label>
@@ -775,19 +970,22 @@ export function ReinscriptionModal({
                                     <SearchableSelect
                                         options={classeOptions}
                                         value={batchSourceClasseId}
-                                        onValueChange={(val) => loadBatchEleves(val)}
+                                        onValueChange={(val) =>
+                                            loadBatchEleves(val)
+                                        }
                                         placeholder="Sélectionner la classe source..."
                                         searchPlaceholder="Chercher la classe d'origine..."
                                         emptyMessage="Aucune classe trouvée."
                                     />
                                 </div>
-                                <p className="text-[11px] text-muted-foreground mt-1">
-                                    Sélectionnez la classe dont vous souhaitez réinscrire les élèves.
+                                <p className="text-muted-foreground mt-1 text-[11px]">
+                                    Sélectionnez la classe dont vous souhaitez
+                                    réinscrire les élèves.
                                 </p>
                             </div>
 
                             <div>
-                                <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                                <Label className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
                                     <ArrowRight className="size-3.5 text-emerald-600" />
                                     2. Nouvelle Classe de destination *
                                 </Label>
@@ -801,17 +999,20 @@ export function ReinscriptionModal({
                                         emptyMessage="Aucune classe trouvée."
                                     />
                                 </div>
-                                <p className="text-[11px] text-muted-foreground mt-1">
-                                    Classe d'accueil pour la nouvelle année scolaire.
+                                <p className="text-muted-foreground mt-1 text-[11px]">
+                                    Classe d'accueil pour la nouvelle année
+                                    scolaire.
                                 </p>
                             </div>
                         </div>
 
                         {/* État de chargement des élèves */}
                         {batchLoading && (
-                            <div className="py-8 flex flex-col items-center justify-center gap-2 text-muted-foreground">
-                                <RefreshCw className="size-5 animate-spin text-primary" />
-                                <span className="text-xs">Chargement des élèves de la classe...</span>
+                            <div className="text-muted-foreground flex flex-col items-center justify-center gap-2 py-8">
+                                <RefreshCw className="text-primary size-5 animate-spin" />
+                                <span className="text-xs">
+                                    Chargement des élèves de la classe...
+                                </span>
                             </div>
                         )}
 
@@ -822,68 +1023,105 @@ export function ReinscriptionModal({
                                     <div className="flex items-center gap-2">
                                         <Checkbox
                                             id="select_all_batch"
-                                            checked={eligibleBatchCount > 0 && selectedBatchCount === eligibleBatchCount}
-                                            onCheckedChange={(checked) => toggleAllBatch(Boolean(checked))}
+                                            checked={
+                                                eligibleBatchCount > 0 &&
+                                                selectedBatchCount ===
+                                                    eligibleBatchCount
+                                            }
+                                            onCheckedChange={(checked) =>
+                                                toggleAllBatch(Boolean(checked))
+                                            }
                                         />
                                         <Label
                                             htmlFor="select_all_batch"
-                                            className="text-xs font-bold cursor-pointer select-none"
+                                            className="cursor-pointer text-xs font-bold select-none"
                                         >
-                                            Tout sélectionner ({selectedBatchCount}/{eligibleBatchCount} éligibles)
+                                            Tout sélectionner (
+                                            {selectedBatchCount}/
+                                            {eligibleBatchCount} éligibles)
                                         </Label>
                                     </div>
-                                    <span className="text-xs text-muted-foreground">
-                                        Total cohorte : {batchEleves.length} élève(s)
+                                    <span className="text-muted-foreground text-xs">
+                                        Total cohorte : {batchEleves.length}{' '}
+                                        élève(s)
                                     </span>
                                 </div>
 
-                                <div className="border border-border rounded-xl max-h-64 overflow-y-auto divide-y divide-border">
+                                <div className="border-border divide-border max-h-64 divide-y overflow-y-auto rounded-xl border">
                                     {batchEleves.map((el) => {
                                         return (
                                             <div
                                                 key={el.eleve_id}
-                                                className={`p-2.5 flex items-center justify-between gap-3 text-xs transition-colors ${
+                                                className={`flex items-center justify-between gap-3 p-2.5 text-xs transition-colors ${
                                                     el.deja_inscrit
-                                                        ? 'bg-muted/40 opacity-70 cursor-not-allowed'
+                                                        ? 'bg-muted/40 cursor-not-allowed opacity-70'
                                                         : el.is_selected
-                                                        ? 'bg-emerald-50/50'
-                                                        : 'hover:bg-muted/30'
+                                                          ? 'bg-emerald-50/50'
+                                                          : 'hover:bg-muted/30'
                                                 }`}
                                             >
-                                                <div className="flex items-center gap-3 min-w-0">
+                                                <div className="flex min-w-0 items-center gap-3">
                                                     <Checkbox
-                                                        checked={el.is_selected && !el.deja_inscrit}
-                                                        disabled={el.deja_inscrit}
-                                                        onCheckedChange={(chk) => toggleBatchItem(el.eleve_id, Boolean(chk))}
+                                                        checked={
+                                                            el.is_selected &&
+                                                            !el.deja_inscrit
+                                                        }
+                                                        disabled={
+                                                            el.deja_inscrit
+                                                        }
+                                                        onCheckedChange={(
+                                                            chk,
+                                                        ) =>
+                                                            toggleBatchItem(
+                                                                el.eleve_id,
+                                                                Boolean(chk),
+                                                            )
+                                                        }
                                                     />
 
                                                     <div className="min-w-0">
-                                                        <div className="flex items-center gap-2 flex-wrap">
-                                                            <span className="font-bold text-foreground truncate">
+                                                        <div className="flex flex-wrap items-center gap-2">
+                                                            <span className="text-foreground truncate font-bold">
                                                                 {el.nom_complet}
                                                             </span>
-                                                            <span className="font-mono text-[11px] text-muted-foreground">
+                                                            <span className="text-muted-foreground font-mono text-[11px]">
                                                                 [{el.matricule}]
                                                             </span>
-                                                            <span className="text-[11px] text-muted-foreground">
-                                                                {el.sexe === 'M' ? 'G' : el.sexe === 'F' ? 'F' : '-'}
+                                                            <span className="text-muted-foreground text-[11px]">
+                                                                {el.sexe === 'M'
+                                                                    ? 'G'
+                                                                    : el.sexe ===
+                                                                        'F'
+                                                                      ? 'F'
+                                                                      : '-'}
                                                             </span>
                                                         </div>
 
-                                                        <div className="flex items-center gap-2 pt-0.5 flex-wrap">
+                                                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
                                                             {el.decision_conseil && (
-                                                                <span className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${
-                                                                    el.statut_retenu === 'redouble'
-                                                                        ? 'bg-amber-100 text-amber-800'
-                                                                        : 'bg-emerald-100 text-emerald-800'
-                                                                }`}>
-                                                                    Avis : {el.decision_conseil}
+                                                                <span
+                                                                    className={`py-0.2 rounded px-1.5 text-[10px] font-semibold ${
+                                                                        el.statut_retenu ===
+                                                                        'redouble'
+                                                                            ? 'bg-amber-100 text-amber-800'
+                                                                            : 'bg-emerald-100 text-emerald-800'
+                                                                    }`}
+                                                                >
+                                                                    Avis :{' '}
+                                                                    {
+                                                                        el.decision_conseil
+                                                                    }
                                                                 </span>
                                                             )}
 
-                                                            {el.solde_impaye_precedent > 0 && (
-                                                                <span className="text-[10px] text-rose-600 font-semibold">
-                                                                    Dette : {el.solde_impaye_precedent.toLocaleString('fr-FR')} FCFA
+                                                            {el.solde_impaye_precedent >
+                                                                0 && (
+                                                                <span className="text-[10px] font-semibold text-rose-600">
+                                                                    Dette :{' '}
+                                                                    {el.solde_impaye_precedent.toLocaleString(
+                                                                        'fr-FR',
+                                                                    )}{' '}
+                                                                    FCFA
                                                                 </span>
                                                             )}
                                                         </div>
@@ -891,19 +1129,40 @@ export function ReinscriptionModal({
                                                 </div>
 
                                                 {/* Actions d'affectation par ligne */}
-                                                <div className="flex items-center gap-2 shrink-0">
+                                                <div className="flex shrink-0 items-center gap-2">
                                                     {el.deja_inscrit ? (
-                                                        <Badge variant="secondary" className="text-[10px] bg-slate-200">
-                                                            Déjà inscrit {el.classe_actuelle_nom ? `(${el.classe_actuelle_nom})` : ''}
+                                                        <Badge
+                                                            variant="secondary"
+                                                            className="bg-slate-200 text-[10px]"
+                                                        >
+                                                            Déjà inscrit{' '}
+                                                            {el.classe_actuelle_nom
+                                                                ? `(${el.classe_actuelle_nom})`
+                                                                : ''}
                                                         </Badge>
                                                     ) : (
                                                         <select
-                                                            value={el.is_redoublant ? '1' : '0'}
-                                                            onChange={(e) => toggleBatchRedoublant(el.eleve_id, e.target.value === '1')}
-                                                            className="h-7 text-[11px] rounded border border-input bg-background px-2 focus:ring-1 focus:ring-ring"
+                                                            value={
+                                                                el.is_redoublant
+                                                                    ? '1'
+                                                                    : '0'
+                                                            }
+                                                            onChange={(e) =>
+                                                                toggleBatchRedoublant(
+                                                                    el.eleve_id,
+                                                                    e.target
+                                                                        .value ===
+                                                                        '1',
+                                                                )
+                                                            }
+                                                            className="border-input bg-background focus:ring-ring h-7 rounded border px-2 text-[11px] focus:ring-1"
                                                         >
-                                                            <option value="0">Promu</option>
-                                                            <option value="1">Redoublant</option>
+                                                            <option value="0">
+                                                                Promu
+                                                            </option>
+                                                            <option value="1">
+                                                                Redoublant
+                                                            </option>
                                                         </select>
                                                     )}
                                                 </div>
@@ -914,19 +1173,22 @@ export function ReinscriptionModal({
                             </div>
                         )}
 
-                        {!batchLoading && batchSourceClasseId && batchEleves.length === 0 && (
-                            <div className="py-8 text-center text-xs text-muted-foreground border border-dashed rounded-xl">
-                                Aucun élève trouvé dans cette classe d'origine.
-                            </div>
-                        )}
+                        {!batchLoading &&
+                            batchSourceClasseId &&
+                            batchEleves.length === 0 && (
+                                <div className="text-muted-foreground rounded-xl border border-dashed py-8 text-center text-xs">
+                                    Aucun élève trouvé dans cette classe
+                                    d'origine.
+                                </div>
+                            )}
 
                         {/* Footer responsive pour le mode lot */}
-                        <DialogFooter className="pt-3 border-t border-border flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2">
+                        <DialogFooter className="border-border flex flex-col-reverse items-stretch justify-between gap-2 border-t pt-3 sm:flex-row sm:items-center">
                             <Button
                                 type="button"
                                 variant="ghost"
                                 onClick={() => onOpenChange(false)}
-                                className="w-full sm:w-auto text-xs h-9"
+                                className="h-9 w-full text-xs sm:w-auto"
                             >
                                 Annuler
                             </Button>
@@ -934,8 +1196,12 @@ export function ReinscriptionModal({
                             <Button
                                 type="button"
                                 onClick={handleBatchSubmit}
-                                disabled={loading || selectedBatchCount === 0 || !batchTargetClasseId}
-                                className="w-full sm:w-auto gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-9"
+                                disabled={
+                                    loading ||
+                                    selectedBatchCount === 0 ||
+                                    !batchTargetClasseId
+                                }
+                                className="h-9 w-full gap-2 bg-emerald-600 text-xs text-white hover:bg-emerald-700 sm:w-auto"
                             >
                                 <CheckCircle2 className="size-4" />
                                 {loading

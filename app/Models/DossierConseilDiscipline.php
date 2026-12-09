@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant la comparution et le dossier d'un élève devant le Conseil de Discipline (Phase 5).
@@ -18,14 +19,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $decision_finale
  * @property int|null $nombre_jours_exclusion
  * @property int|null $nombre_heures_consigne
- * @property \Illuminate\Support\Carbon|null $date_convocation
+ * @property Carbon|null $date_convocation
  * @property bool $parent_present
  * @property bool $is_convocation_envoyee
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\ConseilDiscipline $conseilDiscipline
- * @property-read \App\Models\Inscription $inscription
- * @property-read \App\Models\Eleve $eleve
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read ConseilDiscipline $conseilDiscipline
+ * @property-read Inscription $inscription
+ * @property-read Eleve $eleve
  */
 class DossierConseilDiscipline extends Model
 {
@@ -72,8 +73,6 @@ class DossierConseilDiscipline extends Model
 
     /**
      * Relation vers la session de Conseil de Discipline.
-     *
-     * @return BelongsTo
      */
     public function conseilDiscipline(): BelongsTo
     {
@@ -82,8 +81,6 @@ class DossierConseilDiscipline extends Model
 
     /**
      * Relation vers l'inscription de l'élève.
-     *
-     * @return BelongsTo
      */
     public function inscription(): BelongsTo
     {
@@ -92,8 +89,6 @@ class DossierConseilDiscipline extends Model
 
     /**
      * Relation directe vers le profil élève.
-     *
-     * @return BelongsTo
      */
     public function eleve(): BelongsTo
     {

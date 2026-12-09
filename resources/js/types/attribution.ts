@@ -208,13 +208,18 @@ export interface AttributionsPageProps {
  * @param {ClasseWithAttributions | null | undefined} classe Classe concernée.
  * @returns {string} Libellé lisible sans article défini initial pour l'interface.
  */
-export function getClasseTitulaireLabel(classe: ClasseWithAttributions | null | undefined): string {
+export function getClasseTitulaireLabel(
+    classe: ClasseWithAttributions | null | undefined,
+): string {
     const etab = classe?.niveau?.cycle?.section?.etablissement;
     const raw = etab?.titre_responsable_classe?.trim();
     if (raw) {
         return raw.replace(/^(Le|La|L'|The)\s+/i, '');
     }
-    if (etab?.ordre_enseignement && ['Maternelle', 'Primaire'].includes(etab.ordre_enseignement)) {
+    if (
+        etab?.ordre_enseignement &&
+        ['Maternelle', 'Primaire'].includes(etab.ordre_enseignement)
+    ) {
         return 'Maître / Maîtresse';
     }
     return 'Professeur Principal';

@@ -28,7 +28,9 @@ export function UserInfo({
                     {getInitials(user.name)}
                 </AvatarFallback>
             </Avatar>
-            <div className={`flex-1 text-left text-sm leading-tight min-w-0 ${hideTextOnMobile ? 'hidden sm:grid' : 'grid'}`}>
+            <div
+                className={`min-w-0 flex-1 text-left text-sm leading-tight ${hideTextOnMobile ? 'hidden sm:grid' : 'grid'}`}
+            >
                 <span className="truncate font-medium">{user.name}</span>
                 {showEmail && (
                     <span className="text-muted-foreground truncate text-xs">

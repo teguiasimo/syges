@@ -209,17 +209,17 @@
             </td>
             <td style="width: 24%; text-align: center; vertical-align: middle;">
                 @php
-                    $logoPath = !empty($classe['etablissement']['logo_url']) ? public_path(ltrim($classe['etablissement']['logo_url'], '/\\')) : null;
-                    if (!$logoPath || !file_exists($logoPath)) {
-                        $logoPath = !empty($classe['etablissement']['logo']) ? public_path(ltrim($classe['etablissement']['logo'], '/\\')) : null;
-                    }
-                    if (!$logoPath || !file_exists($logoPath)) {
-                        $logoPath = file_exists(public_path('logo.png')) ? public_path('logo.png') : (file_exists(public_path('logo.jpg')) ? public_path('logo.jpg') : null);
-                    }
+                    // Résolution Base64 fiable du logo (public/ ou storage/app/public/) indépendamment du symlink public/storage
                     $logoSrc = $classe['etablissement']['logo_base64'] ?? null;
-                    if (!$logoSrc && $logoPath && file_exists($logoPath)) {
-                        $logoExt = strtolower(pathinfo($logoPath, PATHINFO_EXTENSION)) ?: 'png';
-                        $logoSrc = 'data:image/' . ($logoExt === 'jpg' ? 'jpeg' : $logoExt) . ';base64,' . base64_encode(file_get_contents($logoPath));
+                    if (!$logoSrc && !empty($classe['etablissement']['logo_url'])) {
+                        $logoSrc = \App\Models\Institution::resolveImageBase64($classe['etablissement']['logo_url']);
+                    }
+                    if (!$logoSrc && !empty($classe['etablissement']['logo'])) {
+                        $logoSrc = \App\Models\Institution::resolveImageBase64($classe['etablissement']['logo']);
+                    }
+                    if (!$logoSrc) {
+                        $logoSrc = \App\Models\Institution::resolveImageBase64('/logo.png')
+                            ?? \App\Models\Institution::resolveImageBase64('/logo.jpg');
                     }
                 @endphp
                 @if($logoSrc)
@@ -264,10 +264,13 @@
             <td class="student-info-val">{{ $classe['nom'] }} ({{ $classe['niveau'] }})</td>
             <td rowspan="4" class="photo-cell">
                 @php
-                    $photoPath = !empty($eleve['photo_url']) ? public_path(ltrim($eleve['photo_url'], '/\\')) : null;
+                    // Résolution Base64 unifiée (public/ et storage/app/public/) garantissant l'affichage DomPDF et HTML
+                    $photoSrc = !empty($eleve['photo_base64'])
+                        ? $eleve['photo_base64']
+                        : \App\Models\Institution::resolveImageBase64($eleve['photo_url'] ?? null);
                 @endphp
-                @if($photoPath && file_exists($photoPath))
-                    <img src="{{ $photoPath }}" style="max-width: 44px; max-height: 48px;" alt="Photo">
+                @if($photoSrc)
+                    <img src="{{ $photoSrc }}" style="max-width: 44px; max-height: 48px; width: auto; height: auto; display: block; margin: 0 auto;" alt="Photo">
                 @else
                     <div style="font-size: 6pt; color: #94a3b8; padding: 10px 0;">PHOTO</div>
                 @endif
@@ -337,7 +340,15 @@
                                 @if($st === 'absent_justifie')
                                     <span style="font-size: 6pt; color: #d97706;">AJ</span>
                                 @elseif($st === 'absent_non_justifie')
-                                    <span style="font-size: 6pt; color: #dc2626;">ANJ</span>
+                                    {{-- Empile 0.00 et ANJ sur 2 lignes compactes si l'absence non justifiée vaut 0/20 --}}
+                                    @if(!empty($m['notes_evaluations'][$ev['id']]['compte_comme_zero']))
+                                        <div style="line-height: 1.05; color: #dc2626;">
+                                            <div style="font-size: 7pt; font-weight: bold;">0.00</div>
+                                            <div style="font-size: 5pt; font-weight: bold;">ANJ</div>
+                                        </div>
+                                    @else
+                                        <span style="font-size: 5.8pt; color: #dc2626; font-weight: bold;">ANJ</span>
+                                    @endif
                                 @elseif($nEv !== null)
                                     {{ number_format($nEv, 2) }}
                                 @else
@@ -356,8 +367,16 @@
                         <td class="text-center">
                             {{ isset($m['moyenne_classe']) ? number_format($m['moyenne_classe'], 2) : '-' }}
                         </td>
+                        @php
+                            $minClasse = $m['min_classe'] ?? $m['note_min'] ?? null;
+                            $maxClasse = $m['max_classe'] ?? $m['note_max'] ?? null;
+                        @endphp
                         <td class="text-center" style="font-size: 6.5pt;">
-                            [{{ isset($m['min_classe']) ? number_format($m['min_classe'], 1) : '-' }} - {{ isset($m['max_classe']) ? number_format($m['max_classe'], 1) : '-' }}]
+                            @if($minClasse !== null && $maxClasse !== null)
+                                [{{ number_format((float) $minClasse, 1) }} - {{ number_format((float) $maxClasse, 1) }}]
+                            @else
+                                -
+                            @endif
                         </td>
                         <td class="text-left" style="font-size: 6.5pt;">
                             @if($m['est_eliminatoire'])

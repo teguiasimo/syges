@@ -1,6 +1,6 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\AnneeScolaire;
 use App\Models\Etablissement;
@@ -8,6 +8,7 @@ use App\Models\Institution;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
 
 /**
  * Tests d'architecture de sécurité : Isolation Zero-Trust pour utilisateur sans droit.
@@ -22,9 +23,8 @@ use Spatie\Permission\Models\Role;
  * - Rejet strict par HTTP 403 Forbidden sur l'ensemble des modules d'administration.
  * - Rejet strict par HTTP 403 Forbidden sur toutes les tentatives d'écriture (POST, PUT, DELETE).
  */
-
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     // Initialisation des permissions et rôles de base via le Seeder principal
     $this->seed(DatabaseSeeder::class);
 
@@ -65,7 +65,7 @@ beforeEach(function () {
  * Test 1 : Un utilisateur authentifié sans aucun rôle ne reçoit aucune permission dans Inertia.
  */
 test('authenticated user without any role has empty permissions and is not super admin in inertia props', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create([
         'email' => 'norole@test.cm',
         'etablissement_id' => $this->etablissement->id,
@@ -90,7 +90,7 @@ test('authenticated user without any role has empty permissions and is not super
  * Test 2 : Un utilisateur sans aucun rôle ne peut accéder à aucun des modules d'administration (HTTP 403).
  */
 test('authenticated user without any role is forbidden from all administration modules', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create([
         'email' => 'norole-blocked@test.cm',
         'etablissement_id' => $this->etablissement->id,
@@ -134,7 +134,7 @@ test('authenticated user without any role is forbidden from all administration m
  * Test 3 : Un utilisateur sans rôle ne peut exécuter aucune opération d'écriture (POST/PUT/DELETE).
  */
 test('authenticated user without any role cannot perform write operations in administration', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create([
         'email' => 'norole-writer@test.cm',
         'etablissement_id' => $this->etablissement->id,
@@ -177,7 +177,7 @@ test('authenticated user without any role cannot perform write operations in adm
  * Test 4 : Un utilisateur possédant un Rôle mais à 0 permission n'a accès à rien.
  */
 test('authenticated user with a role having zero permissions cannot see or execute anything', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     // Création d'un rôle sans aucune permission rattachée
     $emptyRole = Role::firstOrCreate(['name' => 'role-vide-sans-droit', 'guard_name' => 'web']);
     $emptyRole->syncPermissions([]); // Garantit 0 permission

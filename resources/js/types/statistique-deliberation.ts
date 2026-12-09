@@ -107,8 +107,16 @@ export interface LigneDeliberation {
     rang?: number | null;
     absences_non_justifiees: number;
     a_note_eliminatoire: boolean;
-    mention_theorique: 'aucune' | 'tableau_honneur' | 'encouragements' | 'felicitations';
-    mention_obtenue: 'aucune' | 'tableau_honneur' | 'encouragements' | 'felicitations';
+    mention_theorique:
+        | 'aucune'
+        | 'tableau_honneur'
+        | 'encouragements'
+        | 'felicitations';
+    mention_obtenue:
+        | 'aucune'
+        | 'tableau_honneur'
+        | 'encouragements'
+        | 'felicitations';
     mention_bloquee: boolean;
     motif_blocage_mention?: string | null;
     statut_propose: 'promu' | 'redouble' | 'exclu' | 'en_attente';

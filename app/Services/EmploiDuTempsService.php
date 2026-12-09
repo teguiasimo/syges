@@ -7,9 +7,6 @@ use App\Models\Classe;
 use App\Models\Personnel;
 use App\Models\Salle;
 use App\Models\SeanceEmploiTemps;
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -35,7 +32,7 @@ class EmploiDuTempsService
      *     heure_debut: string,
      *     heure_fin: string,
      * } $data Données de la séance proposée
-     * @param int|null $excludeId Identifiant de la séance à exclure en cas de modification
+     * @param  int|null  $excludeId  Identifiant de la séance à exclure en cas de modification
      * @return array{has_conflict: bool, errors: array<string, string>, warnings: array<string, string>}
      */
     public function detecterConflits(array $data, ?int $excludeId = null): array
@@ -54,6 +51,7 @@ class EmploiDuTempsService
         // Validation temporelle élémentaire
         if ($debut >= $fin) {
             $errors['heure_fin'] = "L'heure de fin ({$fin}) doit être postérieure à l'heure de début ({$debut}).";
+
             return ['has_conflict' => true, 'errors' => $errors, 'warnings' => $warnings];
         }
 
@@ -69,7 +67,7 @@ class EmploiDuTempsService
             ->where('statut', '!=', 'annule')
             ->where(function ($q) use ($debut, $fin) {
                 $q->where('heure_debut', '<', $fin)
-                  ->where('heure_fin', '>', $debut);
+                    ->where('heure_fin', '>', $debut);
             });
 
         if ($excludeId) {
@@ -147,7 +145,7 @@ class EmploiDuTempsService
      *     heure_debut: string,
      *     heure_fin: string,
      * } $data
-     * @return SeanceEmploiTemps
+     *
      * @throws ValidationException
      */
     public function planifierSeance(array $data): SeanceEmploiTemps
@@ -173,9 +171,8 @@ class EmploiDuTempsService
     /**
      * Met à jour une séance existante avec contrôle anti-conflits.
      *
-     * @param SeanceEmploiTemps $seance
-     * @param array<string, mixed> $data
-     * @return SeanceEmploiTemps
+     * @param  array<string, mixed>  $data
+     *
      * @throws ValidationException
      */
     public function modifierSeance(SeanceEmploiTemps $seance, array $data): SeanceEmploiTemps
@@ -203,10 +200,6 @@ class EmploiDuTempsService
 
     /**
      * Annule une séance d'emploi du temps pour cause d'absence ou d'événement exceptionnel (Gesco 13.4).
-     *
-     * @param SeanceEmploiTemps $seance
-     * @param string $motif
-     * @return SeanceEmploiTemps
      */
     public function annulerSeance(SeanceEmploiTemps $seance, string $motif): SeanceEmploiTemps
     {
@@ -222,10 +215,6 @@ class EmploiDuTempsService
     /**
      * Affecte un enseignant remplaçant disponible sur une séance (Gesco 13.4).
      *
-     * @param SeanceEmploiTemps $seance
-     * @param int $remplacantPersonnelId
-     * @param string|null $motif
-     * @return SeanceEmploiTemps
      * @throws ValidationException
      */
     public function affecterRemplacant(SeanceEmploiTemps $seance, int $remplacantPersonnelId, ?string $motif = null): SeanceEmploiTemps
@@ -238,11 +227,11 @@ class EmploiDuTempsService
             ->where('id', '!=', $seance->id)
             ->where(function ($q) use ($seance) {
                 $q->where('heure_debut', '<', $seance->heure_fin)
-                  ->where('heure_fin', '>', $seance->heure_debut);
+                    ->where('heure_fin', '>', $seance->heure_debut);
             })
             ->where(function ($q) use ($remplacantPersonnelId) {
                 $q->whereHas('attribution', fn ($sq) => $sq->where('personnel_id', $remplacantPersonnelId))
-                  ->orWhere('remplace_par_personnel_id', $remplacantPersonnelId);
+                    ->orWhere('remplace_par_personnel_id', $remplacantPersonnelId);
             })
             ->first();
 
@@ -265,9 +254,6 @@ class EmploiDuTempsService
 
     /**
      * Rétablit le statut actif normal d'une séance.
-     *
-     * @param SeanceEmploiTemps $seance
-     * @return SeanceEmploiTemps
      */
     public function retablirSeance(SeanceEmploiTemps $seance): SeanceEmploiTemps
     {
@@ -283,8 +269,7 @@ class EmploiDuTempsService
     /**
      * Calcule le volume hebdomadaire réel d'heures enseignées par classe ou par enseignant (Gesco 13.5).
      *
-     * @param int $anneeId
-     * @param int|null $personnelId
+     * @param  int|null  $personnelId
      * @return array{heures_regulieres: float, heures_remplacement: float, heures_annulees: float, total_heures_effectives: float}
      */
     public function calculerDecompteHeuresEnseignant(int $anneeId, int $personnelId): array

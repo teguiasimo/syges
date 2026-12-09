@@ -42,7 +42,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { MultiSelect, type MultiSelectOption } from '@/components/ui/multi-select';
+import {
+    MultiSelect,
+    type MultiSelectOption,
+} from '@/components/ui/multi-select';
 import { truncateText } from '@/lib/utils';
 
 /**
@@ -144,7 +147,9 @@ export default function UsersIndex({
     isSuperAdmin = false,
     can,
 }: UsersPageProps) {
-    const { flash } = usePage<{ flash?: { success?: string | null; error?: string | null } }>().props;
+    const { flash } = usePage<{
+        flash?: { success?: string | null; error?: string | null };
+    }>().props;
 
     // Habilitations de l'utilisateur connecté
     const canCreate = can?.create ?? true;
@@ -162,7 +167,8 @@ export default function UsersIndex({
     const [showPasswordConfirm, setShowPasswordConfirm] = useState(false);
 
     // Filtre par statut pour la barre d'outils
-    const [selectedStatusFilter, setSelectedStatusFilter] = useState<string>('all');
+    const [selectedStatusFilter, setSelectedStatusFilter] =
+        useState<string>('all');
 
     // Campus initial par défaut à la création (campus actif en session, sinon premier campus disponible)
     const defaultCreateEtabId = currentEtablissementId
@@ -272,8 +278,8 @@ export default function UsersIndex({
         setUserToEdit(user);
         const hasGlobal = Boolean(
             user.hasGlobalAccess ||
-                user.has_global_access ||
-                (!user.etablissementId && user.roles.includes('secretaire'))
+            user.has_global_access ||
+            (!user.etablissementId && user.roles.includes('secretaire')),
         );
 
         editForm.setData({
@@ -282,7 +288,11 @@ export default function UsersIndex({
             email: user.email,
             password: '',
             password_confirmation: '',
-            etablissement_id: hasGlobal ? '' : user.etablissementId ? String(user.etablissementId) : '',
+            etablissement_id: hasGlobal
+                ? ''
+                : user.etablissementId
+                  ? String(user.etablissementId)
+                  : '',
             has_global_access: hasGlobal,
             roles: [...user.roles],
         });
@@ -337,11 +347,9 @@ export default function UsersIndex({
                 onSuccess: () => {
                     setUserToToggle(null);
                 },
-            }
+            },
         );
     };
-
-
 
     /**
      * Génère les initiales à partir du nom complet pour l'avatar.
@@ -365,8 +373,12 @@ export default function UsersIndex({
                     return (
                         <button
                             type="button"
-                            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-                            className="flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
+                            onClick={() =>
+                                column.toggleSorting(
+                                    column.getIsSorted() === 'asc',
+                                )
+                            }
+                            className="hover:text-foreground flex cursor-pointer items-center gap-1 transition-colors"
                         >
                             <span>Utilisateur</span>
                             <ArrowUpDown className="size-3.5" />
@@ -381,32 +393,32 @@ export default function UsersIndex({
                         <div className="flex items-center gap-3">
                             {/* Avatar personnalisé */}
                             <div
-                                className={`flex size-9 shrink-0 items-center justify-center rounded-full font-semibold text-xs border ${
+                                className={`flex size-9 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${
                                     user.isSuperAdmin
-                                        ? 'bg-amber-100 text-amber-700 border-amber-300'
+                                        ? 'border-amber-300 bg-amber-100 text-amber-700'
                                         : user.isActive
-                                        ? 'bg-emerald-100 text-emerald-700 border-emerald-300'
-                                        : 'bg-muted text-muted-foreground border-border'
+                                          ? 'border-emerald-300 bg-emerald-100 text-emerald-700'
+                                          : 'bg-muted text-muted-foreground border-border'
                                 }`}
                             >
                                 {initials}
                             </div>
 
-                            <div className="min-w-0 flex flex-col">
+                            <div className="flex min-w-0 flex-col">
                                 <div className="flex items-center gap-1.5">
-                                    <span className="font-semibold text-foreground truncate text-sm">
+                                    <span className="text-foreground truncate text-sm font-semibold">
                                         {user.name}
                                     </span>
                                     {user.isCurrentAuth && (
                                         <Badge
                                             variant="secondary"
-                                            className="text-[10px] px-1.5 py-0 bg-primary/10 text-primary font-medium border-primary/20"
+                                            className="bg-primary/10 text-primary border-primary/20 px-1.5 py-0 text-[10px] font-medium"
                                         >
                                             Vous
                                         </Badge>
                                     )}
                                 </div>
-                                <span className="text-xs text-muted-foreground truncate flex items-center gap-1">
+                                <span className="text-muted-foreground flex items-center gap-1 truncate text-xs">
                                     <Mail className="size-3 shrink-0" />
                                     {user.email}
                                 </span>
@@ -421,8 +433,12 @@ export default function UsersIndex({
                     return (
                         <button
                             type="button"
-                            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-                            className="flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
+                            onClick={() =>
+                                column.toggleSorting(
+                                    column.getIsSorted() === 'asc',
+                                )
+                            }
+                            className="hover:text-foreground flex cursor-pointer items-center gap-1 transition-colors"
                         >
                             <span>Login</span>
                             <ArrowUpDown className="size-3.5" />
@@ -432,7 +448,7 @@ export default function UsersIndex({
                 cell: ({ row }) => {
                     const login = row.original.login;
                     return (
-                        <span className="inline-flex rounded-md bg-muted/50 px-2 py-0.5 font-mono text-xs font-semibold text-foreground border border-border/60">
+                        <span className="bg-muted/50 text-foreground border-border/60 inline-flex rounded-md border px-2 py-0.5 font-mono text-xs font-semibold">
                             {login}
                         </span>
                     );
@@ -444,8 +460,12 @@ export default function UsersIndex({
                     return (
                         <button
                             type="button"
-                            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-                            className="flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
+                            onClick={() =>
+                                column.toggleSorting(
+                                    column.getIsSorted() === 'asc',
+                                )
+                            }
+                            className="hover:text-foreground flex cursor-pointer items-center gap-1 transition-colors"
                         >
                             <span>Campus</span>
                             <ArrowUpDown className="size-3.5" />
@@ -458,20 +478,21 @@ export default function UsersIndex({
                         user.isSuperAdmin ||
                         Boolean(user.hasGlobalAccess) ||
                         Boolean(user.has_global_access) ||
-                        (!user.etablissementId && user.roles.includes('secretaire'));
+                        (!user.etablissementId &&
+                            user.roles.includes('secretaire'));
 
                     if (hasGlobal) {
                         return (
                             <Badge
                                 variant="outline"
-                                className="text-[11px] font-medium py-0.5 px-2 bg-teal-50 text-teal-700 border-teal-200 flex items-center gap-1 w-fit"
+                                className="flex w-fit items-center gap-1 border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-700"
                                 title={
                                     user.isSuperAdmin
                                         ? "Accès transversal à l'ensemble des campus (Super-Admin)"
-                                        : "Accès Global Multi-Campus attribué par le Super-Admin"
+                                        : 'Accès Global Multi-Campus attribué par le Super-Admin'
                                 }
                             >
-                                <Globe className="size-3 text-teal-600 shrink-0" />
+                                <Globe className="size-3 shrink-0 text-teal-600" />
                                 <span>Accès Global</span>
                             </Badge>
                         );
@@ -481,7 +502,7 @@ export default function UsersIndex({
                         return (
                             <Badge
                                 variant="outline"
-                                className="text-[11px] font-medium py-0.5 px-2 bg-amber-50 text-amber-700 border-amber-200 flex items-center gap-1 w-fit"
+                                className="flex w-fit items-center gap-1 border-amber-200 bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700"
                                 title="Aucun campus assigné (compte bloqué par le cloisonnement multi-tenant jusqu'à affectation)"
                             >
                                 <span>Non rattaché</span>
@@ -490,15 +511,22 @@ export default function UsersIndex({
                     }
 
                     // Affiche le code court de l'établissement en priorité pour alléger le tableau
-                    const codeDisplay = user.etablissementCode || (user.etablissementNom ? truncateText(user.etablissementNom, 18) : 'Campus');
+                    const codeDisplay =
+                        user.etablissementCode ||
+                        (user.etablissementNom
+                            ? truncateText(user.etablissementNom, 18)
+                            : 'Campus');
 
                     return (
-                        <div className="flex items-center" title={user.etablissementNom || undefined}>
+                        <div
+                            className="flex items-center"
+                            title={user.etablissementNom || undefined}
+                        >
                             <Badge
                                 variant="outline"
-                                className="text-[11px] font-semibold py-0.5 px-2 bg-sky-50 text-sky-700 border-sky-200 flex items-center gap-1.5 w-fit max-w-45 hover:bg-sky-100 transition-colors cursor-help"
+                                className="flex w-fit max-w-45 cursor-help items-center gap-1.5 border-sky-200 bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700 transition-colors hover:bg-sky-100"
                             >
-                                <Building2 className="size-3 text-sky-500 shrink-0" />
+                                <Building2 className="size-3 shrink-0 text-sky-500" />
                                 <span className="truncate">{codeDisplay}</span>
                             </Badge>
                         </div>
@@ -513,33 +541,41 @@ export default function UsersIndex({
 
                     if (!user.rolesDisplay || user.rolesDisplay.length === 0) {
                         return (
-                            <span className="text-xs text-muted-foreground/70 italic">
+                            <span className="text-muted-foreground/70 text-xs italic">
                                 Aucun rôle
                             </span>
                         );
                     }
 
                     return (
-                        <div className="flex flex-wrap gap-1.5 max-w-xs">
+                        <div className="flex max-w-xs flex-wrap gap-1.5">
                             {user.rolesDisplay.map((roleName, index) => {
-                                const isSuper = user.isSuperAdmin && user.roles[index] === 'super-admin';
+                                const isSuper =
+                                    user.isSuperAdmin &&
+                                    user.roles[index] === 'super-admin';
                                 const isAdmin = user.roles[index] === 'admin';
 
                                 return (
                                     <Badge
                                         key={index}
                                         variant="outline"
-                                        className={`text-[11px] font-medium py-0 px-2 flex items-center gap-1 rounded-md ${
+                                        className={`flex items-center gap-1 rounded-md px-2 py-0 text-[11px] font-medium ${
                                             isSuper
-                                                ? 'bg-amber-500/10 text-amber-700 border-amber-300'
+                                                ? 'border-amber-300 bg-amber-500/10 text-amber-700'
                                                 : isAdmin
-                                                ? 'bg-blue-500/10 text-blue-700 border-blue-300'
-                                                : 'bg-emerald-500/10 text-emerald-700 border-emerald-300'
+                                                  ? 'border-blue-300 bg-blue-500/10 text-blue-700'
+                                                  : 'border-emerald-300 bg-emerald-500/10 text-emerald-700'
                                         }`}
                                     >
-                                        {isSuper && <Crown className="size-3 text-amber-500" />}
-                                        {isAdmin && <ShieldCheck className="size-3 text-blue-500" />}
-                                        {!isSuper && !isAdmin && <Shield className="size-3 text-emerald-500" />}
+                                        {isSuper && (
+                                            <Crown className="size-3 text-amber-500" />
+                                        )}
+                                        {isAdmin && (
+                                            <ShieldCheck className="size-3 text-blue-500" />
+                                        )}
+                                        {!isSuper && !isAdmin && (
+                                            <Shield className="size-3 text-emerald-500" />
+                                        )}
                                         {roleName}
                                     </Badge>
                                 );
@@ -554,8 +590,12 @@ export default function UsersIndex({
                     return (
                         <button
                             type="button"
-                            onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
-                            className="flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
+                            onClick={() =>
+                                column.toggleSorting(
+                                    column.getIsSorted() === 'asc',
+                                )
+                            }
+                            className="hover:text-foreground flex cursor-pointer items-center gap-1 transition-colors"
                         >
                             <span>Statut</span>
                             <ArrowUpDown className="size-3.5" />
@@ -564,18 +604,19 @@ export default function UsersIndex({
                 },
                 cell: ({ row }) => {
                     const user = row.original;
-                    const canToggle = !user.isSuperAdmin && !user.isCurrentAuth && canBlock;
+                    const canToggle =
+                        !user.isSuperAdmin && !user.isCurrentAuth && canBlock;
 
                     if (!canToggle) {
                         return (
                             <div className="flex items-center gap-2">
                                 {user.isActive ? (
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                                         <span className="size-1.5 rounded-full bg-emerald-500" />
                                         Actif
                                     </span>
                                 ) : (
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border bg-rose-50 text-rose-700 border-rose-200">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">
                                         <Lock className="size-3" />
                                         Bloqué
                                     </span>
@@ -591,9 +632,9 @@ export default function UsersIndex({
                                     type="button"
                                     onClick={() => setUserToToggle(user)}
                                     title="Cliquer pour bloquer ce compte"
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all cursor-pointer hover:bg-emerald-100 bg-emerald-50 text-emerald-700 border-emerald-200"
+                                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 transition-all hover:bg-emerald-100"
                                 >
-                                    <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                    <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
                                     Actif
                                 </button>
                             ) : (
@@ -601,7 +642,7 @@ export default function UsersIndex({
                                     type="button"
                                     onClick={() => setUserToToggle(user)}
                                     title="Cliquer pour réactiver ce compte"
-                                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-all cursor-pointer hover:bg-rose-100 bg-rose-50 text-rose-700 border-rose-200"
+                                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 transition-all hover:bg-rose-100"
                                 >
                                     <Lock className="size-3" />
                                     Bloqué
@@ -615,7 +656,7 @@ export default function UsersIndex({
                 accessorKey: 'createdAt',
                 header: 'Inscrit le',
                 cell: ({ row }) => (
-                    <span className="text-xs text-muted-foreground font-mono">
+                    <span className="text-muted-foreground font-mono text-xs">
                         {row.original.createdAt ?? '—'}
                     </span>
                 ),
@@ -627,10 +668,13 @@ export default function UsersIndex({
         if (canEdit || canBlock) {
             baseColumns.push({
                 id: 'actions',
-                header: () => <div className="text-right pr-2 font-medium">Actions</div>,
+                header: () => (
+                    <div className="pr-2 text-right font-medium">Actions</div>
+                ),
                 cell: ({ row }) => {
                     const user = row.original;
-                    const canModifyStatus = !user.isSuperAdmin && !user.isCurrentAuth && canBlock;
+                    const canModifyStatus =
+                        !user.isSuperAdmin && !user.isCurrentAuth && canBlock;
 
                     return (
                         <div className="flex items-center justify-end gap-1.5">
@@ -642,7 +686,7 @@ export default function UsersIndex({
                                     size="icon"
                                     onClick={() => handleOpenEdit(user)}
                                     title="Modifier les informations"
-                                    className="size-8 rounded-lg bg-blue-50/90 text-blue-600 border border-blue-200/70 hover:bg-blue-100 hover:text-blue-700 transition-all shadow-xs cursor-pointer"
+                                    className="size-8 cursor-pointer rounded-lg border border-blue-200/70 bg-blue-50/90 text-blue-600 shadow-xs transition-all hover:bg-blue-100 hover:text-blue-700"
                                 >
                                     <Edit2 className="size-4 text-blue-600" />
                                     <span className="sr-only">Modifier</span>
@@ -656,11 +700,15 @@ export default function UsersIndex({
                                     variant="ghost"
                                     size="icon"
                                     onClick={() => setUserToToggle(user)}
-                                    title={user.isActive ? 'Bloquer ce compte' : 'Réactiver ce compte'}
-                                    className={`size-8 rounded-lg transition-all shadow-xs cursor-pointer ${
+                                    title={
                                         user.isActive
-                                            ? 'bg-amber-50/90 text-amber-600 border border-amber-200/70 hover:bg-amber-100 hover:text-amber-700'
-                                            : 'bg-emerald-50/90 text-emerald-600 border border-emerald-200/70 hover:bg-emerald-100 hover:text-emerald-700'
+                                            ? 'Bloquer ce compte'
+                                            : 'Réactiver ce compte'
+                                    }
+                                    className={`size-8 cursor-pointer rounded-lg shadow-xs transition-all ${
+                                        user.isActive
+                                            ? 'border border-amber-200/70 bg-amber-50/90 text-amber-600 hover:bg-amber-100 hover:text-amber-700'
+                                            : 'border border-emerald-200/70 bg-emerald-50/90 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700'
                                     }`}
                                 >
                                     {user.isActive ? (
@@ -669,7 +717,9 @@ export default function UsersIndex({
                                         <UserCheck className="size-4 text-emerald-600" />
                                     )}
                                     <span className="sr-only">
-                                        {user.isActive ? 'Bloquer' : 'Débloquer'}
+                                        {user.isActive
+                                            ? 'Bloquer'
+                                            : 'Débloquer'}
                                     </span>
                                 </Button>
                             )}
@@ -687,16 +737,17 @@ export default function UsersIndex({
             <Head title="Gestion des Utilisateurs - Administration" />
 
             {/* Conteneur principal plein écran fluide et responsive sans contrainte artificielle de largeur */}
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8 w-full min-w-0">
+            <div className="flex h-full w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 {/* En-tête principal : Titre, sous-titre et bouton d'action responsive */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5 sm:gap-3">
-                            <Users className="size-6 sm:size-8 text-emerald-600 shrink-0" />
+                        <h1 className="text-foreground flex items-center gap-2.5 text-xl font-bold tracking-tight sm:gap-3 sm:text-2xl lg:text-3xl">
+                            <Users className="size-6 shrink-0 text-emerald-600 sm:size-8" />
                             <span>Gestion des Utilisateurs</span>
                         </h1>
-                        <p className="text-muted-foreground text-xs sm:text-sm mt-1">
-                            Créez, administrez et contrôlez les comptes d'accès ainsi que leurs rôles de sécurité sur SYGES.
+                        <p className="text-muted-foreground mt-1 text-xs sm:text-sm">
+                            Créez, administrez et contrôlez les comptes d'accès
+                            ainsi que leurs rôles de sécurité sur SYGES.
                         </p>
                     </div>
 
@@ -709,7 +760,7 @@ export default function UsersIndex({
                                 setShowPasswordConfirm(false);
                                 setIsCreateModalOpen(true);
                             }}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm flex items-center gap-2 w-full sm:w-auto cursor-pointer"
+                            className="flex w-full cursor-pointer items-center gap-2 bg-emerald-600 font-semibold text-white shadow-sm hover:bg-emerald-700 sm:w-auto"
                         >
                             <UserPlus className="size-4 shrink-0" />
                             <span>Nouvel utilisateur</span>
@@ -718,58 +769,58 @@ export default function UsersIndex({
                 </div>
 
                 {/* Synthèse statistique KPI compacte et optimisée avec grille responsive */}
-                <div className="grid grid-cols-1 min-[400px]:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-border/80 bg-card">
+                <div className="grid grid-cols-1 gap-2.5 min-[400px]:grid-cols-2 lg:grid-cols-4">
+                    <div className="border-border/80 bg-card flex items-center gap-2.5 rounded-lg border px-3 py-2">
                         <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-blue-500/10 text-blue-600">
                             <Users className="size-3.5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider truncate">
+                            <p className="text-muted-foreground truncate text-[10px] font-semibold tracking-wider uppercase">
                                 Total Utilisateurs
                             </p>
-                            <p className="text-base font-bold text-foreground leading-tight mt-0.5 tabular-nums">
+                            <p className="text-foreground mt-0.5 text-base leading-tight font-bold tabular-nums">
                                 {stats.total}
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-border/80 bg-card">
+                    <div className="border-border/80 bg-card flex items-center gap-2.5 rounded-lg border px-3 py-2">
                         <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-emerald-500/10 text-emerald-600">
                             <UserCheck className="size-3.5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider truncate">
+                            <p className="text-muted-foreground truncate text-[10px] font-semibold tracking-wider uppercase">
                                 Comptes Actifs
                             </p>
-                            <p className="text-base font-bold text-foreground leading-tight mt-0.5 tabular-nums">
+                            <p className="text-foreground mt-0.5 text-base leading-tight font-bold tabular-nums">
                                 {stats.active}
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-border/80 bg-card">
+                    <div className="border-border/80 bg-card flex items-center gap-2.5 rounded-lg border px-3 py-2">
                         <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-rose-500/10 text-rose-600">
                             <UserX className="size-3.5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider truncate">
+                            <p className="text-muted-foreground truncate text-[10px] font-semibold tracking-wider uppercase">
                                 Comptes Bloqués
                             </p>
-                            <p className="text-base font-bold text-foreground leading-tight mt-0.5 tabular-nums">
+                            <p className="text-foreground mt-0.5 text-base leading-tight font-bold tabular-nums">
                                 {stats.blocked}
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg border border-border/80 bg-card">
+                    <div className="border-border/80 bg-card flex items-center gap-2.5 rounded-lg border px-3 py-2">
                         <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-amber-500/10 text-amber-600">
                             <ShieldCheck className="size-3.5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                            <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider truncate">
+                            <p className="text-muted-foreground truncate text-[10px] font-semibold tracking-wider uppercase">
                                 Rôles Disponibles
                             </p>
-                            <p className="text-base font-bold text-foreground leading-tight mt-0.5 tabular-nums">
+                            <p className="text-foreground mt-0.5 text-base leading-tight font-bold tabular-nums">
                                 {availableRoles.length}
                             </p>
                         </div>
@@ -782,19 +833,27 @@ export default function UsersIndex({
                     data={filteredData}
                     searchPlaceholder="Rechercher par nom, login, email..."
                     filterSlot={
-                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                        <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center">
                             {/* Filtre par statut */}
                             <Select
                                 value={selectedStatusFilter}
-                                onValueChange={(val) => setSelectedStatusFilter(val)}
+                                onValueChange={(val) =>
+                                    setSelectedStatusFilter(val)
+                                }
                             >
-                                <SelectTrigger className="h-9 w-full sm:w-36 text-xs bg-card">
+                                <SelectTrigger className="bg-card h-9 w-full text-xs sm:w-36">
                                     <SelectValue placeholder="Statut" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">Tous les statuts</SelectItem>
-                                    <SelectItem value="active">Actifs uniquement</SelectItem>
-                                    <SelectItem value="blocked">Bloqués uniquement</SelectItem>
+                                    <SelectItem value="all">
+                                        Tous les statuts
+                                    </SelectItem>
+                                    <SelectItem value="active">
+                                        Actifs uniquement
+                                    </SelectItem>
+                                    <SelectItem value="blocked">
+                                        Bloqués uniquement
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
 
@@ -803,11 +862,13 @@ export default function UsersIndex({
                                 <Button
                                     variant="ghost"
                                     size="sm"
-                                    onClick={() => setSelectedStatusFilter('all')}
-                                    className="h-9 px-2 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                                    onClick={() =>
+                                        setSelectedStatusFilter('all')
+                                    }
+                                    className="text-muted-foreground hover:text-foreground h-9 cursor-pointer px-2 text-xs"
                                     title="Réinitialiser le filtre"
                                 >
-                                    <RefreshCw className="size-3.5 mr-1" />
+                                    <RefreshCw className="mr-1 size-3.5" />
                                     Effacer
                                 </Button>
                             )}
@@ -819,8 +880,11 @@ export default function UsersIndex({
             {/* ========================================================================= */}
             {/* MODALE DE CRÉATION D'UTILISATEUR */}
             {/* ========================================================================= */}
-            <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-                <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+            <Dialog
+                open={isCreateModalOpen}
+                onOpenChange={setIsCreateModalOpen}
+            >
+                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2 text-lg font-bold">
                             <UserPlus className="size-5 text-emerald-600" />
@@ -828,114 +892,184 @@ export default function UsersIndex({
                         </DialogTitle>
                     </DialogHeader>
 
-                    <form onSubmit={handleCreateSubmit} className="space-y-4 py-2">
+                    <form
+                        onSubmit={handleCreateSubmit}
+                        className="space-y-4 py-2"
+                    >
                         {/* Nom complet */}
                         <div className="space-y-1.5">
-                            <Label htmlFor="create-name" className="text-xs font-semibold">
-                                Nom complet <span className="text-destructive">*</span>
+                            <Label
+                                htmlFor="create-name"
+                                className="text-xs font-semibold"
+                            >
+                                Nom complet{' '}
+                                <span className="text-destructive">*</span>
                             </Label>
                             <Input
                                 id="create-name"
                                 placeholder="ex: Kaboré Alain"
                                 value={createForm.data.name}
-                                onChange={(e) => createForm.setData('name', e.target.value)}
+                                onChange={(e) =>
+                                    createForm.setData('name', e.target.value)
+                                }
                                 className="h-9 text-sm"
                                 required
                             />
                             {createForm.errors.name && (
-                                <p className="text-xs text-destructive">{createForm.errors.name}</p>
+                                <p className="text-destructive text-xs">
+                                    {createForm.errors.name}
+                                </p>
                             )}
                         </div>
 
                         {/* Login et Email en grille 2 colonnes */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="space-y-1.5">
-                                <Label htmlFor="create-login" className="text-xs font-semibold">
-                                    Login de connexion <span className="text-destructive">*</span>
+                                <Label
+                                    htmlFor="create-login"
+                                    className="text-xs font-semibold"
+                                >
+                                    Login de connexion{' '}
+                                    <span className="text-destructive">*</span>
                                 </Label>
                                 <Input
                                     id="create-login"
                                     placeholder="ex: yannick"
                                     value={createForm.data.login}
-                                    onChange={(e) => createForm.setData('login', e.target.value.toLowerCase())}
-                                    className="h-9 text-sm font-mono"
+                                    onChange={(e) =>
+                                        createForm.setData(
+                                            'login',
+                                            e.target.value.toLowerCase(),
+                                        )
+                                    }
+                                    className="h-9 font-mono text-sm"
                                     required
                                 />
                                 {createForm.errors.login && (
-                                    <p className="text-xs text-destructive">{createForm.errors.login}</p>
+                                    <p className="text-destructive text-xs">
+                                        {createForm.errors.login}
+                                    </p>
                                 )}
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="create-email" className="text-xs font-semibold flex items-center gap-1">
-                                    <Mail className="size-3 text-muted-foreground" />
-                                    Adresse Email <span className="text-destructive">*</span>
+                                <Label
+                                    htmlFor="create-email"
+                                    className="flex items-center gap-1 text-xs font-semibold"
+                                >
+                                    <Mail className="text-muted-foreground size-3" />
+                                    Adresse Email{' '}
+                                    <span className="text-destructive">*</span>
                                 </Label>
                                 <Input
                                     id="create-email"
                                     type="email"
                                     placeholder="ex: alain@syges.com"
                                     value={createForm.data.email}
-                                    onChange={(e) => createForm.setData('email', e.target.value)}
+                                    onChange={(e) =>
+                                        createForm.setData(
+                                            'email',
+                                            e.target.value,
+                                        )
+                                    }
                                     className="h-9 text-sm"
                                     required
                                 />
                                 {createForm.errors.email && (
-                                    <p className="text-xs text-destructive">{createForm.errors.email}</p>
+                                    <p className="text-destructive text-xs">
+                                        {createForm.errors.email}
+                                    </p>
                                 )}
                             </div>
                         </div>
 
                         {/* Mot de passe et confirmation */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="space-y-1.5">
-                                <Label htmlFor="create-password" className="text-xs font-semibold">
-                                    Mot de passe <span className="text-destructive">*</span>
+                                <Label
+                                    htmlFor="create-password"
+                                    className="text-xs font-semibold"
+                                >
+                                    Mot de passe{' '}
+                                    <span className="text-destructive">*</span>
                                 </Label>
                                 <div className="relative">
                                     <Input
                                         id="create-password"
-                                        type={showPassword ? 'text' : 'password'}
+                                        type={
+                                            showPassword ? 'text' : 'password'
+                                        }
                                         placeholder="Entrez le mot de passe"
                                         value={createForm.data.password}
-                                        onChange={(e) => createForm.setData('password', e.target.value)}
-                                        className="h-9 text-sm pr-9"
+                                        onChange={(e) =>
+                                            createForm.setData(
+                                                'password',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="h-9 pr-9 text-sm"
                                         required
                                     />
                                     <button
                                         type="button"
-                                        onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                                        onClick={() =>
+                                            setShowPassword(!showPassword)
+                                        }
+                                        className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer"
                                         tabIndex={-1}
                                     >
-                                        {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                                        {showPassword ? (
+                                            <EyeOff className="size-4" />
+                                        ) : (
+                                            <Eye className="size-4" />
+                                        )}
                                     </button>
                                 </div>
                                 {createForm.errors.password && (
-                                    <p className="text-xs text-destructive">{createForm.errors.password}</p>
+                                    <p className="text-destructive text-xs">
+                                        {createForm.errors.password}
+                                    </p>
                                 )}
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="create-password-confirm" className="text-xs font-semibold">
-                                    Confirmer mot de passe <span className="text-destructive">*</span>
+                                <Label
+                                    htmlFor="create-password-confirm"
+                                    className="text-xs font-semibold"
+                                >
+                                    Confirmer mot de passe{' '}
+                                    <span className="text-destructive">*</span>
                                 </Label>
                                 <div className="relative">
                                     <Input
                                         id="create-password-confirm"
-                                        type={showPasswordConfirm ? 'text' : 'password'}
-                                        placeholder="Confirmer le mot de passe"
-                                        value={createForm.data.password_confirmation}
-                                        onChange={(e) =>
-                                            createForm.setData('password_confirmation', e.target.value)
+                                        type={
+                                            showPasswordConfirm
+                                                ? 'text'
+                                                : 'password'
                                         }
-                                        className="h-9 text-sm pr-9"
+                                        placeholder="Confirmer le mot de passe"
+                                        value={
+                                            createForm.data
+                                                .password_confirmation
+                                        }
+                                        onChange={(e) =>
+                                            createForm.setData(
+                                                'password_confirmation',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="h-9 pr-9 text-sm"
                                         required
                                     />
                                     <button
                                         type="button"
-                                        onClick={() => setShowPasswordConfirm(!showPasswordConfirm)}
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                                        onClick={() =>
+                                            setShowPasswordConfirm(
+                                                !showPasswordConfirm,
+                                            )
+                                        }
+                                        className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer"
                                         tabIndex={-1}
                                     >
                                         {showPasswordConfirm ? (
@@ -946,8 +1080,11 @@ export default function UsersIndex({
                                     </button>
                                 </div>
                                 {createForm.errors.password_confirmation && (
-                                    <p className="text-xs text-destructive">
-                                        {createForm.errors.password_confirmation}
+                                    <p className="text-destructive text-xs">
+                                        {
+                                            createForm.errors
+                                                .password_confirmation
+                                        }
                                     </p>
                                 )}
                             </div>
@@ -955,10 +1092,14 @@ export default function UsersIndex({
 
                         {/* Établissement / Campus de rattachement */}
                         {etablissements.length > 0 && (
-                            <div className="space-y-1.5 pt-1 min-w-0">
-                                <Label htmlFor="create-etablissement" className="text-xs font-semibold flex items-center gap-1">
-                                    <Building2 className="size-3 text-muted-foreground" />
-                                    Campus / Établissement <span className="text-destructive">*</span>
+                            <div className="min-w-0 space-y-1.5 pt-1">
+                                <Label
+                                    htmlFor="create-etablissement"
+                                    className="flex items-center gap-1 text-xs font-semibold"
+                                >
+                                    <Building2 className="text-muted-foreground size-3" />
+                                    Campus / Établissement{' '}
+                                    <span className="text-destructive">*</span>
                                 </Label>
                                 {isSuperAdmin ? (
                                     <SearchableSelect
@@ -967,21 +1108,33 @@ export default function UsersIndex({
                                             {
                                                 value: 'none',
                                                 label: 'Accès Global (Tous les campus du complexe)',
-                                                description: 'Administration transversale sur tous les établissements',
+                                                description:
+                                                    'Administration transversale sur tous les établissements',
                                             },
                                             ...etablissements.map((etab) => ({
                                                 value: String(etab.id),
                                                 label: etab.nom,
-                                                description: etab.code ? `Code : ${etab.code}` : undefined,
+                                                description: etab.code
+                                                    ? `Code : ${etab.code}`
+                                                    : undefined,
                                             })),
                                         ]}
-                                        value={createForm.data.has_global_access ? 'none' : createForm.data.etablissement_id}
+                                        value={
+                                            createForm.data.has_global_access
+                                                ? 'none'
+                                                : createForm.data
+                                                      .etablissement_id
+                                        }
                                         onValueChange={(val) => {
                                             const nextVal = val || 'none';
                                             createForm.setData((prev) => ({
                                                 ...prev,
-                                                etablissement_id: nextVal === 'none' ? '' : nextVal,
-                                                has_global_access: nextVal === 'none',
+                                                etablissement_id:
+                                                    nextVal === 'none'
+                                                        ? ''
+                                                        : nextVal,
+                                                has_global_access:
+                                                    nextVal === 'none',
                                             }));
                                         }}
                                         placeholder="Sélectionner le campus de rattachement..."
@@ -990,68 +1143,101 @@ export default function UsersIndex({
                                         className="h-9 text-sm font-normal"
                                     />
                                 ) : (
-                                    <div className="flex items-center gap-2 p-2.5 rounded-md border bg-muted/40 text-xs font-medium text-foreground">
-                                        <Building2 className="size-4 text-sky-600 shrink-0" />
+                                    <div className="bg-muted/40 text-foreground flex items-center gap-2 rounded-md border p-2.5 text-xs font-medium">
+                                        <Building2 className="size-4 shrink-0 text-sky-600" />
                                         {(() => {
-                                            const currentEtab = etablissements.find((e) => e.id === currentEtablissementId);
+                                            const currentEtab =
+                                                etablissements.find(
+                                                    (e) =>
+                                                        e.id ===
+                                                        currentEtablissementId,
+                                                );
                                             return (
-                                                <span title={currentEtab?.nom || undefined}>
-                                                    <strong className="font-semibold text-foreground">
-                                                        {currentEtab?.code || truncateText(currentEtab?.nom || 'Campus assigné', 24)}
+                                                <span
+                                                    title={
+                                                        currentEtab?.nom ||
+                                                        undefined
+                                                    }
+                                                >
+                                                    <strong className="text-foreground font-semibold">
+                                                        {currentEtab?.code ||
+                                                            truncateText(
+                                                                currentEtab?.nom ||
+                                                                    'Campus assigné',
+                                                                24,
+                                                            )}
                                                     </strong>
-                                                    {currentEtab?.code && currentEtab?.nom && (
-                                                        <span className="text-muted-foreground ml-1.5 font-normal">
-                                                            ({truncateText(currentEtab.nom, 28)})
-                                                        </span>
-                                                    )}{' '}
-                                                    <span className="text-muted-foreground font-light text-[11px]">(Verrouillé)</span>
+                                                    {currentEtab?.code &&
+                                                        currentEtab?.nom && (
+                                                            <span className="text-muted-foreground ml-1.5 font-normal">
+                                                                (
+                                                                {truncateText(
+                                                                    currentEtab.nom,
+                                                                    28,
+                                                                )}
+                                                                )
+                                                            </span>
+                                                        )}{' '}
+                                                    <span className="text-muted-foreground text-[11px] font-light">
+                                                        (Verrouillé)
+                                                    </span>
                                                 </span>
                                             );
                                         })()}
                                     </div>
                                 )}
                                 {createForm.errors.etablissement_id && (
-                                    <p className="text-xs text-destructive">{createForm.errors.etablissement_id}</p>
+                                    <p className="text-destructive text-xs">
+                                        {createForm.errors.etablissement_id}
+                                    </p>
                                 )}
                             </div>
                         )}
 
                         {/* Attribution des rôles (Select Multiple shadcn/ui) */}
                         <div className="space-y-1.5 pt-1">
-                            <Label className="text-xs font-semibold flex items-center justify-between">
+                            <Label className="flex items-center justify-between text-xs font-semibold">
                                 <span>
-                                    Rôles & Habilitations <span className="text-destructive">*</span>
+                                    Rôles & Habilitations{' '}
+                                    <span className="text-destructive">*</span>
                                 </span>
-                                <span className="text-[11px] font-normal text-muted-foreground">
-                                    {createForm.data.roles.length} rôle(s) sélectionné(s)
+                                <span className="text-muted-foreground text-[11px] font-normal">
+                                    {createForm.data.roles.length} rôle(s)
+                                    sélectionné(s)
                                 </span>
                             </Label>
                             <MultiSelect
                                 options={roleOptions}
                                 selected={createForm.data.roles}
-                                onChange={(roles) => createForm.setData('roles', roles)}
+                                onChange={(roles) =>
+                                    createForm.setData('roles', roles)
+                                }
                                 placeholder="Choisir un ou plusieurs rôles d'accès..."
                             />
                             {createForm.errors.roles && (
-                                <p className="text-xs text-destructive">{createForm.errors.roles}</p>
+                                <p className="text-destructive text-xs">
+                                    {createForm.errors.roles}
+                                </p>
                             )}
                         </div>
 
-                        <DialogFooter className="flex-col sm:flex-row gap-2 pt-2">
+                        <DialogFooter className="flex-col gap-2 pt-2 sm:flex-row">
                             <Button
                                 type="button"
                                 variant="outline"
                                 onClick={() => setIsCreateModalOpen(false)}
-                                className="w-full sm:w-auto cursor-pointer"
+                                className="w-full cursor-pointer sm:w-auto"
                             >
                                 Annuler
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={createForm.processing}
-                                className="bg-emerald-600 hover:bg-emerald-700 text-white w-full sm:w-auto cursor-pointer"
+                                className="w-full cursor-pointer bg-emerald-600 text-white hover:bg-emerald-700 sm:w-auto"
                             >
-                                {createForm.processing ? 'Création en cours...' : 'Créer l\'utilisateur'}
+                                {createForm.processing
+                                    ? 'Création en cours...'
+                                    : "Créer l'utilisateur"}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -1062,7 +1248,7 @@ export default function UsersIndex({
             {/* MODALE DE MODIFICATION D'UTILISATEUR */}
             {/* ========================================================================= */}
             <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-                <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+                <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2 text-lg font-bold">
                             <Edit2 className="size-5 text-blue-600" />
@@ -1070,123 +1256,194 @@ export default function UsersIndex({
                         </DialogTitle>
                     </DialogHeader>
 
-                    <form onSubmit={handleEditSubmit} className="space-y-4 py-2">
+                    <form
+                        onSubmit={handleEditSubmit}
+                        className="space-y-4 py-2"
+                    >
                         {/* Nom complet */}
                         <div className="space-y-1.5">
-                            <Label htmlFor="edit-name" className="text-xs font-semibold">
-                                Nom complet <span className="text-destructive">*</span>
+                            <Label
+                                htmlFor="edit-name"
+                                className="text-xs font-semibold"
+                            >
+                                Nom complet{' '}
+                                <span className="text-destructive">*</span>
                             </Label>
                             <Input
                                 id="edit-name"
                                 placeholder="ex: Kaboré Alain"
                                 value={editForm.data.name}
-                                onChange={(e) => editForm.setData('name', e.target.value)}
+                                onChange={(e) =>
+                                    editForm.setData('name', e.target.value)
+                                }
                                 className="h-9 text-sm"
                                 required
                             />
                             {editForm.errors.name && (
-                                <p className="text-xs text-destructive">{editForm.errors.name}</p>
+                                <p className="text-destructive text-xs">
+                                    {editForm.errors.name}
+                                </p>
                             )}
                         </div>
 
                         {/* Login et Email */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="space-y-1.5">
-                                <Label htmlFor="edit-login" className="text-xs font-semibold">
-                                    Login de connexion <span className="text-destructive">*</span>
+                                <Label
+                                    htmlFor="edit-login"
+                                    className="text-xs font-semibold"
+                                >
+                                    Login de connexion{' '}
+                                    <span className="text-destructive">*</span>
                                 </Label>
                                 <Input
                                     id="edit-login"
                                     placeholder="ex: yannick"
                                     value={editForm.data.login}
-                                    onChange={(e) => editForm.setData('login', e.target.value.toLowerCase())}
-                                    className="h-9 text-sm font-mono"
+                                    onChange={(e) =>
+                                        editForm.setData(
+                                            'login',
+                                            e.target.value.toLowerCase(),
+                                        )
+                                    }
+                                    className="h-9 font-mono text-sm"
                                     required
                                 />
                                 {editForm.errors.login && (
-                                    <p className="text-xs text-destructive">{editForm.errors.login}</p>
+                                    <p className="text-destructive text-xs">
+                                        {editForm.errors.login}
+                                    </p>
                                 )}
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label htmlFor="edit-email" className="text-xs font-semibold flex items-center gap-1">
-                                    <Mail className="size-3 text-muted-foreground" />
-                                    Adresse Email <span className="text-destructive">*</span>
+                                <Label
+                                    htmlFor="edit-email"
+                                    className="flex items-center gap-1 text-xs font-semibold"
+                                >
+                                    <Mail className="text-muted-foreground size-3" />
+                                    Adresse Email{' '}
+                                    <span className="text-destructive">*</span>
                                 </Label>
                                 <Input
                                     id="edit-email"
                                     type="email"
                                     placeholder="ex: alain@syges.com"
                                     value={editForm.data.email}
-                                    onChange={(e) => editForm.setData('email', e.target.value)}
+                                    onChange={(e) =>
+                                        editForm.setData(
+                                            'email',
+                                            e.target.value,
+                                        )
+                                    }
                                     className="h-9 text-sm"
                                     required
                                 />
                                 {editForm.errors.email && (
-                                    <p className="text-xs text-destructive">{editForm.errors.email}</p>
+                                    <p className="text-destructive text-xs">
+                                        {editForm.errors.email}
+                                    </p>
                                 )}
                             </div>
                         </div>
 
                         {/* Nouveau mot de passe optionnel */}
-                        <div className="rounded-lg border border-border/80 bg-muted/20 p-3 space-y-3">
+                        <div className="border-border/80 bg-muted/20 space-y-3 rounded-lg border p-3">
                             <div>
-                                <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                                    <KeyRound className="size-3.5 text-primary" />
+                                <p className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
+                                    <KeyRound className="text-primary size-3.5" />
                                     Modifier le mot de passe (optionnel)
                                 </p>
-                                <p className="text-[11px] text-muted-foreground">
-                                    Laissez ces champs vides si vous souhaitez conserver le mot de passe actuel.
+                                <p className="text-muted-foreground text-[11px]">
+                                    Laissez ces champs vides si vous souhaitez
+                                    conserver le mot de passe actuel.
                                 </p>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="edit-password" className="text-xs font-medium">
+                                    <Label
+                                        htmlFor="edit-password"
+                                        className="text-xs font-medium"
+                                    >
                                         Nouveau mot de passe
                                     </Label>
                                     <div className="relative">
                                         <Input
                                             id="edit-password"
-                                            type={showPassword ? 'text' : 'password'}
+                                            type={
+                                                showPassword
+                                                    ? 'text'
+                                                    : 'password'
+                                            }
                                             placeholder="Nouveau mot de passe"
                                             value={editForm.data.password}
-                                            onChange={(e) => editForm.setData('password', e.target.value)}
-                                            className="h-9 text-sm pr-9 bg-card"
+                                            onChange={(e) =>
+                                                editForm.setData(
+                                                    'password',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="bg-card h-9 pr-9 text-sm"
                                         />
                                         <button
                                             type="button"
-                                            onClick={() => setShowPassword(!showPassword)}
-                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                                            onClick={() =>
+                                                setShowPassword(!showPassword)
+                                            }
+                                            className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer"
                                             tabIndex={-1}
                                         >
-                                            {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                                            {showPassword ? (
+                                                <EyeOff className="size-4" />
+                                            ) : (
+                                                <Eye className="size-4" />
+                                            )}
                                         </button>
                                     </div>
                                     {editForm.errors.password && (
-                                        <p className="text-xs text-destructive">{editForm.errors.password}</p>
+                                        <p className="text-destructive text-xs">
+                                            {editForm.errors.password}
+                                        </p>
                                     )}
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="edit-password-confirm" className="text-xs font-medium">
+                                    <Label
+                                        htmlFor="edit-password-confirm"
+                                        className="text-xs font-medium"
+                                    >
                                         Confirmer mot de passe
                                     </Label>
                                     <div className="relative">
                                         <Input
                                             id="edit-password-confirm"
-                                            type={showPasswordConfirm ? 'text' : 'password'}
-                                            placeholder="Confirmer le mot de passe"
-                                            value={editForm.data.password_confirmation}
-                                            onChange={(e) =>
-                                                editForm.setData('password_confirmation', e.target.value)
+                                            type={
+                                                showPasswordConfirm
+                                                    ? 'text'
+                                                    : 'password'
                                             }
-                                            className="h-9 text-sm pr-9 bg-card"
+                                            placeholder="Confirmer le mot de passe"
+                                            value={
+                                                editForm.data
+                                                    .password_confirmation
+                                            }
+                                            onChange={(e) =>
+                                                editForm.setData(
+                                                    'password_confirmation',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="bg-card h-9 pr-9 text-sm"
                                         />
                                         <button
                                             type="button"
-                                            onClick={() => setShowPasswordConfirm(!showPasswordConfirm)}
-                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                                            onClick={() =>
+                                                setShowPasswordConfirm(
+                                                    !showPasswordConfirm,
+                                                )
+                                            }
+                                            className="text-muted-foreground hover:text-foreground absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer"
                                             tabIndex={-1}
                                         >
                                             {showPasswordConfirm ? (
@@ -1197,8 +1454,11 @@ export default function UsersIndex({
                                         </button>
                                     </div>
                                     {editForm.errors.password_confirmation && (
-                                        <p className="text-xs text-destructive">
-                                            {editForm.errors.password_confirmation}
+                                        <p className="text-destructive text-xs">
+                                            {
+                                                editForm.errors
+                                                    .password_confirmation
+                                            }
                                         </p>
                                     )}
                                 </div>
@@ -1206,82 +1466,108 @@ export default function UsersIndex({
                         </div>
 
                         {/* Établissement / Campus de rattachement pour modification */}
-                        {etablissements.length > 0 && isSuperAdmin && !userToEdit?.isSuperAdmin && (
-                            <div className="space-y-1.5 pt-1 min-w-0">
-                                <Label htmlFor="edit-etablissement" className="text-xs font-semibold flex items-center gap-1">
-                                    <Building2 className="size-3 text-muted-foreground" />
-                                    Campus / Établissement
-                                </Label>
-                                <SearchableSelect
-                                    id="edit-etablissement"
-                                    options={[
-                                        {
-                                            value: 'none',
-                                            label: 'Accès Global (Tous les campus du complexe)',
-                                            description: 'Administration transversale sur tous les établissements',
-                                        },
-                                        ...etablissements.map((etab) => ({
-                                            value: String(etab.id),
-                                            label: etab.nom,
-                                            description: etab.code ? `Code : ${etab.code}` : undefined,
-                                        })),
-                                    ]}
-                                    value={editForm.data.has_global_access ? 'none' : editForm.data.etablissement_id}
-                                    onValueChange={(val) => {
-                                        const nextVal = val || 'none';
-                                        editForm.setData((prev) => ({
-                                            ...prev,
-                                            etablissement_id: nextVal === 'none' ? '' : nextVal,
-                                            has_global_access: nextVal === 'none',
-                                        }));
-                                    }}
-                                    placeholder="Sélectionner le campus..."
-                                    searchPlaceholder="Rechercher un campus..."
-                                    emptyMessage="Aucun établissement trouvé."
-                                    className="h-9 text-sm font-normal"
-                                />
-                                {editForm.errors.etablissement_id && (
-                                    <p className="text-xs text-destructive">{editForm.errors.etablissement_id}</p>
-                                )}
-                            </div>
-                        )}
+                        {etablissements.length > 0 &&
+                            isSuperAdmin &&
+                            !userToEdit?.isSuperAdmin && (
+                                <div className="min-w-0 space-y-1.5 pt-1">
+                                    <Label
+                                        htmlFor="edit-etablissement"
+                                        className="flex items-center gap-1 text-xs font-semibold"
+                                    >
+                                        <Building2 className="text-muted-foreground size-3" />
+                                        Campus / Établissement
+                                    </Label>
+                                    <SearchableSelect
+                                        id="edit-etablissement"
+                                        options={[
+                                            {
+                                                value: 'none',
+                                                label: 'Accès Global (Tous les campus du complexe)',
+                                                description:
+                                                    'Administration transversale sur tous les établissements',
+                                            },
+                                            ...etablissements.map((etab) => ({
+                                                value: String(etab.id),
+                                                label: etab.nom,
+                                                description: etab.code
+                                                    ? `Code : ${etab.code}`
+                                                    : undefined,
+                                            })),
+                                        ]}
+                                        value={
+                                            editForm.data.has_global_access
+                                                ? 'none'
+                                                : editForm.data.etablissement_id
+                                        }
+                                        onValueChange={(val) => {
+                                            const nextVal = val || 'none';
+                                            editForm.setData((prev) => ({
+                                                ...prev,
+                                                etablissement_id:
+                                                    nextVal === 'none'
+                                                        ? ''
+                                                        : nextVal,
+                                                has_global_access:
+                                                    nextVal === 'none',
+                                            }));
+                                        }}
+                                        placeholder="Sélectionner le campus..."
+                                        searchPlaceholder="Rechercher un campus..."
+                                        emptyMessage="Aucun établissement trouvé."
+                                        className="h-9 text-sm font-normal"
+                                    />
+                                    {editForm.errors.etablissement_id && (
+                                        <p className="text-destructive text-xs">
+                                            {editForm.errors.etablissement_id}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
 
                         {/* Attribution des rôles (Select Multiple shadcn/ui) */}
                         <div className="space-y-1.5 pt-1">
-                            <Label className="text-xs font-semibold flex items-center justify-between">
+                            <Label className="flex items-center justify-between text-xs font-semibold">
                                 <span>
-                                    Rôles & Habilitations <span className="text-destructive">*</span>
+                                    Rôles & Habilitations{' '}
+                                    <span className="text-destructive">*</span>
                                 </span>
-                                <span className="text-[11px] font-normal text-muted-foreground">
-                                    {editForm.data.roles.length} rôle(s) sélectionné(s)
+                                <span className="text-muted-foreground text-[11px] font-normal">
+                                    {editForm.data.roles.length} rôle(s)
+                                    sélectionné(s)
                                 </span>
                             </Label>
                             <MultiSelect
                                 options={editRoleOptions}
                                 selected={editForm.data.roles}
-                                onChange={(roles) => editForm.setData('roles', roles)}
+                                onChange={(roles) =>
+                                    editForm.setData('roles', roles)
+                                }
                                 placeholder="Choisir un ou plusieurs rôles d'accès..."
                             />
                             {editForm.errors.roles && (
-                                <p className="text-xs text-destructive">{editForm.errors.roles}</p>
+                                <p className="text-destructive text-xs">
+                                    {editForm.errors.roles}
+                                </p>
                             )}
                         </div>
 
-                        <DialogFooter className="flex-col sm:flex-row gap-2 pt-2">
+                        <DialogFooter className="flex-col gap-2 pt-2 sm:flex-row">
                             <Button
                                 type="button"
                                 variant="outline"
                                 onClick={() => setIsEditModalOpen(false)}
-                                className="w-full sm:w-auto cursor-pointer"
+                                className="w-full cursor-pointer sm:w-auto"
                             >
                                 Annuler
                             </Button>
                             <Button
                                 type="submit"
                                 disabled={editForm.processing}
-                                className="bg-primary hover:bg-primary/90 text-primary-foreground w-full sm:w-auto cursor-pointer"
+                                className="bg-primary hover:bg-primary/90 text-primary-foreground w-full cursor-pointer sm:w-auto"
                             >
-                                {editForm.processing ? 'Enregistrement...' : 'Mettre à jour'}
+                                {editForm.processing
+                                    ? 'Enregistrement...'
+                                    : 'Mettre à jour'}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -1291,7 +1577,10 @@ export default function UsersIndex({
             {/* ========================================================================= */}
             {/* MODALE DE CONFIRMATION DE BASCULEMENT DE STATUT (ACTIF / BLOQUÉ) */}
             {/* ========================================================================= */}
-            <Dialog open={!!userToToggle} onOpenChange={(open) => !open && setUserToToggle(null)}>
+            <Dialog
+                open={!!userToToggle}
+                onOpenChange={(open) => !open && setUserToToggle(null)}
+            >
                 <DialogContent className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2 text-base font-bold">
@@ -1307,25 +1596,37 @@ export default function UsersIndex({
                                 </>
                             )}
                         </DialogTitle>
-                        <DialogDescription className="text-xs text-muted-foreground mt-2">
+                        <DialogDescription className="text-muted-foreground mt-2 text-xs">
                             {userToToggle?.isActive ? (
                                 <>
-                                    Êtes-vous sûr de vouloir bloquer le compte de{' '}
-                                    <strong className="text-foreground">{userToToggle?.name}</strong> (
-                                    <code className="font-mono text-[11px]">{userToToggle?.login}</code>) ?
-                                    L'utilisateur sera immédiatement déconnecté et ne pourra plus accéder à SYGES.
+                                    Êtes-vous sûr de vouloir bloquer le compte
+                                    de{' '}
+                                    <strong className="text-foreground">
+                                        {userToToggle?.name}
+                                    </strong>{' '}
+                                    (
+                                    <code className="font-mono text-[11px]">
+                                        {userToToggle?.login}
+                                    </code>
+                                    ) ? L'utilisateur sera immédiatement
+                                    déconnecté et ne pourra plus accéder à
+                                    SYGES.
                                 </>
                             ) : (
                                 <>
-                                    Êtes-vous sûr de vouloir réactiver le compte de{' '}
-                                    <strong className="text-foreground">{userToToggle?.name}</strong> ?
-                                    L'utilisateur pourra à nouveau se connecter avec ses identifiants habituels.
+                                    Êtes-vous sûr de vouloir réactiver le compte
+                                    de{' '}
+                                    <strong className="text-foreground">
+                                        {userToToggle?.name}
+                                    </strong>{' '}
+                                    ? L'utilisateur pourra à nouveau se
+                                    connecter avec ses identifiants habituels.
                                 </>
                             )}
                         </DialogDescription>
                     </DialogHeader>
 
-                    <DialogFooter className="gap-2 sm:gap-0 mt-4">
+                    <DialogFooter className="mt-4 gap-2 sm:gap-0">
                         <Button
                             variant="outline"
                             onClick={() => setUserToToggle(null)}
@@ -1334,21 +1635,23 @@ export default function UsersIndex({
                             Annuler
                         </Button>
                         <Button
-                            variant={userToToggle?.isActive ? 'default' : 'default'}
+                            variant={
+                                userToToggle?.isActive ? 'default' : 'default'
+                            }
                             onClick={handleConfirmToggleStatus}
                             className={
                                 userToToggle?.isActive
-                                    ? 'bg-amber-600 hover:bg-amber-700 text-white cursor-pointer'
-                                    : 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'
+                                    ? 'cursor-pointer bg-amber-600 text-white hover:bg-amber-700'
+                                    : 'cursor-pointer bg-emerald-600 text-white hover:bg-emerald-700'
                             }
                         >
-                            {userToToggle?.isActive ? 'Confirmer le blocage' : 'Réactiver le compte'}
+                            {userToToggle?.isActive
+                                ? 'Confirmer le blocage'
+                                : 'Réactiver le compte'}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
-
-
         </>
     );
 }

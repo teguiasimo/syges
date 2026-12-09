@@ -22,6 +22,7 @@ use App\Models\Personnel;
 use App\Models\Section;
 use App\Models\User;
 use App\Services\BulletinCalculationService;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -784,4 +785,186 @@ test('telechargement PDF groupe annuel sequentiel et trimestriel de la classe vi
 
     $trimestriel->assertOk();
     expect($trimestriel->headers->get('content-type'))->toBe('application/pdf');
+});
+
+test('la colonne Min-Max affiche les vrais extremums de la classe dans les bulletins trimestriel, sequentiel et annuel (jamais 0.0 - 0.0 par defaut)', function () {
+    /** @var TestCase $this */
+    // Élève 1 : Math = 18.0 (Seq1) & 16.0 (Seq2) => moy 17.0 ; Français = non saisi (0 note dans la classe)
+    // Élève 2 : Math = 12.0 (Seq1) & 14.0 (Seq2) => moy 13.0 ; Français = non saisi
+    Note::create([
+        'inscription_id' => $this->inscription1->id,
+        'attribution_id' => $this->attributionMath->id,
+        'evaluation_id' => $this->seq1->id,
+        'valeur_note' => 18.0,
+        'statut_presence' => 'present',
+    ]);
+    Note::create([
+        'inscription_id' => $this->inscription1->id,
+        'attribution_id' => $this->attributionMath->id,
+        'evaluation_id' => $this->seq2->id,
+        'valeur_note' => 16.0,
+        'statut_presence' => 'present',
+    ]);
+    Note::create([
+        'inscription_id' => $this->inscription2->id,
+        'attribution_id' => $this->attributionMath->id,
+        'evaluation_id' => $this->seq1->id,
+        'valeur_note' => 12.0,
+        'statut_presence' => 'present',
+    ]);
+    Note::create([
+        'inscription_id' => $this->inscription2->id,
+        'attribution_id' => $this->attributionMath->id,
+        'evaluation_id' => $this->seq2->id,
+        'valeur_note' => 14.0,
+        'statut_presence' => 'present',
+    ]);
+
+    // 1. Vérification des clés harmonisées dans calculerTrimestre (y compris pour une matière sans note = null)
+    $service = new BulletinCalculationService;
+    $resTrim = $service->calculerTrimestre($this->classe, $this->periode, 'arithmetique', 'avec_competences');
+    $kamgaTrim = collect($resTrim['eleves'])->firstWhere('inscription_id', $this->inscription1->id);
+
+    $ligneMath = $kamgaTrim['lignes_matieres'][$this->attributionMath->id];
+    $ligneFran = $kamgaTrim['lignes_matieres'][$this->attributionFran->id];
+
+    expect($ligneMath['note_min'])->toBe(13.0)
+        ->and($ligneMath['note_max'])->toBe(17.0)
+        ->and($ligneMath['min_classe'])->toBe(13.0)
+        ->and($ligneMath['max_classe'])->toBe(17.0)
+        ->and($ligneMath['moyenne_classe'])->toBe(15.0)
+        ->and($ligneFran['note_min'])->toBeNull()
+        ->and($ligneFran['note_max'])->toBeNull();
+
+    // 2. Rendu HTML du bulletin trimestriel : doit afficher [13.0 - 17.0] et jamais [0.0 - 0.0]
+    $this->actingAs($this->adminUser)
+        ->get("/administration/bulletins/previsualiser/{$this->inscription1->id}/{$this->periode->id}?type_bulletin=trimestriel&mode=avec_competences&format=html")
+        ->assertOk()
+        ->assertSee('[13.0 - 17.0]')
+        ->assertDontSee('[0.0 - 0.0]');
+
+    // 3. Rendu HTML du bulletin séquentiel (Séquence 1 : Math 12.0 à 18.0) : doit afficher [12.0 - 18.0] et jamais [0.0 - 0.0]
+    $this->actingAs($this->adminUser)
+        ->get("/administration/bulletins/previsualiser/{$this->inscription1->id}/{$this->periode->id}?type_bulletin=sequentiel&evaluation_id={$this->seq1->id}&mode=avec_competences&format=html")
+        ->assertOk()
+        ->assertSee('[12.0 - 18.0]')
+        ->assertDontSee('[0.0 - 0.0]');
+
+    // 4. Rendu HTML du bulletin annuel : doit afficher [13.0 - 17.0] et jamais [0.0 - 0.0]
+    $this->actingAs($this->adminUser)
+        ->get("/administration/bulletins/previsualiser/{$this->inscription1->id}?type_bulletin=annuel&mode=avec_competences&format=html")
+        ->assertOk()
+        ->assertSee('[13.0 - 17.0]')
+        ->assertDontSee('[0.0 - 0.0]');
+});
+
+test('les photos des eleves stockees sur le disque public s affichent dans tous les bulletins (trimestriel, sequentiel, annuel, classe et vues APC/Standard) meme sans lien symbolique public/storage', function () {
+    /** @var TestCase $this */
+    Storage::fake('public');
+
+    // Génère un vrai fichier JPEG minimal valide via GD et le stocke sur le disque public (hors public/storage)
+    $img = imagecreatetruecolor(60, 80);
+    $blue = imagecolorallocate($img, 30, 58, 138);
+    imagefill($img, 0, 0, $blue);
+    ob_start();
+    imagejpeg($img, null, 85);
+    $jpegBytes = (string) ob_get_clean();
+    unset($img);
+
+    $relativePath = 'photos_eleves/portrait_eleve_test.jpg';
+    Storage::disk('public')->put($relativePath, $jpegBytes);
+    $this->eleve1->update(['photo_url' => '/storage/'.$relativePath]);
+
+    // Ajoute une note pour produire un bulletin complet
+    Note::create([
+        'inscription_id' => $this->inscription1->id,
+        'attribution_id' => $this->attributionMath->id,
+        'evaluation_id' => $this->seq1->id,
+        'valeur_note' => 15.5,
+        'statut_presence' => 'present',
+    ]);
+
+    $expectedBase64Prefix = 'data:image/jpeg;base64,';
+
+    // 1. Vérification unitaire de Institution::resolveImageBase64 (disque public, URL complète, anti-LFI)
+    $resolvedFromRelative = Institution::resolveImageBase64('/storage/'.$relativePath);
+    $resolvedFromFullUrl = Institution::resolveImageBase64('http://syges.test/storage/'.$relativePath.'?v=2');
+    expect($resolvedFromRelative)->not->toBeNull()->toStartWith($expectedBase64Prefix)
+        ->and($resolvedFromFullUrl)->toBe($resolvedFromRelative)
+        ->and(Institution::resolveImageBase64('/storage/../../.env'))->toBeNull()
+        ->and(Institution::resolveImageBase64('/storage/photos_eleves/inexistant.jpg'))->toBeNull();
+
+    // 2. Bulletin Trimestriel : aperçu HTML (MIME normalisé image/jpeg) + flux PDF contenant l'objet image
+    $trimHtml = $this->actingAs($this->adminUser)
+        ->get("/administration/bulletins/previsualiser/{$this->inscription1->id}/{$this->periode->id}?type_bulletin=trimestriel&mode=avec_competences&format=html");
+    $trimHtml->assertOk()
+        ->assertSee($expectedBase64Prefix, false)
+        ->assertDontSee('data:image/jpg;base64,', false);
+
+    $trimPdf = $this->actingAs($this->adminUser)
+        ->get("/administration/bulletins/pdf/{$this->inscription1->id}/{$this->periode->id}?type_bulletin=trimestriel&mode=avec_competences");
+    $trimPdf->assertOk();
+    expect($trimPdf->headers->get('content-type'))->toBe('application/pdf')
+        ->and(str_contains($trimPdf->getContent(), '/Subtype /Image'))->toBeTrue();
+
+    // 3. Bulletin Séquentiel : aperçu HTML + flux PDF contenant l'objet image
+    $seqHtml = $this->actingAs($this->adminUser)
+        ->get("/administration/bulletins/previsualiser/{$this->inscription1->id}/{$this->periode->id}?type_bulletin=sequentiel&evaluation_id={$this->seq1->id}&mode=avec_competences&format=html");
+    $seqHtml->assertOk()
+        ->assertSee($expectedBase64Prefix, false)
+        ->assertDontSee('data:image/jpg;base64,', false);
+
+    $seqPdf = $this->actingAs($this->adminUser)
+        ->get("/administration/bulletins/pdf/{$this->inscription1->id}/{$this->periode->id}?type_bulletin=sequentiel&evaluation_id={$this->seq1->id}&mode=avec_competences");
+    $seqPdf->assertOk();
+    expect($seqPdf->headers->get('content-type'))->toBe('application/pdf')
+        ->and(str_contains($seqPdf->getContent(), '/Subtype /Image'))->toBeTrue();
+
+    // 4. Bulletin Annuel : aperçu HTML + flux PDF contenant l'objet image
+    $annuelHtml = $this->actingAs($this->adminUser)
+        ->get("/administration/bulletins/previsualiser/{$this->inscription1->id}?type_bulletin=annuel&mode=avec_competences&format=html");
+    $annuelHtml->assertOk()
+        ->assertSee($expectedBase64Prefix, false)
+        ->assertDontSee('data:image/jpg;base64,', false);
+
+    $annuelPdf = $this->actingAs($this->adminUser)
+        ->get("/administration/bulletins/pdf/{$this->inscription1->id}?type_bulletin=annuel&mode=avec_competences");
+    $annuelPdf->assertOk();
+    expect($annuelPdf->headers->get('content-type'))->toBe('application/pdf')
+        ->and(str_contains($annuelPdf->getContent(), '/Subtype /Image'))->toBeTrue();
+
+    // 5. Cahier de bulletins de classe complet (trimestriel et séquentiel)
+    $bundleTrim = $this->actingAs($this->adminUser)
+        ->get("/administration/bulletins/classe-pdf/{$this->classe->id}/{$this->periode->id}?type_bulletin=trimestriel&mode=avec_competences");
+    $bundleTrim->assertOk();
+    expect(str_contains($bundleTrim->getContent(), '/Subtype /Image'))->toBeTrue();
+
+    $bundleSeq = $this->actingAs($this->adminUser)
+        ->get("/administration/bulletins/classe-pdf/{$this->classe->id}?type_bulletin=sequentiel&evaluation_id={$this->seq1->id}&mode=avec_competences");
+    $bundleSeq->assertOk();
+    expect(str_contains($bundleSeq->getContent(), '/Subtype /Image'))->toBeTrue();
+
+    // 6. Vues APC et Standard : encodage Base64 correct au lieu d'un chemin système brut
+    $service = new BulletinCalculationService;
+    $resTrim = $service->calculerTrimestre($this->classe, $this->periode, 'arithmetique', 'avec_competences');
+    $eleveData = collect($resTrim['eleves'])->firstWhere('inscription_id', $this->inscription1->id);
+
+    $apcHtml = view('bulletins.bulletin_apc', [
+        'eleve' => $eleveData,
+        'classe' => $resTrim['classe'],
+        'periode' => $resTrim['periode'],
+        'annee_scolaire' => $resTrim['annee_scolaire'],
+        'stats_classe' => $resTrim['stats_classe'],
+    ])->render();
+
+    $stdHtml = view('bulletins.bulletin_standard', [
+        'eleve' => $eleveData,
+        'classe' => $resTrim['classe'],
+        'periode' => $resTrim['periode'],
+        'annee_scolaire' => $resTrim['annee_scolaire'],
+        'stats_classe' => $resTrim['stats_classe'],
+    ])->render();
+
+    expect($apcHtml)->toContain($expectedBase64Prefix)
+        ->and($stdHtml)->toContain($expectedBase64Prefix);
 });

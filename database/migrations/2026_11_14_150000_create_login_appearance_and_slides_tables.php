@@ -13,8 +13,6 @@ return new class extends Migration
 {
     /**
      * Exécute la création des tables d'apparence et de diaporama de connexion.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -52,8 +50,6 @@ return new class extends Migration
 
     /**
      * Annule la création des tables d'apparence et de diaporama de connexion.
-     *
-     * @return void
      */
     public function down(): void
     {

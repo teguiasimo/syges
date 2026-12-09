@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Modèle représentant un Établissement scolaire (campus physique).
@@ -35,6 +36,16 @@ use Illuminate\Support\Carbon;
  * @property string|null $adresse
  * @property string|null $logo
  * @property string|null $logo_filigrane
+ * @property string|null $cachet_path
+ * @property string|null $signature_chef_path
+ * @property bool $afficher_cachet_cartes
+ * @property bool $afficher_signature_cartes
+ * @property bool $afficher_cachet_etats
+ * @property bool $afficher_signature_etats
+ * @property int $carte_cachet_opacite
+ * @property string $carte_couleur_bandeau
+ * @property string $carte_couleur_frise
+ * @property bool $absence_non_justifiee_zero
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Institution $institution
@@ -43,6 +54,21 @@ use Illuminate\Support\Carbon;
 class Etablissement extends Model
 {
     use HasFactory;
+
+    /**
+     * Couleur hexadécimale par défaut du bandeau titre de la carte scolaire (bleu ciel institutionnel).
+     */
+    public const DEFAULT_CARTE_COULEUR_BANDEAU = '#008FD5';
+
+    /**
+     * Couleur hexadécimale par défaut de la frise décorative en vague au bas de la carte scolaire (or/jaune).
+     */
+    public const DEFAULT_CARTE_COULEUR_FRISE = '#FACC15';
+
+    /**
+     * Opacité par défaut (en pourcentage, 15 à 90) du cachet en filigrane sur la carte scolaire.
+     */
+    public const DEFAULT_CARTE_CACHET_OPACITE = 45;
 
     /**
      * Les attributs assignables en masse.
@@ -68,6 +94,15 @@ class Etablissement extends Model
         'adresse',
         'logo',
         'logo_filigrane',
+        'cachet_path',
+        'signature_chef_path',
+        'afficher_cachet_cartes',
+        'afficher_signature_cartes',
+        'afficher_cachet_etats',
+        'afficher_signature_etats',
+        'carte_cachet_opacite',
+        'carte_couleur_bandeau',
+        'carte_couleur_frise',
         'mode_bulletin_defaut',
         'type_calcul_trimestre',
         'seuil_absences_decheance_mentions',
@@ -78,6 +113,7 @@ class Etablissement extends Model
         'seuil_classement_actif',
         'mode_seuil_classement',
         'seuil_classement_valeur',
+        'absence_non_justifiee_zero',
     ];
 
     /**
@@ -86,6 +122,11 @@ class Etablissement extends Model
      * @var array<string, string>
      */
     protected $casts = [
+        'afficher_cachet_cartes' => 'boolean',
+        'afficher_signature_cartes' => 'boolean',
+        'afficher_cachet_etats' => 'boolean',
+        'afficher_signature_etats' => 'boolean',
+        'carte_cachet_opacite' => 'integer',
         'seuil_absences_decheance_mentions' => 'integer',
         'verrou_solvabilite_actif' => 'boolean',
         'bonus_paiement_anticipe_actif' => 'boolean',
@@ -93,6 +134,7 @@ class Etablissement extends Model
         'date_limite_bonus' => 'date',
         'seuil_classement_actif' => 'boolean',
         'seuil_classement_valeur' => 'float',
+        'absence_non_justifiee_zero' => 'boolean',
     ];
 
     /**
@@ -423,6 +465,111 @@ class Etablissement extends Model
     }
 
     /**
+     * Retourne le cachet officiel de la direction encodé en Base64 pour DomPDF.
+     *
+     * Aucun héritage silencieux entre campus n'est appliqué afin de garantir que seul
+     * le cachet authentique de l'établissement concerné puisse être apposé.
+     *
+     * @return string|null Data URI Base64 (PNG/JPG/WEBP) ou null si non configuré.
+     */
+    public function getEffectiveCachetBase64(): ?string
+    {
+        $path = $this->attributes['cachet_path'] ?? null;
+        if (empty($path)) {
+            return null;
+        }
+
+        return Institution::resolveImageBase64($path);
+    }
+
+    /**
+     * Retourne la signature manuscrite du chef d'établissement encodée en Base64 pour DomPDF.
+     *
+     * @return string|null Data URI Base64 (PNG/JPG/WEBP) ou null si non configurée.
+     */
+    public function getEffectiveSignatureBase64(): ?string
+    {
+        $path = $this->attributes['signature_chef_path'] ?? null;
+        if (empty($path)) {
+            return null;
+        }
+
+        return Institution::resolveImageBase64($path);
+    }
+
+    /**
+     * Retourne la couleur hexadécimale validée du bandeau titre des cartes scolaires.
+     *
+     * @return string Code couleur `#RRGGBB` (défaut `#008FD5`).
+     */
+    public function getEffectiveCarteCouleurBandeau(): string
+    {
+        $value = strtoupper(trim((string) ($this->attributes['carte_couleur_bandeau'] ?? '')));
+
+        return preg_match('/^#[0-9A-F]{6}$/', $value) === 1
+            ? $value
+            : self::DEFAULT_CARTE_COULEUR_BANDEAU;
+    }
+
+    /**
+     * Retourne la couleur hexadécimale validée de la frise décorative en vague des cartes scolaires.
+     *
+     * @return string Code couleur `#RRGGBB` (défaut `#FACC15`).
+     */
+    public function getEffectiveCarteCouleurFrise(): string
+    {
+        $value = strtoupper(trim((string) ($this->attributes['carte_couleur_frise'] ?? '')));
+
+        return preg_match('/^#[0-9A-F]{6}$/', $value) === 1
+            ? $value
+            : self::DEFAULT_CARTE_COULEUR_FRISE;
+    }
+
+    /**
+     * Retourne l'opacité normalisée (15 à 90 %) du cachet en filigrane sur les cartes scolaires.
+     *
+     * @return int Pourcentage d'opacité borné entre 15 et 90.
+     */
+    public function getEffectiveCarteCachetOpacite(): int
+    {
+        $raw = $this->attributes['carte_cachet_opacite'] ?? null;
+        if ($raw === null || $raw === '') {
+            return self::DEFAULT_CARTE_CACHET_OPACITE;
+        }
+
+        return max(15, min(90, (int) $raw));
+    }
+
+    /**
+     * Supprime en toute sécurité un ancien fichier image stocké sous `storage/app/public/{folder}`.
+     *
+     * Prévient toute traversée de répertoire en limitant la suppression au sous-dossier exact autorisé.
+     *
+     * @param  string|null  $publicUrl  Chemin stocké en base (ex: `/storage/cachets/abc.png`).
+     * @param  string  $allowedFolder  Sous-répertoire autorisé sur le disque `public` (ex: `cachets`).
+     */
+    public static function deleteStoredPublicAsset(?string $publicUrl, string $allowedFolder): void
+    {
+        if (empty($publicUrl) || str_contains($publicUrl, '..') || str_contains($publicUrl, '://')) {
+            return;
+        }
+
+        $normalized = ltrim($publicUrl, '/\\');
+        $relative = preg_replace('#^storage/#i', '', $normalized);
+        $prefix = trim($allowedFolder, '/\\').'/';
+
+        if (! is_string($relative) || ! str_starts_with($relative, $prefix)) {
+            return;
+        }
+
+        $safeRelative = $prefix.basename($relative);
+        $disk = Storage::disk('public');
+        if ($disk->exists($safeRelative)) {
+            $disk->delete($safeRelative);
+        }
+    }
+
+    /**
      * Calcule le seuil minimal de coefficients requis pour qu'un élève soit classé dans la classe.
      *
      * @param  float  $totalCoefficientsClasse  Total théorique des coefficients de la classe
@@ -443,6 +590,18 @@ class Etablissement extends Model
 
         // Par défaut : pourcentage du total de la classe (ex: 60%)
         return round(($totalCoefficientsClasse * $valeur) / 100.0, 2);
+    }
+
+    /**
+     * Indique si une absence non justifiée à une évaluation doit compter comme 0/20 dans le calcul des moyennes.
+     *
+     * Activé par défaut (`true`) ; les absences justifiées et le statut « Non évalué » restent toujours neutralisés.
+     *
+     * @return bool True si une absence non justifiée vaut 0/20, false si elle est neutralisée.
+     */
+    public function compteAbsenceNonJustifieeCommeZero(): bool
+    {
+        return (bool) ($this->absence_non_justifiee_zero ?? true);
     }
 
     /**

@@ -1,6 +1,6 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\AnneeScolaire;
 use App\Models\Attribution;
@@ -22,6 +22,8 @@ use App\Models\Section;
 use App\Models\User;
 use App\Services\BulletinCalculationService;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
 use function Pest\Laravel\actingAs;
 
 /**
@@ -33,9 +35,8 @@ use function Pest\Laravel\actingAs;
  * - La prise en compte du mode pourcentage (ex: 60% des coefficients de la classe) et du mode valeur fixe.
  * - L'enregistrement des paramètres de seuil dans la configuration de l'établissement.
  */
-
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->withoutVite();
 
     Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);

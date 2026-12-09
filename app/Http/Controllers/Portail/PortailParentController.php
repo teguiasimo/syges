@@ -30,10 +30,6 @@ class PortailParentController extends Controller
 {
     /**
      * Affiche l'espace parent avec la liste des enfants et le profil actif.
-     *
-     * @param Request $request
-     * @param PortailParentService $portailService
-     * @return InertiaResponse
      */
     public function index(Request $request, PortailParentService $portailService): InertiaResponse
     {
@@ -66,10 +62,6 @@ class PortailParentController extends Controller
 
     /**
      * Bascule l'enfant sélectionné pour le parent (Gesco 16.1).
-     *
-     * @param Request $request
-     * @param Eleve $eleve
-     * @return RedirectResponse
      */
     public function selectEnfant(Request $request, Eleve $eleve): RedirectResponse
     {
@@ -85,9 +77,9 @@ class PortailParentController extends Controller
      * vérifie que l'élève appartient bien au parent connecté ou à un profil autorisé,
      * puis contextualise le scope d'établissement sur le campus de l'inscription pour le calcul.
      *
-     * @param Request $request Requête HTTP entrante
-     * @param int $inscription Identifiant de l'inscription scolaire
-     * @param PortailParentService $portailService Service du portail parents/élèves
+     * @param  Request  $request  Requête HTTP entrante
+     * @param  int  $inscription  Identifiant de l'inscription scolaire
+     * @param  PortailParentService  $portailService  Service du portail parents/élèves
      * @return Response Flux PDF du bulletin
      */
     public function telechargerBulletin(
@@ -113,10 +105,10 @@ class PortailParentController extends Controller
      * Télécharge le reçu de caisse numéroté et certifié par QR code (Gesco 11.3 & 16.2).
      * Utilise le format officiel A4 Portrait (2 exemplaires par page ou 1 exemplaire si tableau long).
      *
-     * @param Request $request Requête HTTP entrante
-     * @param int $versement Identifiant du versement caisse
-     * @param QrCodeService $qrCodeService Générateur QR Code SVG Base64
-     * @param PortailParentService $portailService Service du portail parents/élèves
+     * @param  Request  $request  Requête HTTP entrante
+     * @param  int  $versement  Identifiant du versement caisse
+     * @param  QrCodeService  $qrCodeService  Générateur QR Code SVG Base64
+     * @param  PortailParentService  $portailService  Service du portail parents/élèves
      * @return Response Flux PDF du reçu officiel A4
      */
     public function telechargerRecu(

@@ -1,6 +1,6 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\AnneeScolaire;
 use App\Models\Caisse;
@@ -13,7 +13,7 @@ use App\Models\Personnel;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
+use Tests\TestCase;
 
 /**
  * Tests d'architecture et de sécurité : Explosion granulaire des permissions.
@@ -23,9 +23,8 @@ use Spatie\Permission\Models\Role;
  * - L'octroi de la permission unitaire spécifique permet l'exécution de l'action.
  * - Le rôle super-admin conserve l'accès global sans restriction.
  */
-
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     // Initialise les rôles et toutes les permissions via le seeder principal
     $this->seed(DatabaseSeeder::class);
 
@@ -59,7 +58,7 @@ beforeEach(function () {
 });
 
 test('user with only etablissements.view and etablissements.edit cannot delete an etablissement', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create(['etablissement_id' => $this->etablissement->id]);
     $user->givePermissionTo(['etablissements.view', 'etablissements.edit']);
     $this->actingAs($user);
@@ -82,7 +81,7 @@ test('user with only etablissements.view and etablissements.edit cannot delete a
 });
 
 test('user with granular etablissements.delete permission can delete an etablissement', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create(['etablissement_id' => $this->etablissement->id]);
     $user->givePermissionTo('etablissements.delete');
     $this->actingAs($user);
@@ -102,7 +101,7 @@ test('user with granular etablissements.delete permission can delete an etabliss
 });
 
 test('user with personnels.view and personnels.edit cannot delete a personnel without personnels.delete', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create(['etablissement_id' => $this->etablissement->id]);
     $user->givePermissionTo(['personnels.view', 'personnels.edit']);
     $this->actingAs($user);
@@ -124,7 +123,7 @@ test('user with personnels.view and personnels.edit cannot delete a personnel wi
 });
 
 test('user with personnels.delete can delete a personnel', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create(['etablissement_id' => $this->etablissement->id]);
     $user->givePermissionTo('personnels.delete');
     $this->actingAs($user);
@@ -146,7 +145,7 @@ test('user with personnels.delete can delete a personnel', function () {
 });
 
 test('user with eleves.view and eleves.edit cannot delete an eleve without eleves.delete', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create(['etablissement_id' => $this->etablissement->id]);
     $user->givePermissionTo(['eleves.view', 'eleves.edit']);
     $this->actingAs($user);
@@ -165,7 +164,7 @@ test('user with eleves.view and eleves.edit cannot delete an eleve without eleve
 });
 
 test('user with eleves.delete can delete an eleve', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create(['etablissement_id' => $this->etablissement->id]);
     $user->givePermissionTo('eleves.delete');
     $this->actingAs($user);
@@ -184,7 +183,7 @@ test('user with eleves.delete can delete an eleve', function () {
 });
 
 test('user with depenses.view and depenses.create cannot delete a depense without depenses.delete', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create(['etablissement_id' => $this->etablissement->id]);
     $user->givePermissionTo(['depenses.view', 'depenses.create']);
     $this->actingAs($user);
@@ -220,7 +219,7 @@ test('user with depenses.view and depenses.create cannot delete a depense withou
 });
 
 test('user with depenses.delete can delete a depense', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create(['etablissement_id' => $this->etablissement->id]);
     $user->givePermissionTo('depenses.delete');
     $this->actingAs($user);
@@ -256,7 +255,7 @@ test('user with depenses.delete can delete a depense', function () {
 });
 
 test('role permission matrix lists all modules with zero unassigned or orphan permissions', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $superAdmin = User::factory()->create();
     $superAdmin->assignRole('super-admin');
     $this->actingAs($superAdmin);

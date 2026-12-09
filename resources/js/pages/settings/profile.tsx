@@ -88,20 +88,24 @@ export default function Profile({
                                 auth.user.email_verified_at === null && (
                                     <div>
                                         <p className="text-muted-foreground -mt-4 text-sm">
-                                            Votre adresse e-mail n'est pas encore vérifiée.{' '}
+                                            Votre adresse e-mail n'est pas
+                                            encore vérifiée.{' '}
                                             <Link
                                                 href={send()}
                                                 as="button"
                                                 className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current!"
                                             >
-                                                Cliquez ici pour renvoyer le lien de confirmation.
+                                                Cliquez ici pour renvoyer le
+                                                lien de confirmation.
                                             </Link>
                                         </p>
 
                                         {status ===
                                             'verification-link-sent' && (
                                             <div className="mt-2 text-sm font-medium text-emerald-600">
-                                                Un nouveau lien de vérification a été envoyé à votre adresse e-mail.
+                                                Un nouveau lien de vérification
+                                                a été envoyé à votre adresse
+                                                e-mail.
                                             </div>
                                         )}
                                     </div>
@@ -113,7 +117,9 @@ export default function Profile({
                                     data-test="update-profile-button"
                                     className="bg-primary"
                                 >
-                                    {processing ? 'Enregistrement...' : 'Enregistrer les modifications'}
+                                    {processing
+                                        ? 'Enregistrement...'
+                                        : 'Enregistrer les modifications'}
                                 </Button>
                             </div>
                         </>

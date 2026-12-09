@@ -91,7 +91,7 @@ export interface GenerateurEtatsFinanciersModalProps {
  */
 function calculerBornesPeriode(
     preset: PeriodePreset,
-    annee?: { date_debut?: string | null; date_fin?: string | null } | null
+    annee?: { date_debut?: string | null; date_fin?: string | null } | null,
 ): { debut: string; fin: string } {
     const maintenant = new Date();
     const aujourdhuiIso = formatDateForInput(maintenant);
@@ -122,7 +122,11 @@ function calculerBornesPeriode(
     }
 
     // Par défaut : mois en cours (du 1er du mois à aujourd'hui)
-    const premierDuMois = new Date(maintenant.getFullYear(), maintenant.getMonth(), 1);
+    const premierDuMois = new Date(
+        maintenant.getFullYear(),
+        maintenant.getMonth(),
+        1,
+    );
     return {
         debut: formatDateForInput(premierDuMois),
         fin: aujourdhuiIso,
@@ -161,7 +165,7 @@ export default function GenerateurEtatsFinanciersModal({
 
     const initialDates = useMemo(
         () => calculerBornesPeriode(initialPreset, currentAnnee),
-        [initialPreset, currentAnnee]
+        [initialPreset, currentAnnee],
     );
     const [dateDebut, setDateDebut] = useState<string>(initialDates.debut);
     const [dateFin, setDateFin] = useState<string>(initialDates.fin);
@@ -172,7 +176,7 @@ export default function GenerateurEtatsFinanciersModal({
             ? String(currentEtablissementId)
             : etablissements[0]
               ? String(etablissements[0].id)
-              : ''
+              : '',
     );
     const [sectionId, setSectionId] = useState<string>(initialSectionId);
     const [cycleId, setCycleId] = useState<string>(initialCycleId);
@@ -225,7 +229,7 @@ export default function GenerateurEtatsFinanciersModal({
             etablissements.find((e) => String(e.id) === selectedEtabId) ??
             etablissements[0] ??
             null,
-        [etablissements, selectedEtabId]
+        [etablissements, selectedEtabId],
     );
 
     /**
@@ -233,7 +237,7 @@ export default function GenerateurEtatsFinanciersModal({
      */
     const availableSections = useMemo(
         () => activeEtablissement?.sections ?? [],
-        [activeEtablissement]
+        [activeEtablissement],
     );
 
     /**
@@ -305,19 +309,27 @@ export default function GenerateurEtatsFinanciersModal({
         }
         const morceaux: string[] = [];
         if (sectionId !== 'all') {
-            const s = availableSections.find((item) => String(item.id) === sectionId);
+            const s = availableSections.find(
+                (item) => String(item.id) === sectionId,
+            );
             if (s) morceaux.push(s.nom);
         }
         if (cycleId !== 'all') {
-            const c = availableCycles.find((item) => String(item.id) === cycleId);
+            const c = availableCycles.find(
+                (item) => String(item.id) === cycleId,
+            );
             if (c) morceaux.push(c.nom);
         }
         if (niveauId !== 'all') {
-            const n = availableNiveaux.find((item) => String(item.id) === niveauId);
+            const n = availableNiveaux.find(
+                (item) => String(item.id) === niveauId,
+            );
             if (n) morceaux.push(`Niveau ${n.nom}`);
         }
         if (classeId !== 'all') {
-            const cl = availableClasses.find((item) => String(item.id) === classeId);
+            const cl = availableClasses.find(
+                (item) => String(item.id) === classeId,
+            );
             if (cl) morceaux.push(`Classe ${cl.nom}`);
         }
 
@@ -343,9 +355,12 @@ export default function GenerateurEtatsFinanciersModal({
         e.preventDefault();
 
         if (dateDebut && dateFin && dateDebut > dateFin) {
-            toast.error('La date de début ne peut pas être postérieure à la date de fin.', {
-                position: 'top-right',
-            });
+            toast.error(
+                'La date de début ne peut pas être postérieure à la date de fin.',
+                {
+                    position: 'top-right',
+                },
+            );
             return;
         }
 
@@ -375,8 +390,10 @@ export default function GenerateurEtatsFinanciersModal({
         }
 
         const routesMap: Record<TypeEtatFinancier, string> = {
-            journal_detaille: '/administration/finances/etats/journal-detaille-pdf',
-            journal_synthetique: '/administration/finances/etats/journal-synthetique-pdf',
+            journal_detaille:
+                '/administration/finances/etats/journal-detaille-pdf',
+            journal_synthetique:
+                '/administration/finances/etats/journal-synthetique-pdf',
             liste_insolvables: '/administration/finances/etats/insolvables-pdf',
             liste_en_regle: '/administration/finances/etats/en-regle-pdf',
             bilan_entrees_sorties: '/administration/finances/bilan-pdf',
@@ -403,28 +420,34 @@ export default function GenerateurEtatsFinanciersModal({
             key: 'journal_synthetique',
             titre: 'État Synthétique (Jour / Niveau)',
             description: 'Cumuls par jour, par niveau/classe et par rubrique',
-            icon: <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />,
+            icon: (
+                <FileSpreadsheet className="h-4 w-4 shrink-0 text-emerald-600" />
+            ),
             accent: 'border-emerald-500 bg-emerald-50/70',
         },
         {
             key: 'journal_detaille',
             titre: 'Journal Détaillé des Reçus',
             description: 'Liste chronologique complète des encaissements',
-            icon: <FileText className="w-4 h-4 text-sky-600 shrink-0" />,
+            icon: <FileText className="h-4 w-4 shrink-0 text-sky-600" />,
             accent: 'border-sky-500 bg-sky-50/70',
         },
         {
             key: 'liste_insolvables',
             titre: 'Liste des Élèves Insolvables',
-            description: 'Élèves ayant une échéance échue impayée à la date de fin',
-            icon: <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />,
+            description:
+                'Élèves ayant une échéance échue impayée à la date de fin',
+            icon: <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />,
             accent: 'border-red-500 bg-red-50/70',
         },
         {
             key: 'liste_en_regle',
             titre: 'Liste des Élèves en Règle',
-            description: 'Élèves soldés ou à jour de leurs tranches à la date de fin',
-            icon: <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />,
+            description:
+                'Élèves soldés ou à jour de leurs tranches à la date de fin',
+            icon: (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+            ),
             accent: 'border-emerald-500 bg-emerald-50/70',
         },
         ...(allowBilanEntreesSorties
@@ -432,8 +455,11 @@ export default function GenerateurEtatsFinanciersModal({
                   {
                       key: 'bilan_entrees_sorties' as TypeEtatFinancier,
                       titre: 'Bilan Entrées / Sorties',
-                      description: 'Compte d’exploitation Recettes vs Dépenses validées',
-                      icon: <Scale className="w-4 h-4 text-amber-600 shrink-0" />,
+                      description:
+                          'Compte d’exploitation Recettes vs Dépenses validées',
+                      icon: (
+                          <Scale className="h-4 w-4 shrink-0 text-amber-600" />
+                      ),
                       accent: 'border-amber-500 bg-amber-50/70',
                   },
               ]
@@ -444,24 +470,27 @@ export default function GenerateurEtatsFinanciersModal({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-3xl max-h-[92vh] overflow-y-auto">
+            <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-slate-900">
-                        <Printer className="w-5 h-5 text-emerald-600 shrink-0" />
+                        <Printer className="h-5 w-5 shrink-0 text-emerald-600" />
                         <span>Générateur d'États Financiers (PDF)</span>
                     </DialogTitle>
                     <DialogDescription className="text-xs text-slate-500">
-                        Filtrez librement vos états par période (journalier, mensuel, annuel ou dates précises) et par périmètre scolaire (établissement, section, cycle, niveau ou classe).
+                        Filtrez librement vos états par période (journalier,
+                        mensuel, annuel ou dates précises) et par périmètre
+                        scolaire (établissement, section, cycle, niveau ou
+                        classe).
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleGenererPdf} className="space-y-4">
                     {/* 1. CHOIX DU MODÈLE D'ÉTAT */}
                     <div className="space-y-2">
-                        <Label className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        <Label className="text-xs font-bold tracking-wider text-slate-700 uppercase">
                             1. Nature de l'État à Générer
                         </Label>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                             {optionsEtats.map((opt) => {
                                 const actif = typeEtat === opt.key;
                                 return (
@@ -469,9 +498,9 @@ export default function GenerateurEtatsFinanciersModal({
                                         key={opt.key}
                                         type="button"
                                         onClick={() => setTypeEtat(opt.key)}
-                                        className={`text-left p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-2.5 ${
+                                        className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-left transition-all ${
                                             actif
-                                                ? `${opt.accent} ring-1 ring-emerald-500/30 shadow-2xs`
+                                                ? `${opt.accent} shadow-2xs ring-1 ring-emerald-500/30`
                                                 : 'border-slate-200 bg-white hover:border-slate-300'
                                         }`}
                                     >
@@ -480,7 +509,7 @@ export default function GenerateurEtatsFinanciersModal({
                                             <div className="text-xs font-bold text-slate-900">
                                                 {opt.titre}
                                             </div>
-                                            <div className="text-[11px] text-slate-500 leading-snug mt-0.5">
+                                            <div className="mt-0.5 text-[11px] leading-snug text-slate-500">
                                                 {opt.description}
                                             </div>
                                         </div>
@@ -491,18 +520,21 @@ export default function GenerateurEtatsFinanciersModal({
                     </div>
 
                     {/* 2. PÉRIODE : DATE DE DÉBUT & DATE DE FIN */}
-                    <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3">
+                    <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <Label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                                <CalendarRange className="w-4 h-4 text-emerald-600" />
-                                <span>2. Période (Date de début & Date de fin)</span>
+                            <Label className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-700 uppercase">
+                                <CalendarRange className="h-4 w-4 text-emerald-600" />
+                                <span>
+                                    2. Période (Date de début & Date de fin)
+                                </span>
                             </Label>
 
                             <Badge
                                 variant="outline"
-                                className="text-[11px] font-semibold bg-white border-emerald-200 text-emerald-800"
+                                className="border-emerald-200 bg-white text-[11px] font-semibold text-emerald-800"
                             >
-                                Du {formatDate(dateDebut)} au {formatDate(dateFin)}
+                                Du {formatDate(dateDebut)} au{' '}
+                                {formatDate(dateFin)}
                             </Badge>
                         </div>
 
@@ -510,21 +542,30 @@ export default function GenerateurEtatsFinanciersModal({
                         <div className="flex flex-wrap items-center gap-1.5">
                             {(
                                 [
-                                    { id: 'aujourdhui', label: "Journalier (Aujourd'hui)" },
+                                    {
+                                        id: 'aujourdhui',
+                                        label: "Journalier (Aujourd'hui)",
+                                    },
                                     { id: 'semaine', label: 'Cette semaine' },
-                                    { id: 'mois', label: 'Mensuel (Mois en cours)' },
+                                    {
+                                        id: 'mois',
+                                        label: 'Mensuel (Mois en cours)',
+                                    },
                                     { id: 'annee', label: 'Année scolaire' },
-                                    { id: 'personnalise', label: 'Dates personnalisées' },
+                                    {
+                                        id: 'personnalise',
+                                        label: 'Dates personnalisées',
+                                    },
                                 ] as Array<{ id: PeriodePreset; label: string }>
                             ).map((item) => (
                                 <button
                                     key={item.id}
                                     type="button"
                                     onClick={() => handleSelectPreset(item.id)}
-                                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                                    className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
                                         preset === item.id
-                                            ? 'bg-emerald-600 text-white border-emerald-600'
-                                            : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400'
+                                            ? 'border-emerald-600 bg-emerald-600 text-white'
+                                            : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-400'
                                     }`}
                                 >
                                     {item.label}
@@ -532,9 +573,12 @@ export default function GenerateurEtatsFinanciersModal({
                             ))}
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="space-y-1">
-                                <Label htmlFor="etat_date_debut" className="text-xs font-semibold">
+                                <Label
+                                    htmlFor="etat_date_debut"
+                                    className="text-xs font-semibold"
+                                >
                                     Date de début
                                 </Label>
                                 <Input
@@ -545,13 +589,16 @@ export default function GenerateurEtatsFinanciersModal({
                                         setDateDebut(e.target.value);
                                         setPreset('personnalise');
                                     }}
-                                    className="h-9 text-xs bg-white"
+                                    className="h-9 bg-white text-xs"
                                     required
                                 />
                             </div>
 
                             <div className="space-y-1">
-                                <Label htmlFor="etat_date_fin" className="text-xs font-semibold">
+                                <Label
+                                    htmlFor="etat_date_fin"
+                                    className="text-xs font-semibold"
+                                >
                                     Date de fin
                                 </Label>
                                 <Input
@@ -562,7 +609,7 @@ export default function GenerateurEtatsFinanciersModal({
                                         setDateFin(e.target.value);
                                         setPreset('personnalise');
                                     }}
-                                    className="h-9 text-xs bg-white"
+                                    className="h-9 bg-white text-xs"
                                     required
                                 />
                             </div>
@@ -570,11 +617,14 @@ export default function GenerateurEtatsFinanciersModal({
                     </div>
 
                     {/* 3. HIÉRARCHIE SCOLAIRE : ÉTABLISSEMENT -> SECTION -> CYCLE -> NIVEAU -> CLASSE */}
-                    <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-3">
+                    <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5">
                         <div className="flex items-center justify-between gap-2">
-                            <Label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                                <Filter className="w-4 h-4 text-emerald-600" />
-                                <span>3. Périmètre Scolaire (Établissement → Classe)</span>
+                            <Label className="flex items-center gap-1.5 text-xs font-bold tracking-wider text-slate-700 uppercase">
+                                <Filter className="h-4 w-4 text-emerald-600" />
+                                <span>
+                                    3. Périmètre Scolaire (Établissement →
+                                    Classe)
+                                </span>
                             </Label>
 
                             {!estBilanGlobal &&
@@ -586,18 +636,19 @@ export default function GenerateurEtatsFinanciersModal({
                                     <button
                                         type="button"
                                         onClick={handleResetHierarchie}
-                                        className="text-[11px] font-semibold text-slate-500 hover:text-emerald-600 flex items-center gap-1 cursor-pointer"
+                                        className="flex cursor-pointer items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-emerald-600"
                                     >
-                                        <RotateCcw className="w-3 h-3" /> Tout afficher
+                                        <RotateCcw className="h-3 w-3" /> Tout
+                                        afficher
                                     </button>
                                 )}
                         </div>
 
                         {/* Sélecteur d'établissement (actif pour Super-Admin multi-campus, verrouillé sinon) */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div className="space-y-1 min-w-0">
-                                <Label className="text-xs font-semibold flex items-center gap-1">
-                                    <Building2 className="w-3.5 h-3.5 text-emerald-600" />
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div className="min-w-0 space-y-1">
+                                <Label className="flex items-center gap-1 text-xs font-semibold">
+                                    <Building2 className="h-3.5 w-3.5 text-emerald-600" />
                                     <span>Établissement</span>
                                 </Label>
                                 {canSwitchEtablissement ? (
@@ -605,7 +656,9 @@ export default function GenerateurEtatsFinanciersModal({
                                         options={etablissements.map((et) => ({
                                             value: String(et.id),
                                             label: et.nom,
-                                            description: et.code ? `Code : ${et.code}` : undefined,
+                                            description: et.code
+                                                ? `Code : ${et.code}`
+                                                : undefined,
                                         }))}
                                         value={selectedEtabId}
                                         onValueChange={(val) => {
@@ -619,16 +672,16 @@ export default function GenerateurEtatsFinanciersModal({
                                         placeholder="Choisir un établissement..."
                                         searchPlaceholder="Rechercher un établissement..."
                                         emptyMessage="Aucun établissement trouvé."
-                                        className="h-9 text-xs font-normal bg-white"
+                                        className="h-9 bg-white text-xs font-normal"
                                     />
                                 ) : (
-                                    <div className="h-9 px-3 rounded-md border border-slate-200 bg-slate-50 flex items-center justify-between text-xs font-semibold text-slate-700">
+                                    <div className="flex h-9 items-center justify-between rounded-md border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700">
                                         <span className="truncate">
                                             {activeEtablissement?.nom ??
                                                 currentEtablissementNom ??
                                                 'Établissement actif'}
                                         </span>
-                                        <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                        <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                                     </div>
                                 )}
                             </div>
@@ -638,18 +691,29 @@ export default function GenerateurEtatsFinanciersModal({
                                     <Label className="text-xs font-semibold">
                                         Mode de Règlement
                                     </Label>
-                                    <Select value={modePaiement} onValueChange={setModePaiement}>
-                                        <SelectTrigger className="h-9 text-xs bg-white">
+                                    <Select
+                                        value={modePaiement}
+                                        onValueChange={setModePaiement}
+                                    >
+                                        <SelectTrigger className="h-9 bg-white text-xs">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">Tous les modes de paiement</SelectItem>
-                                            <SelectItem value="especes">Espèces uniquement</SelectItem>
+                                            <SelectItem value="all">
+                                                Tous les modes de paiement
+                                            </SelectItem>
+                                            <SelectItem value="especes">
+                                                Espèces uniquement
+                                            </SelectItem>
                                             <SelectItem value="mobile_money_manuel">
                                                 Mobile Money (OM / MoMo)
                                             </SelectItem>
-                                            <SelectItem value="virement">Virements bancaires</SelectItem>
-                                            <SelectItem value="cheque">Chèques</SelectItem>
+                                            <SelectItem value="virement">
+                                                Virements bancaires
+                                            </SelectItem>
+                                            <SelectItem value="cheque">
+                                                Chèques
+                                            </SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -657,13 +721,16 @@ export default function GenerateurEtatsFinanciersModal({
                         </div>
 
                         {estBilanGlobal ? (
-                            <p className="text-[11px] text-slate-500 bg-amber-50/70 border border-amber-200/70 rounded-lg p-2.5">
-                                Le bilan comptable Entrées / Sorties consolide les recettes et les dépenses de fonctionnement à l'échelle de l'établissement sélectionné sur la période choisie.
+                            <p className="rounded-lg border border-amber-200/70 bg-amber-50/70 p-2.5 text-[11px] text-slate-500">
+                                Le bilan comptable Entrées / Sorties consolide
+                                les recettes et les dépenses de fonctionnement à
+                                l'échelle de l'établissement sélectionné sur la
+                                période choisie.
                             </p>
                         ) : (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
                                 {/* Section */}
-                                <div className="space-y-1 min-w-0">
+                                <div className="min-w-0 space-y-1">
                                     <Label className="text-[11px] font-semibold text-slate-600">
                                         Section
                                     </Label>
@@ -680,9 +747,14 @@ export default function GenerateurEtatsFinanciersModal({
                                             <SelectValue placeholder="Toutes les sections" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">Toutes les sections</SelectItem>
+                                            <SelectItem value="all">
+                                                Toutes les sections
+                                            </SelectItem>
                                             {availableSections.map((s) => (
-                                                <SelectItem key={s.id} value={String(s.id)}>
+                                                <SelectItem
+                                                    key={s.id}
+                                                    value={String(s.id)}
+                                                >
                                                     {s.nom}
                                                 </SelectItem>
                                             ))}
@@ -691,7 +763,7 @@ export default function GenerateurEtatsFinanciersModal({
                                 </div>
 
                                 {/* Cycle */}
-                                <div className="space-y-1 min-w-0">
+                                <div className="min-w-0 space-y-1">
                                     <Label className="text-[11px] font-semibold text-slate-600">
                                         Cycle
                                     </Label>
@@ -707,9 +779,14 @@ export default function GenerateurEtatsFinanciersModal({
                                             <SelectValue placeholder="Tous les cycles" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">Tous les cycles</SelectItem>
+                                            <SelectItem value="all">
+                                                Tous les cycles
+                                            </SelectItem>
                                             {availableCycles.map((c) => (
-                                                <SelectItem key={c.id} value={String(c.id)}>
+                                                <SelectItem
+                                                    key={c.id}
+                                                    value={String(c.id)}
+                                                >
                                                     {c.nom}
                                                 </SelectItem>
                                             ))}
@@ -718,7 +795,7 @@ export default function GenerateurEtatsFinanciersModal({
                                 </div>
 
                                 {/* Niveau */}
-                                <div className="space-y-1 min-w-0">
+                                <div className="min-w-0 space-y-1">
                                     <Label className="text-[11px] font-semibold text-slate-600">
                                         Niveau
                                     </Label>
@@ -733,9 +810,14 @@ export default function GenerateurEtatsFinanciersModal({
                                             <SelectValue placeholder="Tous les niveaux" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">Tous les niveaux</SelectItem>
+                                            <SelectItem value="all">
+                                                Tous les niveaux
+                                            </SelectItem>
                                             {availableNiveaux.map((n) => (
-                                                <SelectItem key={n.id} value={String(n.id)}>
+                                                <SelectItem
+                                                    key={n.id}
+                                                    value={String(n.id)}
+                                                >
                                                     {n.nom}
                                                 </SelectItem>
                                             ))}
@@ -744,20 +826,25 @@ export default function GenerateurEtatsFinanciersModal({
                                 </div>
 
                                 {/* Classe */}
-                                <div className="space-y-1 min-w-0">
+                                <div className="min-w-0 space-y-1">
                                     <Label className="text-[11px] font-semibold text-slate-600">
                                         Classe
                                     </Label>
                                     <SearchableSelect
                                         options={[
-                                            { value: 'all', label: 'Toutes les classes' },
+                                            {
+                                                value: 'all',
+                                                label: 'Toutes les classes',
+                                            },
                                             ...availableClasses.map((cl) => ({
                                                 value: String(cl.id),
                                                 label: cl.nom,
                                             })),
                                         ]}
                                         value={classeId}
-                                        onValueChange={(val) => setClasseId(val || 'all')}
+                                        onValueChange={(val) =>
+                                            setClasseId(val || 'all')
+                                        }
                                         placeholder="Toutes les classes"
                                         searchPlaceholder="Rechercher une classe..."
                                         emptyMessage="Aucune classe trouvée."
@@ -769,14 +856,14 @@ export default function GenerateurEtatsFinanciersModal({
                     </div>
 
                     {/* RÉSUMÉ AVANT IMPRESSION */}
-                    <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div className="flex flex-col justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center">
                         <div className="text-slate-700">
                             <span className="font-bold text-emerald-800">
                                 Périmètre retenu :
                             </span>{' '}
                             {resumePerimetre}
                         </div>
-                        <span className="font-mono text-[11px] font-bold text-emerald-700 shrink-0">
+                        <span className="shrink-0 font-mono text-[11px] font-bold text-emerald-700">
                             {formatDate(dateDebut)} → {formatDate(dateFin)}
                         </span>
                     </div>
@@ -786,15 +873,15 @@ export default function GenerateurEtatsFinanciersModal({
                             type="button"
                             variant="outline"
                             onClick={() => onOpenChange(false)}
-                            className="text-xs h-9"
+                            className="h-9 text-xs"
                         >
                             Fermer
                         </Button>
                         <Button
                             type="submit"
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold h-9 flex items-center gap-1.5"
+                            className="flex h-9 items-center gap-1.5 bg-emerald-600 text-xs font-bold text-white hover:bg-emerald-700"
                         >
-                            <Printer className="w-4 h-4" />
+                            <Printer className="h-4 w-4" />
                             Générer & Ouvrir l'État PDF
                         </Button>
                     </DialogFooter>
@@ -803,4 +890,3 @@ export default function GenerateurEtatsFinanciersModal({
         </Dialog>
     );
 }
-

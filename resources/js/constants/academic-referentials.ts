@@ -28,7 +28,8 @@ export const DIPLOMES_CYCLE_CAMEROUN: SearchableOption[] = [
         value: 'Probatoire',
         label: 'Probatoire - Enseignement Secondaire Général',
         group: 'Secondaire Général',
-        description: 'Examen officiel de classe de Première (Séries A, C, D, TI...)',
+        description:
+            'Examen officiel de classe de Première (Séries A, C, D, TI...)',
     },
     {
         value: 'BACCALAURÉAT',
@@ -40,7 +41,8 @@ export const DIPLOMES_CYCLE_CAMEROUN: SearchableOption[] = [
         value: 'GCE A-Level',
         label: 'GCE A-Level - General Certificate of Education Advanced Level',
         group: 'Secondaire Général',
-        description: 'Diplôme de fin d’études secondaires anglophones (Upper Sixth)',
+        description:
+            'Diplôme de fin d’études secondaires anglophones (Upper Sixth)',
     },
 
     // 2. Enseignement Secondaire Technique & Professionnel
@@ -48,31 +50,36 @@ export const DIPLOMES_CYCLE_CAMEROUN: SearchableOption[] = [
         value: 'CAP',
         label: 'CAP - Certificat d’Aptitude Professionnelle',
         group: 'Secondaire Technique & Professionnel',
-        description: 'Sanctionne le premier cycle technique (Industriel, Commercial, Économie Sociale)',
+        description:
+            'Sanctionne le premier cycle technique (Industriel, Commercial, Économie Sociale)',
     },
     {
         value: 'Probatoire Technique',
         label: 'Probatoire Technique / Brevet de Technicien (BT)',
         group: 'Secondaire Technique & Professionnel',
-        description: 'Examen technique de classe de Première (F1 à F8, STT, ESF, HTR...)',
+        description:
+            'Examen technique de classe de Première (F1 à F8, STT, ESF, HTR...)',
     },
     {
         value: 'Baccalauréat Technique',
         label: 'Baccalauréat Technique / Brevet de Technicien (BT)',
         group: 'Secondaire Technique & Professionnel',
-        description: 'Diplôme de fin d’études secondaires techniques et technologiques',
+        description:
+            'Diplôme de fin d’études secondaires techniques et technologiques',
     },
     {
         value: 'GCE Technical O-Level',
         label: 'GCE Technical O-Level',
         group: 'Secondaire Technique & Professionnel',
-        description: 'Sanctionne le 1er cycle de l’enseignement technique anglophone',
+        description:
+            'Sanctionne le 1er cycle de l’enseignement technique anglophone',
     },
     {
         value: 'GCE Technical A-Level',
         label: 'GCE Technical A-Level',
         group: 'Secondaire Technique & Professionnel',
-        description: 'Diplôme de fin d’études secondaires techniques anglophones',
+        description:
+            'Diplôme de fin d’études secondaires techniques anglophones',
     },
 
     // 3. Enseignement Primaire & Éducation de Base
@@ -100,7 +107,8 @@ export const DIPLOMES_CYCLE_CAMEROUN: SearchableOption[] = [
         value: 'CAPIET',
         label: 'CAPIET - Certificat d’Aptitude Pédagogique (ENIET)',
         group: 'Formation des Enseignants',
-        description: 'Instituteurs de l’enseignement technique et professionnel',
+        description:
+            'Instituteurs de l’enseignement technique et professionnel',
     },
 
     // 5. Enseignement Supérieur & Post-Secondaire
@@ -108,7 +116,8 @@ export const DIPLOMES_CYCLE_CAMEROUN: SearchableOption[] = [
         value: 'BTS',
         label: 'BTS - Brevet de Technicien Supérieur',
         group: 'Enseignement Supérieur',
-        description: 'Diplôme national d’études supérieures professionnelles (Bac+2)',
+        description:
+            'Diplôme national d’études supérieures professionnelles (Bac+2)',
     },
     {
         value: 'HND',
@@ -120,7 +129,8 @@ export const DIPLOMES_CYCLE_CAMEROUN: SearchableOption[] = [
         value: 'DSEP',
         label: 'DSEP - Diplôme Supérieur d’Études Professionnelles',
         group: 'Enseignement Supérieur',
-        description: 'Enseignement supérieur technique et professionnel (Bac+2)',
+        description:
+            'Enseignement supérieur technique et professionnel (Bac+2)',
     },
     {
         value: 'LICENCE',
@@ -146,7 +156,8 @@ export const DIPLOMES_CYCLE_CAMEROUN: SearchableOption[] = [
         value: 'AUCUN',
         label: 'Aucun (Cycle Maternel / Sans diplôme)',
         group: 'Maternelle / Autre',
-        description: 'Pour les cycles pré-scolaires ou sections sans examen diplômant',
+        description:
+            'Pour les cycles pré-scolaires ou sections sans examen diplômant',
     },
 ];
 
@@ -161,7 +172,8 @@ export const SERIES_ENSEIGNEMENT_CAMEROUN: SearchableOption[] = [
         value: 'A4',
         label: 'Série A4 - Lettres, Langues Vivantes II & Philosophie',
         group: 'Secondaire Général',
-        description: 'Filière littéraire dominante (Allemand, Espagnol, Chinois, Italien...)',
+        description:
+            'Filière littéraire dominante (Allemand, Espagnol, Chinois, Italien...)',
     },
     {
         value: 'A1',
@@ -197,7 +209,8 @@ export const SERIES_ENSEIGNEMENT_CAMEROUN: SearchableOption[] = [
         value: 'C',
         label: 'Série C - Mathématiques & Sciences Physiques',
         group: 'Secondaire Général',
-        description: 'Filière scientifique exacte et mathématiques approfondies',
+        description:
+            'Filière scientifique exacte et mathématiques approfondies',
     },
     {
         value: 'D',
@@ -241,7 +254,8 @@ export const SERIES_ENSEIGNEMENT_CAMEROUN: SearchableOption[] = [
         value: 'ACA',
         label: 'Série ACA - Action et Communication Administratives',
         group: 'Sciences & Technologies du Tertiaire (STT)',
-        description: 'Secrétariat bureautique, gestion des flux et organisation',
+        description:
+            'Secrétariat bureautique, gestion des flux et organisation',
     },
     {
         value: 'ACC',
@@ -285,7 +299,8 @@ export const SERIES_ENSEIGNEMENT_CAMEROUN: SearchableOption[] = [
         value: 'F3',
         label: 'Série F3 - Électrotechnique',
         group: 'Techniques Industrielles (Séries F)',
-        description: 'Installations électriques industrielles et distribution d’énergie',
+        description:
+            'Installations électriques industrielles et distribution d’énergie',
     },
     {
         value: 'F4-BA',
@@ -303,7 +318,8 @@ export const SERIES_ENSEIGNEMENT_CAMEROUN: SearchableOption[] = [
         value: 'F5',
         label: 'Série F5 - Froid et Climatisation',
         group: 'Techniques Industrielles (Séries F)',
-        description: 'Installations thermiques, frigorifiques et génie climatique',
+        description:
+            'Installations thermiques, frigorifiques et génie climatique',
     },
     {
         value: 'F6',
@@ -335,7 +351,8 @@ export const SERIES_ENSEIGNEMENT_CAMEROUN: SearchableOption[] = [
         value: 'Arts',
         label: 'Arts Stream - General Arts (GCE A-Level)',
         group: 'Sous-système Anglophone',
-        description: 'Literature, History, Geography, Religious Studies, Philosophy',
+        description:
+            'Literature, History, Geography, Religious Studies, Philosophy',
     },
     {
         value: 'Science',
@@ -361,7 +378,8 @@ export const SERIES_ENSEIGNEMENT_CAMEROUN: SearchableOption[] = [
         value: 'Générale',
         label: 'Générale (Tronc commun sans série)',
         group: 'Tronc Commun',
-        description: 'Pour le 1er cycle (6ème, 5ème, 4ème, 3ème, Form 1-4) ou classes indifférenciées',
+        description:
+            'Pour le 1er cycle (6ème, 5ème, 4ème, 3ème, Form 1-4) ou classes indifférenciées',
     },
 ];
 
@@ -438,7 +456,8 @@ export const SPECIALITES_ENSEIGNEMENT_CAMEROUN: SearchableOption[] = [
         value: 'Électrotechnique (ELNI)',
         label: 'Électrotechnique (ELNI)',
         group: 'Génie Électrique & Énergie',
-        description: 'Installation et distribution électrique haute/basse tension',
+        description:
+            'Installation et distribution électrique haute/basse tension',
     },
     {
         value: 'Froid et Climatisation (FC)',
@@ -544,7 +563,8 @@ export const SPECIALITES_ENSEIGNEMENT_CAMEROUN: SearchableOption[] = [
         value: 'Enseignement Général',
         label: 'Enseignement Général (Sans spécialité métier)',
         group: 'Général',
-        description: 'Pour les classes classiques de collège ou lycée d’enseignement général',
+        description:
+            'Pour les classes classiques de collège ou lycée d’enseignement général',
     },
 ];
 
@@ -557,19 +577,22 @@ export const OPTIONS_PEDAGOGIQUES_CAMEROUN: SearchableOption[] = [
         value: 'Allemand',
         label: 'Allemand (Langue Vivante II ou III)',
         group: 'Langues Vivantes (LV2 / LV3)',
-        description: 'Langue officielle germanique enseignée dès la 4ème ou en 2nde',
+        description:
+            'Langue officielle germanique enseignée dès la 4ème ou en 2nde',
     },
     {
         value: 'Espagnol',
         label: 'Espagnol (Langue Vivante II ou III)',
         group: 'Langues Vivantes (LV2 / LV3)',
-        description: 'Langue vivante hispanique couramment choisie en sous-système francophone',
+        description:
+            'Langue vivante hispanique couramment choisie en sous-système francophone',
     },
     {
         value: 'Chinois',
         label: 'Chinois Mandarin (Langue Vivante II ou III)',
         group: 'Langues Vivantes (LV2 / LV3)',
-        description: 'Programme officiel MINESEC en partenariat avec l’Institut Confucius',
+        description:
+            'Programme officiel MINESEC en partenariat avec l’Institut Confucius',
     },
     {
         value: 'Italien',
@@ -581,7 +604,8 @@ export const OPTIONS_PEDAGOGIQUES_CAMEROUN: SearchableOption[] = [
         value: 'Arabe',
         label: 'Arabe (Langue Vivante II ou III)',
         group: 'Langues Vivantes (LV2 / LV3)',
-        description: 'Option linguistique officielle en régions septentrionales et lycées bilingues',
+        description:
+            'Option linguistique officielle en régions septentrionales et lycées bilingues',
     },
     {
         value: 'Latin',
@@ -601,13 +625,15 @@ export const OPTIONS_PEDAGOGIQUES_CAMEROUN: SearchableOption[] = [
         value: 'Langues Nationales (LNC)',
         label: 'Langues Nationales Camerounaises (LNC)',
         group: 'Langues & Cultures Nationales (LCN)',
-        description: 'Apprentissage d’une langue patrimoniale (Ewondo, Douala, Fulfulde, Fe’fe’...)',
+        description:
+            'Apprentissage d’une langue patrimoniale (Ewondo, Douala, Fulfulde, Fe’fe’...)',
     },
     {
         value: 'Cultures & Traditions',
         label: 'Cultures Nationales, Contes & Patrimoine',
         group: 'Langues & Cultures Nationales (LCN)',
-        description: 'Étude des us et coutumes, proverbes et traditions camerounaises',
+        description:
+            'Étude des us et coutumes, proverbes et traditions camerounaises',
     },
 
     // 3. Éducation Artistique & Musicale
@@ -615,7 +641,8 @@ export const OPTIONS_PEDAGOGIQUES_CAMEROUN: SearchableOption[] = [
         value: 'Arts Plastiques',
         label: 'Arts Plastiques (Dessin, Peinture & Sculpture)',
         group: 'Éducation Artistique',
-        description: 'Expression visuelle, dessin technique et histoire de l’art',
+        description:
+            'Expression visuelle, dessin technique et histoire de l’art',
     },
     {
         value: 'Arts Musicaux',
@@ -661,6 +688,7 @@ export const OPTIONS_PEDAGOGIQUES_CAMEROUN: SearchableOption[] = [
         value: 'Aucune',
         label: 'Aucune option (Tronc commun standard)',
         group: 'Tronc Commun',
-        description: 'Aucune matière optionnelle sélectionnée pour cette classe',
+        description:
+            'Aucune matière optionnelle sélectionnée pour cette classe',
     },
 ];

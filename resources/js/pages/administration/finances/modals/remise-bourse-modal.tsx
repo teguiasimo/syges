@@ -28,7 +28,11 @@ interface RemiseBourseModalProps {
  * @param {RemiseBourseModalProps} props
  * @returns {JSX.Element}
  */
-export default function RemiseBourseModal({ open, onOpenChange, compte }: RemiseBourseModalProps) {
+export default function RemiseBourseModal({
+    open,
+    onOpenChange,
+    compte,
+}: RemiseBourseModalProps) {
     const { data, setData, post, processing, reset } = useForm({
         remise_bourse: '0',
         arrieres_anterieurs: '0',
@@ -59,9 +63,12 @@ export default function RemiseBourseModal({ open, onOpenChange, compte }: Remise
                 onOpenChange(false);
             },
             onError: (err) => {
-                toast.error(err.error || 'Erreur lors de l’ajustement du compte.', {
-                    position: 'top-right',
-                });
+                toast.error(
+                    err.error || 'Erreur lors de l’ajustement du compte.',
+                    {
+                        position: 'top-right',
+                    },
+                );
             },
         });
     };
@@ -76,79 +83,120 @@ export default function RemiseBourseModal({ open, onOpenChange, compte }: Remise
             <DialogContent className="max-w-md">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-lg font-bold text-slate-800">
-                        <Award className="w-5 h-5 text-teal-600 shrink-0" />
+                        <Award className="h-5 w-5 shrink-0 text-teal-600" />
                         Ajustement Financier de l'Élève
                     </DialogTitle>
                     <DialogDescription className="wrap-break-word">
-                        Élève : <strong>{compte?.eleve?.nom} {compte?.eleve?.prenom}</strong> ({compte?.eleve?.matricule})
+                        Élève :{' '}
+                        <strong>
+                            {compte?.eleve?.nom} {compte?.eleve?.prenom}
+                        </strong>{' '}
+                        ({compte?.eleve?.matricule})
                     </DialogDescription>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit} className="space-y-4 min-w-0">
+                <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
                     {/* Synthèse chiffrée adaptable aux petits écrans */}
-                    <div className="p-3 bg-slate-50 rounded-lg border text-xs space-y-1.5">
+                    <div className="space-y-1.5 rounded-lg border bg-slate-50 p-3 text-xs">
                         <div className="flex flex-wrap justify-between gap-2">
-                            <span className="text-slate-500">Frais Annuels Bruts :</span>
-                            <span className="font-semibold tabular-nums">{debitInitial.toLocaleString('fr-FR')} FCFA</span>
+                            <span className="text-slate-500">
+                                Frais Annuels Bruts :
+                            </span>
+                            <span className="font-semibold tabular-nums">
+                                {debitInitial.toLocaleString('fr-FR')} FCFA
+                            </span>
                         </div>
                         <div className="flex flex-wrap justify-between gap-2">
-                            <span className="text-slate-500">Total Déjà Versé :</span>
-                            <span className="font-semibold text-emerald-600 tabular-nums">{Number(compte?.total_paye || 0).toLocaleString('fr-FR')} FCFA</span>
+                            <span className="text-slate-500">
+                                Total Déjà Versé :
+                            </span>
+                            <span className="font-semibold text-emerald-600 tabular-nums">
+                                {Number(compte?.total_paye || 0).toLocaleString(
+                                    'fr-FR',
+                                )}{' '}
+                                FCFA
+                            </span>
                         </div>
-                        <div className="flex flex-wrap justify-between gap-2 pt-1 border-t border-slate-200 font-bold">
-                            <span className="text-slate-700">Net Exigible Calculé :</span>
-                            <span className="text-teal-600 tabular-nums">{netPrevu.toLocaleString('fr-FR')} FCFA</span>
+                        <div className="flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-1 font-bold">
+                            <span className="text-slate-700">
+                                Net Exigible Calculé :
+                            </span>
+                            <span className="text-teal-600 tabular-nums">
+                                {netPrevu.toLocaleString('fr-FR')} FCFA
+                            </span>
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="space-y-1.5 min-w-0">
-                            <Label htmlFor="arrieres_anterieurs">Arriérés Antérieurs (FCFA)</Label>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div className="min-w-0 space-y-1.5">
+                            <Label htmlFor="arrieres_anterieurs">
+                                Arriérés Antérieurs (FCFA)
+                            </Label>
                             <Input
                                 id="arrieres_anterieurs"
                                 type="number"
                                 min={0}
                                 value={data.arrieres_anterieurs}
-                                onChange={(e) => setData('arrieres_anterieurs', e.target.value)}
+                                onChange={(e) =>
+                                    setData(
+                                        'arrieres_anterieurs',
+                                        e.target.value,
+                                    )
+                                }
                                 className="text-right font-semibold tabular-nums"
                             />
                         </div>
 
-                        <div className="space-y-1.5 min-w-0">
-                            <Label htmlFor="remise_bourse">Remise / Bourse (FCFA)</Label>
+                        <div className="min-w-0 space-y-1.5">
+                            <Label htmlFor="remise_bourse">
+                                Remise / Bourse (FCFA)
+                            </Label>
                             <Input
                                 id="remise_bourse"
                                 type="number"
                                 min={0}
                                 value={data.remise_bourse}
-                                onChange={(e) => setData('remise_bourse', e.target.value)}
+                                onChange={(e) =>
+                                    setData('remise_bourse', e.target.value)
+                                }
                                 className="text-right font-semibold tabular-nums"
                             />
                         </div>
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor="observations_bourse">Motif / Observations</Label>
+                        <Label htmlFor="observations_bourse">
+                            Motif / Observations
+                        </Label>
                         <Textarea
                             id="observations_bourse"
                             rows={3}
                             placeholder="Ex: Report dette 2024-2025, Bourse d'excellence académique..."
                             value={data.observations}
-                            onChange={(e) => setData('observations', e.target.value)}
+                            onChange={(e) =>
+                                setData('observations', e.target.value)
+                            }
                         />
                     </div>
 
                     <DialogFooter>
-                        <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => onOpenChange(false)}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-full sm:w-auto"
+                            onClick={() => onOpenChange(false)}
+                        >
                             Annuler
                         </Button>
                         <Button
                             type="submit"
                             disabled={processing}
-                            className="w-full sm:w-auto bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center gap-1"
+                            className="flex w-full items-center justify-center gap-1 bg-teal-600 text-white hover:bg-teal-700 sm:w-auto"
                         >
-                            <CheckCircle2 className="w-4 h-4 shrink-0" />
-                            {processing ? 'Enregistrement...' : 'Valider la Remise'}
+                            <CheckCircle2 className="h-4 w-4 shrink-0" />
+                            {processing
+                                ? 'Enregistrement...'
+                                : 'Valider la Remise'}
                         </Button>
                     </DialogFooter>
                 </form>

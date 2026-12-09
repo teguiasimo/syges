@@ -52,7 +52,7 @@ class ReleveNoteController extends Controller implements HasMiddleware
     /**
      * Affiche l'interface de consultation et de configuration des relevés de notes.
      *
-     * @param Request $request La requête HTTP entrante.
+     * @param  Request  $request  La requête HTTP entrante.
      * @return InertiaResponse Vue Inertia avec les données contextuelles filtrées.
      */
     public function index(Request $request): InertiaResponse
@@ -147,6 +147,9 @@ class ReleveNoteController extends Controller implements HasMiddleware
         $elevesData = [];
         $selectedEvaluations = collect([]);
 
+        $etablissementRegle = $currentEtablissement ?? $selectedClasse?->etablissement;
+        $compterAnjZero = $etablissementRegle?->compteAbsenceNonJustifieeCommeZero() ?? true;
+
         if ($selectedClasse) {
             // Déterminer les évaluations concernées
             if ($evaluationId > 0) {
@@ -165,20 +168,20 @@ class ReleveNoteController extends Controller implements HasMiddleware
                 ->where('statut', 'validee')
                 ->when($etablissementId, fn ($q) => $q->where('etablissement_id', $etablissementId))
                 ->get()
-                ->sortBy(fn ($ins) => ($ins->eleve?->nom ?? '') . ' ' . ($ins->eleve?->prenom ?? ''))
+                ->sortBy(fn ($ins) => ($ins->eleve?->nom ?? '').' '.($ins->eleve?->prenom ?? ''))
                 ->values();
 
-            // Notes existantes si mode rempli ET qu'une matière/attribution est sélectionnée
+            // Notes existantes si mode rempli, matière sélectionnée et au moins une évaluation ciblée
             $notesMap = collect([]);
-            if ($mode === 'rempli' && $selectedAttribution && $inscriptions->isNotEmpty()) {
+            if ($mode === 'rempli' && $selectedAttribution && $inscriptions->isNotEmpty() && $selectedEvaluations->isNotEmpty()) {
                 $notes = Note::where('attribution_id', $selectedAttribution->id)
                     ->whereIn('inscription_id', $inscriptions->pluck('id'))
-                    ->when($selectedEvaluations->isNotEmpty(), fn ($q) => $q->whereIn('evaluation_id', $selectedEvaluations->pluck('id')))
+                    ->whereIn('evaluation_id', $selectedEvaluations->pluck('id'))
                     ->get();
 
                 // Regroupement par [inscription_id][evaluation_id]
                 foreach ($notes as $note) {
-                    $key = $note->inscription_id . '_' . $note->evaluation_id;
+                    $key = $note->inscription_id.'_'.$note->evaluation_id;
                     $notesMap->put($key, [
                         'valeur_note' => $note->valeur_note !== null ? (float) $note->valeur_note : null,
                         'statut_presence' => $note->statut_presence,
@@ -189,18 +192,22 @@ class ReleveNoteController extends Controller implements HasMiddleware
             }
 
             // Construction de la liste formatée des élèves pour TanStack Table
-            $elevesData = $inscriptions->map(function ($ins, $index) use ($notesMap, $selectedEvaluations, $mode) {
+            $elevesData = $inscriptions->map(function ($ins, $index) use ($notesMap, $selectedEvaluations, $mode, $compterAnjZero) {
                 $notesParEval = [];
                 $somme = 0;
                 $compteur = 0;
 
                 foreach ($selectedEvaluations as $eval) {
                     if ($mode === 'rempli') {
-                        $noteData = $notesMap->get($ins->id . '_' . $eval->id);
+                        $noteData = $notesMap->get($ins->id.'_'.$eval->id);
                         $notesParEval[$eval->id] = $noteData;
 
-                        if ($noteData && $noteData['valeur_note'] !== null && $noteData['statut_presence'] === 'P') {
+                        if ($noteData && $noteData['valeur_note'] !== null && self::isPresentStatus($noteData['statut_presence'] ?? null)) {
                             $somme += (float) $noteData['valeur_note'];
+                            $compteur++;
+                        } elseif ($compterAnjZero && $noteData && self::isUnjustifiedAbsenceStatus($noteData['statut_presence'] ?? null)) {
+                            // Absence non justifiée comptée comme 0/20 selon le paramétrage de l'établissement
+                            $somme += 0.0;
                             $compteur++;
                         }
                     } else {
@@ -217,7 +224,7 @@ class ReleveNoteController extends Controller implements HasMiddleware
                     'matricule' => $ins->eleve?->matricule ?? '-',
                     'nom' => $ins->eleve?->nom ?? '',
                     'prenom' => $ins->eleve?->prenom ?? '',
-                    'nom_complet' => trim(($ins->eleve?->nom ?? '') . ' ' . ($ins->eleve?->prenom ?? '')),
+                    'nom_complet' => trim(($ins->eleve?->nom ?? '').' '.($ins->eleve?->prenom ?? '')),
                     'sexe' => $ins->eleve?->sexe ?? 'M',
                     'date_naissance' => $ins->eleve?->date_naissance,
                     'notes' => $notesParEval,
@@ -239,6 +246,7 @@ class ReleveNoteController extends Controller implements HasMiddleware
             'selectedEvaluations' => $selectedEvaluations,
             'eleves' => $elevesData,
             'isGestionnaire' => $isGestionnaire,
+            'absenceNonJustifieeZero' => $compterAnjZero,
             'filters' => [
                 'annee_id' => $anneeId,
                 'classe_id' => $classeId,
@@ -257,7 +265,7 @@ class ReleveNoteController extends Controller implements HasMiddleware
      * soit pour une classe entière sans matière prédéfinie (fiche vierge polyvalente
      * à photocopier pour tous les professeurs de la classe).
      *
-     * @param Request $request La requête HTTP contenant les filtres de génération.
+     * @param  Request  $request  La requête HTTP contenant les filtres de génération.
      * @return Response Document PDF prêt à l'impression.
      */
     public function exportPdf(Request $request): Response
@@ -352,7 +360,7 @@ class ReleveNoteController extends Controller implements HasMiddleware
             ->where('statut', 'validee')
             ->when($etablissementId, fn ($q) => $q->where('etablissement_id', $etablissementId))
             ->get()
-            ->sortBy(fn ($ins) => ($ins->eleve?->nom ?? '') . ' ' . ($ins->eleve?->prenom ?? ''))
+            ->sortBy(fn ($ins) => ($ins->eleve?->nom ?? '').' '.($ins->eleve?->prenom ?? ''))
             ->values();
 
         // Récupération des notes si mode rempli et attribution présente
@@ -364,33 +372,42 @@ class ReleveNoteController extends Controller implements HasMiddleware
                 ->get();
 
             foreach ($notes as $note) {
-                $notesMap->put($note->inscription_id . '_' . $note->evaluation_id, $note);
+                $notesMap->put($note->inscription_id.'_'.$note->evaluation_id, $note);
             }
         }
 
+        $compterAnjZero = $etablissement?->compteAbsenceNonJustifieeCommeZero() ?? true;
+
         // Construction des lignes élèves
-        $eleves = $inscriptions->map(function ($ins, $index) use ($notesMap, $evaluations, $mode) {
+        $eleves = $inscriptions->map(function ($ins, $index) use ($notesMap, $evaluations, $mode, $compterAnjZero) {
             $notesList = [];
             $somme = 0;
             $compteur = 0;
 
             foreach ($evaluations as $eval) {
                 if ($mode === 'rempli') {
-                    $note = $notesMap->get($ins->id . '_' . $eval->id);
+                    $note = $notesMap->get($ins->id.'_'.$eval->id);
                     $valeur = $note?->valeur_note;
-                    $presence = $note?->statut_presence ?? 'P';
+                    $presence = $note?->statut_presence ?? 'present';
+                    $estPresent = self::isPresentStatus($presence);
+                    $estAnjCommeZero = $compterAnjZero && $note !== null && self::isUnjustifiedAbsenceStatus($presence);
                     $notesList[$eval->id] = [
-                        'valeur' => $valeur !== null ? number_format((float) $valeur, 2) : ($presence !== 'P' ? $presence : '-'),
+                        'valeur' => ($valeur !== null && $estPresent)
+                            ? number_format((float) $valeur, 2)
+                            : self::formatPresenceCode($note ? $presence : null, $compterAnjZero),
                         'presence' => $presence,
                     ];
-                    if ($valeur !== null && $presence === 'P') {
+                    if ($valeur !== null && $estPresent) {
                         $somme += (float) $valeur;
+                        $compteur++;
+                    } elseif ($estAnjCommeZero) {
+                        $somme += 0.0;
                         $compteur++;
                     }
                 } else {
                     $notesList[$eval->id] = [
                         'valeur' => '',
-                        'presence' => 'P',
+                        'presence' => 'present',
                     ];
                 }
             }
@@ -400,7 +417,7 @@ class ReleveNoteController extends Controller implements HasMiddleware
             return [
                 'numero' => $index + 1,
                 'matricule' => $ins->eleve?->matricule ?? '-',
-                'nom_complet' => trim(($ins->eleve?->nom ?? '') . ' ' . ($ins->eleve?->prenom ?? '')),
+                'nom_complet' => trim(($ins->eleve?->nom ?? '').' '.($ins->eleve?->prenom ?? '')),
                 'sexe' => $ins->eleve?->sexe ?? 'M',
                 'notes' => $notesList,
                 'moyenne' => $moyenne,
@@ -449,7 +466,7 @@ class ReleveNoteController extends Controller implements HasMiddleware
      * 1. À la Direction et aux Censeurs de contrôler la complétude des saisies avant l'impression des bulletins.
      * 2. L'affichage mural en salle de classe pour vérification contradictoire par les élèves.
      *
-     * @param Request $request La requête HTTP contenant classe_id, annee_id, et éventuellement periode_id ou evaluation_id.
+     * @param  Request  $request  La requête HTTP contenant classe_id, annee_id, et éventuellement periode_id ou evaluation_id.
      * @return Response Document PDF prêt à l'impression au format A4 Paysage.
      */
     public function exportEtatRemplissage(Request $request): Response
@@ -513,7 +530,7 @@ class ReleveNoteController extends Controller implements HasMiddleware
             ->where('statut', 'validee')
             ->when($etablissementId, fn ($q) => $q->where('etablissement_id', $etablissementId))
             ->get()
-            ->sortBy(fn ($ins) => ($ins->eleve?->nom ?? '') . ' ' . ($ins->eleve?->prenom ?? ''))
+            ->sortBy(fn ($ins) => ($ins->eleve?->nom ?? '').' '.($ins->eleve?->prenom ?? ''))
             ->values();
 
         // Résolution du libellé de l'évaluation ou de la période
@@ -531,6 +548,14 @@ class ReleveNoteController extends Controller implements HasMiddleware
             $titrePeriode = 'Toutes Évaluations';
         }
 
+        // Détermination du mode d'édition : séquentiel (1 évaluation ciblée) vs récapitulatif multi-évaluations (trimestre/année)
+        $nbEvaluations = $evaluations->count();
+        $isMultiEvaluation = $evaluationId === 0 && $nbEvaluations > 1;
+        $evaluationsLabel = $evaluations->pluck('nom')->filter()->implode(' + ');
+        $documentTitle = $isMultiEvaluation
+            ? 'Babillard Récapitulatif & Contrôle de Saisie'
+            : 'État de Remplissage des Notes & Babillard de Classe';
+
         // Récupération de la grille des coefficients officiels par matière pour le niveau et la série (MatiereNiveau)
         $coefficientsGrille = MatiereNiveau::where('niveau_id', $classe->niveau_id)
             ->where(function ($query) use ($classe) {
@@ -547,13 +572,15 @@ class ReleveNoteController extends Controller implements HasMiddleware
             $attr->coefficient_officiel = $mn ? (float) $mn->coefficient : (float) ($attr->matiere?->coefficient_defaut ?? 1.0);
         }
 
-        // Récupération globale des notes
-        $notes = Note::whereIn('attribution_id', $attributions->pluck('id'))
-            ->whereIn('inscription_id', $inscriptions->pluck('id'))
-            ->when($evaluations->isNotEmpty(), fn ($q) => $q->whereIn('evaluation_id', $evaluations->pluck('id')))
-            ->get();
+        // Récupération globale des notes (aucune fuite inter-périodes si la période ne possède pas encore d'évaluation)
+        $notes = ($evaluations->isNotEmpty() && $attributions->isNotEmpty() && $inscriptions->isNotEmpty())
+            ? Note::whereIn('attribution_id', $attributions->pluck('id'))
+                ->whereIn('inscription_id', $inscriptions->pluck('id'))
+                ->whereIn('evaluation_id', $evaluations->pluck('id'))
+                ->get()
+            : collect([]);
 
-        $notesGrouped = $notes->groupBy(fn ($n) => $n->inscription_id . '_' . $n->attribution_id);
+        $notesGrouped = $notes->groupBy(fn ($n) => $n->inscription_id.'_'.$n->attribution_id);
 
         $totalCoeffClasse = (float) $attributions->sum('coefficient_officiel');
 
@@ -568,8 +595,10 @@ class ReleveNoteController extends Controller implements HasMiddleware
         }
 
         // Construction des lignes élèves
+        $compterAnjZero = $etablissement?->compteAbsenceNonJustifieeCommeZero() ?? true;
         $eleves = [];
         $notesSaisiesGlobal = 0;
+        $nbCellulesPartielles = 0;
 
         foreach ($inscriptions as $index => $ins) {
             $notesParMatiere = [];
@@ -578,39 +607,100 @@ class ReleveNoteController extends Controller implements HasMiddleware
 
             foreach ($attributions as $attr) {
                 $coeff = (float) ($attr->coefficient_officiel ?? 1.0);
-                $key = $ins->id . '_' . $attr->id;
+                $key = $ins->id.'_'.$attr->id;
                 $notesEleveMatiere = $notesGrouped->get($key, collect([]));
 
                 if ($notesEleveMatiere->isNotEmpty()) {
-                    $notesSaisiesGlobal++;
-                    $matieresStats[$attr->id]['saisies']++;
+                    // Compte exact des évaluations effectivement saisies (note chiffrée présente OU absence explicite)
+                    // pour éviter tout faux « 100 % » en mode trimestriel lorsqu'une séquence manque.
+                    $evalIdsSaisies = $notesEleveMatiere
+                        ->filter(fn ($n) => (self::isPresentStatus($n->statut_presence) && $n->valeur_note !== null)
+                            || self::isAbsentStatus($n->statut_presence))
+                        ->pluck('evaluation_id')
+                        ->unique();
+                    $saisiesCellule = $evalIdsSaisies->count();
 
-                    // Calcul de la note sur la matière pour l'évaluation ou la période
-                    $valeursNotes = $notesEleveMatiere->where('statut_presence', 'P')->pluck('valeur_note')->filter(fn ($v) => $v !== null);
+                    // Notes retenues pour la moyenne : statuts présents + absences non justifiées à 0/20 si l'option est active
+                    $hasPresentNote = $notesEleveMatiere->contains(
+                        fn ($n) => self::isPresentStatus($n->statut_presence) && $n->valeur_note !== null
+                    );
+                    $valeursNotes = $notesEleveMatiere
+                        ->filter(fn ($n) => (self::isPresentStatus($n->statut_presence) && $n->valeur_note !== null)
+                            || ($compterAnjZero && self::isUnjustifiedAbsenceStatus($n->statut_presence)))
+                        ->map(fn ($n) => (self::isPresentStatus($n->statut_presence) && $n->valeur_note !== null)
+                            ? (float) $n->valeur_note
+                            : 0.0);
+
+                    $estPartielle = $isMultiEvaluation && $saisiesCellule > 0 && $saisiesCellule < $nbEvaluations;
 
                     if ($valeursNotes->isNotEmpty()) {
-                        $noteVal = round($valeursNotes->avg(), 2);
+                        $notesSaisiesGlobal += $saisiesCellule;
+                        $matieresStats[$attr->id]['saisies'] += $saisiesCellule;
+                        if ($estPartielle) {
+                            $nbCellulesPartielles++;
+                        }
+
+                        $noteVal = round((float) $valeursNotes->avg(), 2);
+                        $estUniquementAnjZero = ! $hasPresentNote && $compterAnjZero;
                         $notesParMatiere[$attr->id] = [
                             'valeur' => $noteVal,
-                            'presence' => 'P',
+                            'presence' => $estUniquementAnjZero ? 'absent_non_justifie' : 'present',
+                            'compte_comme_zero' => $estUniquementAnjZero,
+                            'partielle' => $estPartielle,
+                            'nb_saisies' => $saisiesCellule,
+                            'nb_attendues' => $nbEvaluations,
                         ];
                         $totalPointsEleve += ($noteVal * $coeff);
                         $totalCoeffEleve += $coeff;
 
                         $matieresStats[$attr->id]['somme'] += $noteVal;
                         $matieresStats[$attr->id]['count']++;
-                    } else {
-                        // Élève absent
+                    } elseif ($notesEleveMatiere->contains(fn ($n) => self::isAbsentStatus($n->statut_presence))) {
+                        // Absence explicitement saisie : comptabilisée comme remplie, sans pénaliser la moyenne
+                        $notesSaisiesGlobal += $saisiesCellule;
+                        $matieresStats[$attr->id]['saisies'] += $saisiesCellule;
+                        if ($estPartielle) {
+                            $nbCellulesPartielles++;
+                        }
+
+                        $hasUnjustified = $notesEleveMatiere->contains(
+                            fn ($n) => self::isUnjustifiedAbsenceStatus($n->statut_presence)
+                        );
                         $notesParMatiere[$attr->id] = [
                             'valeur' => null,
-                            'presence' => 'A',
+                            'presence' => $hasUnjustified ? 'absent_non_justifie' : 'absent_justifie',
+                            'compte_comme_zero' => false,
+                            'partielle' => $estPartielle,
+                            'nb_saisies' => $saisiesCellule,
+                            'nb_attendues' => $nbEvaluations,
+                        ];
+                    } elseif ($notesEleveMatiere->contains(fn ($n) => $n->statut_presence === 'non_evalue')) {
+                        // Élève explicitement marqué non évalué (N.E.) : distinct d'une note chiffrée
+                        $notesParMatiere[$attr->id] = [
+                            'valeur' => null,
+                            'presence' => 'non_evalue',
+                            'partielle' => false,
+                            'nb_saisies' => 0,
+                            'nb_attendues' => $nbEvaluations,
+                        ];
+                    } else {
+                        // Ligne présente sans valeur numérique enregistrée
+                        $notesParMatiere[$attr->id] = [
+                            'valeur' => null,
+                            'presence' => 'missing',
+                            'partielle' => false,
+                            'nb_saisies' => 0,
+                            'nb_attendues' => $nbEvaluations,
                         ];
                     }
                 } else {
                     // Note non saisie / manquante
                     $notesParMatiere[$attr->id] = [
                         'valeur' => null,
-                        'presence' => 'P',
+                        'presence' => 'missing',
+                        'partielle' => false,
+                        'nb_saisies' => 0,
+                        'nb_attendues' => $nbEvaluations,
                     ];
                 }
             }
@@ -620,7 +710,7 @@ class ReleveNoteController extends Controller implements HasMiddleware
             $eleves[] = [
                 'numero' => $index + 1,
                 'matricule' => $ins->eleve?->matricule ?? '-',
-                'nom_complet' => trim(($ins->eleve?->nom ?? '') . ' ' . ($ins->eleve?->prenom ?? '')),
+                'nom_complet' => trim(($ins->eleve?->nom ?? '').' '.($ins->eleve?->prenom ?? '')),
                 'sexe' => $ins->eleve?->sexe ?? 'M',
                 'notes' => $notesParMatiere,
                 'total_points' => $totalPointsEleve,
@@ -633,9 +723,16 @@ class ReleveNoteController extends Controller implements HasMiddleware
 
         // Tri pour attribution des rangs (les élèves sans notes classés en dernier)
         usort($eleves, function ($a, $b) {
-            if ($a['moyenne'] === null && $b['moyenne'] === null) return 0;
-            if ($a['moyenne'] === null) return 1;
-            if ($b['moyenne'] === null) return -1;
+            if ($a['moyenne'] === null && $b['moyenne'] === null) {
+                return 0;
+            }
+            if ($a['moyenne'] === null) {
+                return 1;
+            }
+            if ($b['moyenne'] === null) {
+                return -1;
+            }
+
             return $b['moyenne'] <=> $a['moyenne'];
         });
 
@@ -662,24 +759,26 @@ class ReleveNoteController extends Controller implements HasMiddleware
         }
         unset($el);
 
-        // Synthèse des statistiques globales
+        // Synthèse des statistiques globales (pondérées par le nombre réel d'évaluations attendues)
         $nbEleves = count($eleves);
         $nbMatieres = count($attributions);
-        $notesAttendues = $nbEleves * $nbMatieres;
+        $notesAttendues = $nbEleves * $nbMatieres * $nbEvaluations;
         $tauxRemplissage = $notesAttendues > 0 ? round(($notesSaisiesGlobal / $notesAttendues) * 100, 1) : 0;
 
         $moyennesEleves = array_filter(array_column($eleves, 'moyenne'), fn ($m) => $m !== null);
         $nbAdmis = count(array_filter($moyennesEleves, fn ($m) => $m >= 10.0));
         $tauxReussite = count($moyennesEleves) > 0 ? round(($nbAdmis / count($moyennesEleves)) * 100, 1) : 0;
         $moyenneClasse = count($moyennesEleves) > 0 ? round(array_sum($moyennesEleves) / count($moyennesEleves), 2) : 0;
-        $maxMoyenne = !empty($moyennesEleves) ? max($moyennesEleves) : 0;
-        $minMoyenne = !empty($moyennesEleves) ? min($moyennesEleves) : 0;
+        $maxMoyenne = ! empty($moyennesEleves) ? max($moyennesEleves) : 0;
+        $minMoyenne = ! empty($moyennesEleves) ? min($moyennesEleves) : 0;
 
-        // Calcul des moyennes et taux de remplissage par matière
+        // Calcul des moyennes et taux de remplissage exacts par matière (élèves × évaluations attendues)
+        $attenduesParMatiere = $nbEleves * $nbEvaluations;
         foreach ($attributions as $attr) {
             $st = $matieresStats[$attr->id];
+            $matieresStats[$attr->id]['attendues'] = $attenduesParMatiere;
             $matieresStats[$attr->id]['moyenne'] = $st['count'] > 0 ? round($st['somme'] / $st['count'], 2) : null;
-            $matieresStats[$attr->id]['taux'] = $nbEleves > 0 ? round(($st['saisies'] / $nbEleves) * 100, 1) : 0;
+            $matieresStats[$attr->id]['taux'] = $attenduesParMatiere > 0 ? round(($st['saisies'] / $attenduesParMatiere) * 100, 1) : 0;
         }
 
         // Nettoyage de l'année scolaire pour éviter le doublon "Année Scolaire : Année Scolaire 2026-2027"
@@ -694,11 +793,16 @@ class ReleveNoteController extends Controller implements HasMiddleware
             'sessionAnnee' => $sessionAnnee,
             'classe' => $classe,
             'titrePeriode' => $titrePeriode,
+            'documentTitle' => $documentTitle,
+            'evaluationsLabel' => $evaluationsLabel,
             'attributions' => $attributions,
             'eleves' => $eleves,
             'stats' => [
                 'nb_eleves' => $nbEleves,
                 'nb_matieres' => $nbMatieres,
+                'nb_evaluations' => $nbEvaluations,
+                'is_multi_evaluation' => $isMultiEvaluation,
+                'nb_cellules_partielles' => $nbCellulesPartielles,
                 'total_coeff_classe' => $totalCoeffClasse,
                 'notes_attendues' => $notesAttendues,
                 'notes_saisies' => $notesSaisiesGlobal,
@@ -710,7 +814,7 @@ class ReleveNoteController extends Controller implements HasMiddleware
                 'min_moyenne' => $minMoyenne,
                 'matieres_stats' => $matieresStats,
             ],
-            'dateGeneration' => now()->format('d/m/Y H:i'),
+            'dateGeneration' => now()->format('d-m-Y H:i'),
         ])->setPaper('a4', 'landscape');
 
         $fileName = sprintf(
@@ -724,9 +828,60 @@ class ReleveNoteController extends Controller implements HasMiddleware
     }
 
     /**
+     * Détermine si un statut de présence correspond à un élève présent à l'évaluation.
+     * Accepte la valeur canonique `present` ainsi que l'alias historique `P` pour compatibilité ascendante.
+     *
+     * @param  string|null  $status  Statut issu de `notes.statut_presence`.
+     * @return bool Vrai si la note chiffrée doit être prise en compte.
+     */
+    private static function isPresentStatus(?string $status): bool
+    {
+        return in_array($status, ['present', 'P', null, ''], true);
+    }
+
+    /**
+     * Détermine si un statut de présence correspond à une absence explicite (justifiée ou non).
+     *
+     * @param  string|null  $status  Statut issu de `notes.statut_presence`.
+     * @return bool Vrai en cas d'absence explicite.
+     */
+    private static function isAbsentStatus(?string $status): bool
+    {
+        return in_array($status, ['absent_justifie', 'absent_non_justifie', 'A'], true);
+    }
+
+    /**
+     * Détermine si un statut de présence correspond spécifiquement à une absence non justifiée.
+     *
+     * @param  string|null  $status  Statut issu de `notes.statut_presence`.
+     * @return bool Vrai si l'élève est absent sans justificatif.
+     */
+    private static function isUnjustifiedAbsenceStatus(?string $status): bool
+    {
+        return in_array($status, ['absent_non_justifie', 'A'], true);
+    }
+
+    /**
+     * Convertit un statut de présence sans note chiffrée en libellé court lisible pour les PDF officiels.
+     *
+     * @param  string|null  $status  Statut issu de `notes.statut_presence`.
+     * @param  bool  $compterAnjZero  Indique si l'absence non justifiée compte comme 0/20 dans l'établissement.
+     * @return string Libellé abrégé (`ABS`, `ABS (0)`, `ABS J`, `N.E.` ou `-`).
+     */
+    private static function formatPresenceCode(?string $status, bool $compterAnjZero = false): string
+    {
+        return match ($status) {
+            'absent_justifie' => 'ABS J',
+            'absent_non_justifie', 'A' => $compterAnjZero ? 'ABS (0)' : 'ABS',
+            'non_evalue' => 'N.E.',
+            default => '-',
+        };
+    }
+
+    /**
      * Calcule la mention littéraire officielle à partir de la moyenne sur 20.
      *
-     * @param float $moyenne Moyenne générale de l'élève.
+     * @param  float  $moyenne  Moyenne générale de l'élève.
      * @return string Mention officielle correspondante.
      */
     private static function getMention(float $moyenne): string

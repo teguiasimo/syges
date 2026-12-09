@@ -20,8 +20,6 @@ return new class extends Migration
 {
     /**
      * Exécute la migration de regroupement transactionnelle et idempotente.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -115,8 +113,6 @@ return new class extends Migration
 
     /**
      * Annule la migration (no-op volontaire pour préserver l'intégrité des données fusionnées).
-     *
-     * @return void
      */
     public function down(): void
     {
@@ -176,7 +172,6 @@ return new class extends Migration
      *     old_codes: list<string>,
      *     old_names: list<string>
      * }  $groupe  Définition du palier cible et des codes/noms sources à fusionner
-     * @return void
      */
     private function fusionnerGroupePaliers(int $etabId, array $groupe): void
     {
@@ -253,7 +248,6 @@ return new class extends Migration
      *
      * @param  int  $sourceNiveauId  Identifiant du niveau absorbé (à supprimer ensuite)
      * @param  int  $targetNiveauId  Identifiant du niveau conservé
-     * @return void
      */
     private function reattacherDependancesNiveau(int $sourceNiveauId, int $targetNiveauId): void
     {
@@ -280,7 +274,6 @@ return new class extends Migration
      *
      * @param  int  $sourceNiveauId  Identifiant du niveau absorbé
      * @param  int  $targetNiveauId  Identifiant du niveau conservé
-     * @return void
      */
     private function reattacherClasses(int $sourceNiveauId, int $targetNiveauId): void
     {
@@ -320,7 +313,6 @@ return new class extends Migration
      *
      * @param  int  $sourceNiveauId  Identifiant du niveau absorbé
      * @param  int  $targetNiveauId  Identifiant du niveau conservé
-     * @return void
      */
     private function fusionnerFraisScolaires(int $sourceNiveauId, int $targetNiveauId): void
     {
@@ -391,7 +383,6 @@ return new class extends Migration
      * @param  string  $table  Nom de la table (`dispenses_financieres` ou `souscriptions_frais_optionnels`)
      * @param  int  $srcFraisId  Identifiant de la ligne `frais_scolaires` absorbée
      * @param  int  $destFraisId  Identifiant de la ligne `frais_scolaires` cible
-     * @return void
      */
     private function remapperTableUniqueParCompteFrais(string $table, int $srcFraisId, int $destFraisId): void
     {
@@ -422,7 +413,6 @@ return new class extends Migration
      *
      * @param  int  $sourceNiveauId  Identifiant du niveau absorbé
      * @param  int  $targetNiveauId  Identifiant du niveau conservé
-     * @return void
      */
     private function fusionnerMatiereNiveaux(int $sourceNiveauId, int $targetNiveauId): void
     {

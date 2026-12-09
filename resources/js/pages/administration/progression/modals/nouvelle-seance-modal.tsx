@@ -54,16 +54,30 @@ export function NouvelleSeanceModal({
     const isEdit = !!editingSeance;
 
     const { data, setData, post, put, processing, errors, reset } = useForm({
-        attribution_id: editingSeance?.attribution_id ? String(editingSeance.attribution_id) : (defaultAttributionId ? String(defaultAttributionId) : ''),
-        periode_id: editingSeance?.periode_id ? String(editingSeance.periode_id) : '',
-        date_seance: formatDateForInput(editingSeance?.date_seance || new Date()),
-        semaine_numero: editingSeance?.semaine_numero ? String(editingSeance.semaine_numero) : '',
+        attribution_id: editingSeance?.attribution_id
+            ? String(editingSeance.attribution_id)
+            : defaultAttributionId
+              ? String(defaultAttributionId)
+              : '',
+        periode_id: editingSeance?.periode_id
+            ? String(editingSeance.periode_id)
+            : '',
+        date_seance: formatDateForInput(
+            editingSeance?.date_seance || new Date(),
+        ),
+        semaine_numero: editingSeance?.semaine_numero
+            ? String(editingSeance.semaine_numero)
+            : '',
         chapitre: editingSeance?.chapitre || '',
         titre_lecon: editingSeance?.titre_lecon || '',
         resume_activite: editingSeance?.resume_activite || '',
         travail_a_faire: editingSeance?.travail_a_faire || '',
-        heures_prevues: editingSeance?.heures_prevues ? String(editingSeance.heures_prevues) : '2.0',
-        heures_effectuees: editingSeance?.heures_effectuees ? String(editingSeance.heures_effectuees) : '2.0',
+        heures_prevues: editingSeance?.heures_prevues
+            ? String(editingSeance.heures_prevues)
+            : '2.0',
+        heures_effectuees: editingSeance?.heures_effectuees
+            ? String(editingSeance.heures_effectuees)
+            : '2.0',
         statut: editingSeance?.statut || 'fait',
         motif_report: editingSeance?.motif_report || '',
     });
@@ -72,9 +86,13 @@ export function NouvelleSeanceModal({
         if (editingSeance) {
             setData({
                 attribution_id: String(editingSeance.attribution_id),
-                periode_id: editingSeance.periode_id ? String(editingSeance.periode_id) : '',
+                periode_id: editingSeance.periode_id
+                    ? String(editingSeance.periode_id)
+                    : '',
                 date_seance: formatDateForInput(editingSeance.date_seance),
-                semaine_numero: editingSeance.semaine_numero ? String(editingSeance.semaine_numero) : '',
+                semaine_numero: editingSeance.semaine_numero
+                    ? String(editingSeance.semaine_numero)
+                    : '',
                 chapitre: editingSeance.chapitre,
                 titre_lecon: editingSeance.titre_lecon,
                 resume_activite: editingSeance.resume_activite || '',
@@ -87,7 +105,10 @@ export function NouvelleSeanceModal({
         } else {
             reset();
             if (defaultAttributionId) {
-                setData((prev) => ({ ...prev, attribution_id: String(defaultAttributionId) }));
+                setData((prev) => ({
+                    ...prev,
+                    attribution_id: String(defaultAttributionId),
+                }));
             }
         }
     }, [editingSeance, defaultAttributionId, open]);
@@ -108,7 +129,8 @@ export function NouvelleSeanceModal({
                 onSuccess: () => {
                     toast.success('Séance de cours mise à jour avec succès', {
                         position: 'top-right',
-                        className: 'bg-emerald-600 text-white font-medium border-none shadow-lg',
+                        className:
+                            'bg-emerald-600 text-white font-medium border-none shadow-lg',
                     });
                     onOpenChange(false);
                 },
@@ -122,10 +144,14 @@ export function NouvelleSeanceModal({
             post('/administration/progression-pedagogique', {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success('Séance enregistrée avec succès dans le cahier de texte', {
-                        position: 'top-right',
-                        className: 'bg-emerald-600 text-white font-medium border-none shadow-lg',
-                    });
+                    toast.success(
+                        'Séance enregistrée avec succès dans le cahier de texte',
+                        {
+                            position: 'top-right',
+                            className:
+                                'bg-emerald-600 text-white font-medium border-none shadow-lg',
+                        },
+                    );
                     reset();
                     onOpenChange(false);
                 },
@@ -143,33 +169,44 @@ export function NouvelleSeanceModal({
             <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
                     <div className="flex items-center gap-2 text-teal-600">
-                        <BookOpen className="w-5 h-5 shrink-0" />
+                        <BookOpen className="h-5 w-5 shrink-0" />
                         <DialogTitle>
-                            {isEdit ? 'Modifier la séance du cours' : 'Consigner une séance dans le cahier de texte'}
+                            {isEdit
+                                ? 'Modifier la séance du cours'
+                                : 'Consigner une séance dans le cahier de texte'}
                         </DialogTitle>
                     </div>
                     <DialogDescription>
-                        Renseignez les détails didactiques, le volume horaire et les devoirs assignés pour le suivi de la progression.
+                        Renseignez les détails didactiques, le volume horaire et
+                        les devoirs assignés pour le suivi de la progression.
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {/* Attribution & Période */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-1.5 min-w-0">
-                            <Label htmlFor="attribution_id" className="text-xs font-semibold">
-                                Cours & Classe <span className="text-rose-500">*</span>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="min-w-0 space-y-1.5">
+                            <Label
+                                htmlFor="attribution_id"
+                                className="text-xs font-semibold"
+                            >
+                                Cours & Classe{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <SearchableSelect
                                 id="attribution_id"
                                 options={attributions.map((attr) => ({
                                     value: String(attr.id),
                                     label: `${attr.classe?.nom ?? ''} - ${attr.matiere?.nom ?? ''}`,
-                                    description: attr.personnel?.nom ? `Prof. ${[attr.personnel.nom, attr.personnel.prenom].filter(Boolean).join(' ')}` : undefined,
+                                    description: attr.personnel?.nom
+                                        ? `Prof. ${[attr.personnel.nom, attr.personnel.prenom].filter(Boolean).join(' ')}`
+                                        : undefined,
                                     group: attr.classe?.nom || 'Cours',
                                 }))}
                                 value={data.attribution_id}
-                                onValueChange={(val) => setData('attribution_id', val)}
+                                onValueChange={(val) =>
+                                    setData('attribution_id', val)
+                                }
                                 disabled={isEdit}
                                 placeholder="Sélectionner un cours..."
                                 searchPlaceholder="Rechercher une classe ou matière..."
@@ -177,55 +214,81 @@ export function NouvelleSeanceModal({
                                 className="h-9 text-xs font-normal"
                             />
                             {errors.attribution_id && (
-                                <p className="text-xs text-rose-500">{errors.attribution_id}</p>
+                                <p className="text-xs text-rose-500">
+                                    {errors.attribution_id}
+                                </p>
                             )}
                         </div>
 
-                        <div className="space-y-1.5 min-w-0">
-                            <Label htmlFor="periode_id" className="text-xs font-semibold">
+                        <div className="min-w-0 space-y-1.5">
+                            <Label
+                                htmlFor="periode_id"
+                                className="text-xs font-semibold"
+                            >
                                 Trimestre / Période
                             </Label>
                             <Select
                                 value={data.periode_id}
-                                onValueChange={(val) => setData('periode_id', val)}
+                                onValueChange={(val) =>
+                                    setData('periode_id', val)
+                                }
                             >
-                                <SelectTrigger id="periode_id" className="w-full min-w-0">
+                                <SelectTrigger
+                                    id="periode_id"
+                                    className="w-full min-w-0"
+                                >
                                     <SelectValue placeholder="Toutes périodes ou choisir..." />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {periodes.map((p) => (
-                                        <SelectItem key={p.id} value={String(p.id)}>
+                                        <SelectItem
+                                            key={p.id}
+                                            value={String(p.id)}
+                                        >
                                             {p.nom} ({p.code})
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                             {errors.periode_id && (
-                                <p className="text-xs text-rose-500">{errors.periode_id}</p>
+                                <p className="text-xs text-rose-500">
+                                    {errors.periode_id}
+                                </p>
                             )}
                         </div>
                     </div>
 
                     {/* Date de séance & Numéro de semaine */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                            <Label htmlFor="date_seance" className="text-xs font-semibold">
-                                Date de la séance <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="date_seance"
+                                className="text-xs font-semibold"
+                            >
+                                Date de la séance{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Input
                                 id="date_seance"
                                 type="date"
                                 value={data.date_seance}
-                                onChange={(e) => setData('date_seance', e.target.value)}
+                                onChange={(e) =>
+                                    setData('date_seance', e.target.value)
+                                }
                                 required
                             />
                             {errors.date_seance && (
-                                <p className="text-xs text-rose-500">{errors.date_seance}</p>
+                                <p className="text-xs text-rose-500">
+                                    {errors.date_seance}
+                                </p>
                             )}
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="semaine_numero" className="text-xs font-semibold">
+                            <Label
+                                htmlFor="semaine_numero"
+                                className="text-xs font-semibold"
+                            >
                                 Semaine pédagogique (1 à 36)
                             </Label>
                             <Input
@@ -235,10 +298,14 @@ export function NouvelleSeanceModal({
                                 max="52"
                                 placeholder="Ex: 5"
                                 value={data.semaine_numero}
-                                onChange={(e) => setData('semaine_numero', e.target.value)}
+                                onChange={(e) =>
+                                    setData('semaine_numero', e.target.value)
+                                }
                             />
                             {errors.semaine_numero && (
-                                <p className="text-xs text-rose-500">{errors.semaine_numero}</p>
+                                <p className="text-xs text-rose-500">
+                                    {errors.semaine_numero}
+                                </p>
                             )}
                         </div>
                     </div>
@@ -246,43 +313,63 @@ export function NouvelleSeanceModal({
                     {/* Chapitre & Titre de la leçon */}
                     <div className="space-y-3">
                         <div className="space-y-1.5">
-                            <Label htmlFor="chapitre" className="text-xs font-semibold">
-                                Chapitre / Module didactique <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="chapitre"
+                                className="text-xs font-semibold"
+                            >
+                                Chapitre / Module didactique{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Input
                                 id="chapitre"
                                 placeholder="Ex: Chapitre 2 : La trigonométrie"
                                 value={data.chapitre}
-                                onChange={(e) => setData('chapitre', e.target.value)}
+                                onChange={(e) =>
+                                    setData('chapitre', e.target.value)
+                                }
                                 required
                             />
                             {errors.chapitre && (
-                                <p className="text-xs text-rose-500">{errors.chapitre}</p>
+                                <p className="text-xs text-rose-500">
+                                    {errors.chapitre}
+                                </p>
                             )}
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="titre_lecon" className="text-xs font-semibold">
-                                Titre précis de la leçon <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="titre_lecon"
+                                className="text-xs font-semibold"
+                            >
+                                Titre précis de la leçon{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Input
                                 id="titre_lecon"
                                 placeholder="Ex: Formules d'addition et de duplication"
                                 value={data.titre_lecon}
-                                onChange={(e) => setData('titre_lecon', e.target.value)}
+                                onChange={(e) =>
+                                    setData('titre_lecon', e.target.value)
+                                }
                                 required
                             />
                             {errors.titre_lecon && (
-                                <p className="text-xs text-rose-500">{errors.titre_lecon}</p>
+                                <p className="text-xs text-rose-500">
+                                    {errors.titre_lecon}
+                                </p>
                             )}
                         </div>
                     </div>
 
                     {/* Volume horaire prévu & effectué & Statut */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                         <div className="space-y-1.5">
-                            <Label htmlFor="heures_prevues" className="text-xs font-semibold">
-                                Heures prévues (h) <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="heures_prevues"
+                                className="text-xs font-semibold"
+                            >
+                                Heures prévues (h){' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Input
                                 id="heures_prevues"
@@ -290,17 +377,25 @@ export function NouvelleSeanceModal({
                                 step="0.5"
                                 min="0.5"
                                 value={data.heures_prevues}
-                                onChange={(e) => setData('heures_prevues', e.target.value)}
+                                onChange={(e) =>
+                                    setData('heures_prevues', e.target.value)
+                                }
                                 required
                             />
                             {errors.heures_prevues && (
-                                <p className="text-xs text-rose-500">{errors.heures_prevues}</p>
+                                <p className="text-xs text-rose-500">
+                                    {errors.heures_prevues}
+                                </p>
                             )}
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="heures_effectuees" className="text-xs font-semibold">
-                                Heures effectuées (h) <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="heures_effectuees"
+                                className="text-xs font-semibold"
+                            >
+                                Heures effectuées (h){' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Input
                                 id="heures_effectuees"
@@ -308,47 +403,70 @@ export function NouvelleSeanceModal({
                                 step="0.5"
                                 min="0"
                                 value={data.heures_effectuees}
-                                onChange={(e) => setData('heures_effectuees', e.target.value)}
+                                onChange={(e) =>
+                                    setData('heures_effectuees', e.target.value)
+                                }
                                 required
                             />
                             {errors.heures_effectuees && (
-                                <p className="text-xs text-rose-500">{errors.heures_effectuees}</p>
+                                <p className="text-xs text-rose-500">
+                                    {errors.heures_effectuees}
+                                </p>
                             )}
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="statut" className="text-xs font-semibold">
-                                État d'avancement <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="statut"
+                                className="text-xs font-semibold"
+                            >
+                                État d'avancement{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Select
                                 value={data.statut}
-                                onValueChange={(val: any) => setData('statut', val)}
+                                onValueChange={(val: any) =>
+                                    setData('statut', val)
+                                }
                             >
                                 <SelectTrigger id="statut">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="fait">Fait (Achevée)</SelectItem>
-                                    <SelectItem value="en_cours">En cours</SelectItem>
-                                    <SelectItem value="reporte">Reportée</SelectItem>
+                                    <SelectItem value="fait">
+                                        Fait (Achevée)
+                                    </SelectItem>
+                                    <SelectItem value="en_cours">
+                                        En cours
+                                    </SelectItem>
+                                    <SelectItem value="reporte">
+                                        Reportée
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                             {errors.statut && (
-                                <p className="text-xs text-rose-500">{errors.statut}</p>
+                                <p className="text-xs text-rose-500">
+                                    {errors.statut}
+                                </p>
                             )}
                         </div>
                     </div>
 
                     {data.statut === 'reporte' && (
                         <div className="space-y-1.5">
-                            <Label htmlFor="motif_report" className="text-xs font-semibold text-rose-600">
+                            <Label
+                                htmlFor="motif_report"
+                                className="text-xs font-semibold text-rose-600"
+                            >
                                 Motif du report
                             </Label>
                             <Input
                                 id="motif_report"
                                 placeholder="Ex: Jour férié imprévu, indisposition..."
                                 value={data.motif_report}
-                                onChange={(e) => setData('motif_report', e.target.value)}
+                                onChange={(e) =>
+                                    setData('motif_report', e.target.value)
+                                }
                             />
                         </div>
                     )}
@@ -356,7 +474,10 @@ export function NouvelleSeanceModal({
                     {/* Résumé de l'activité & Devoirs */}
                     <div className="space-y-3">
                         <div className="space-y-1.5">
-                            <Label htmlFor="resume_activite" className="text-xs font-semibold">
+                            <Label
+                                htmlFor="resume_activite"
+                                className="text-xs font-semibold"
+                            >
                                 Résumé de l'activité / Contenu enseigné
                             </Label>
                             <Textarea
@@ -364,20 +485,28 @@ export function NouvelleSeanceModal({
                                 rows={2}
                                 placeholder="Détails succincts sur les définitions vues, théorèmes appliqués, exercices résolus..."
                                 value={data.resume_activite}
-                                onChange={(e) => setData('resume_activite', e.target.value)}
+                                onChange={(e) =>
+                                    setData('resume_activite', e.target.value)
+                                }
                             />
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="travail_a_faire" className="text-xs font-semibold">
-                                Travail assigné aux élèves (Devoirs / Exercices de maison)
+                            <Label
+                                htmlFor="travail_a_faire"
+                                className="text-xs font-semibold"
+                            >
+                                Travail assigné aux élèves (Devoirs / Exercices
+                                de maison)
                             </Label>
                             <Textarea
                                 id="travail_a_faire"
                                 rows={2}
                                 placeholder="Ex: Exercices 4 et 5 page 82 du manuel CIAM, réviser la démonstration..."
                                 value={data.travail_a_faire}
-                                onChange={(e) => setData('travail_a_faire', e.target.value)}
+                                onChange={(e) =>
+                                    setData('travail_a_faire', e.target.value)
+                                }
                             />
                         </div>
                     </div>
@@ -393,15 +522,17 @@ export function NouvelleSeanceModal({
                         </Button>
                         <Button
                             type="submit"
-                            className="bg-teal-600 hover:bg-teal-700 text-white gap-1.5"
+                            className="gap-1.5 bg-teal-600 text-white hover:bg-teal-700"
                             disabled={processing}
                         >
                             {processing ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <Loader2 className="h-4 w-4 animate-spin" />
                             ) : (
-                                <Save className="w-4 h-4" />
+                                <Save className="h-4 w-4" />
                             )}
-                            {isEdit ? 'Enregistrer les modifications' : 'Consigner la séance'}
+                            {isEdit
+                                ? 'Enregistrer les modifications'
+                                : 'Consigner la séance'}
                         </Button>
                     </DialogFooter>
                 </form>

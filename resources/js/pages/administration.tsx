@@ -359,22 +359,24 @@ export default function Administration() {
     return (
         <>
             <Head title={t('admin.title')} />
-            <div className="flex h-full flex-1 flex-col gap-6 sm:gap-8 p-4 sm:p-6 lg:p-8">
+            <div className="flex h-full flex-1 flex-col gap-6 p-4 sm:gap-8 sm:p-6 lg:p-8">
                 {/* Titre et sous-titre de la page */}
                 <div>
-                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                    <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
                         {t('admin.title')}
                     </h1>
-                    <p className="text-muted-foreground text-sm mt-1.5">
+                    <p className="text-muted-foreground mt-1.5 text-sm">
                         {t('admin.subtitle')}
                     </p>
                 </div>
 
                 {visibleModules.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border border-dashed border-border bg-card/40">
-                        <ShieldCheck className="size-12 text-muted-foreground/40 mb-3" />
-                        <h3 className="text-base font-semibold text-foreground">{t('admin.no_modules')}</h3>
-                        <p className="text-xs text-muted-foreground mt-1 max-w-sm">
+                    <div className="border-border bg-card/40 flex flex-col items-center justify-center rounded-2xl border border-dashed p-12 text-center">
+                        <ShieldCheck className="text-muted-foreground/40 mb-3 size-12" />
+                        <h3 className="text-foreground text-base font-semibold">
+                            {t('admin.no_modules')}
+                        </h3>
+                        <p className="text-muted-foreground mt-1 max-w-sm text-xs">
                             {t('admin.no_modules_desc')}
                         </p>
                     </div>
@@ -382,49 +384,63 @@ export default function Administration() {
                     /* Affichage structuré par pôles de priorité opérationnelle */
                     <div className="flex flex-col gap-8">
                         {groupedModules.map((group) => (
-                            <section key={group.category} className="flex flex-col gap-3.5">
+                            <section
+                                key={group.category}
+                                className="flex flex-col gap-3.5"
+                            >
                                 {/* En-tête de pôle opérationnel */}
                                 <div className="flex items-center gap-2 px-0.5">
-                                    <span className="h-2 w-2 rounded-full bg-primary/70 ring-4 ring-primary/10" />
-                                    <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                                    <span className="bg-primary/70 ring-primary/10 h-2 w-2 rounded-full ring-4" />
+                                    <h2 className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
                                         {group.category}
                                     </h2>
-                                    <div className="h-px flex-1 bg-border/60 ml-2" />
+                                    <div className="bg-border/60 ml-2 h-px flex-1" />
                                 </div>
 
                                 {/* Grille de cartes pour ce pôle */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                                     {group.modules.map((module) => {
                                         const IconComponent = module.icon;
-                                        const isClickable = module.href && module.href !== '#';
-                                        const CardWrapper = isClickable ? Link : 'div';
+                                        const isClickable =
+                                            module.href && module.href !== '#';
+                                        const CardWrapper = isClickable
+                                            ? Link
+                                            : 'div';
                                         const title = t(module.titleKey);
                                         const description = t(module.descKey);
 
                                         return (
                                             <CardWrapper
                                                 key={module.titleKey}
-                                                href={isClickable ? module.href : undefined}
+                                                href={
+                                                    isClickable
+                                                        ? module.href
+                                                        : undefined
+                                                }
                                                 className={`group flex items-center justify-between rounded-2xl border border-slate-200/90 bg-slate-50/75 p-5 transition-all duration-200 ${
                                                     isClickable
-                                                        ? 'hover:bg-white hover:border-slate-300 hover:shadow-md hover:-translate-y-0.5 cursor-pointer'
+                                                        ? 'cursor-pointer hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-md'
                                                         : 'cursor-default opacity-85'
                                                 }`}
                                             >
                                                 {/* Côté gauche : Icône badge + Titre et Description */}
-                                                <div className="flex items-center gap-4 min-w-0">
+                                                <div className="flex min-w-0 items-center gap-4">
                                                     <div
-                                                        className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${module.bgColor} ${module.color} shadow-xs group-hover:scale-105 transition-transform duration-200`}
+                                                        className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${module.bgColor} ${module.color} shadow-xs transition-transform duration-200 group-hover:scale-105`}
                                                     >
                                                         <IconComponent className="size-6" />
                                                     </div>
                                                     <div className="min-w-0 flex-1">
-                                                        <h3 className={`text-sm sm:text-base font-bold truncate ${
-                                                            isClickable ? 'text-foreground group-hover:text-primary transition-colors' : 'text-foreground'
-                                                        }`}>
+                                                        <h3
+                                                            className={`truncate text-sm font-bold sm:text-base ${
+                                                                isClickable
+                                                                    ? 'text-foreground group-hover:text-primary transition-colors'
+                                                                    : 'text-foreground'
+                                                            }`}
+                                                        >
                                                             {title}
                                                         </h3>
-                                                        <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                                                        <p className="text-muted-foreground mt-0.5 truncate text-xs">
                                                             {description}
                                                         </p>
                                                     </div>
@@ -432,7 +448,7 @@ export default function Administration() {
 
                                                 {/* Côté droit : Flèche de navigation */}
                                                 {isClickable && (
-                                                    <ChevronRight className="size-4 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0 ml-3" />
+                                                    <ChevronRight className="text-muted-foreground/40 group-hover:text-primary ml-3 size-4 shrink-0 transition-all group-hover:translate-x-1" />
                                                 )}
                                             </CardWrapper>
                                         );

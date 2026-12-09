@@ -50,7 +50,6 @@ class EspoirComplexeSeeder extends Seeder
     /**
      * Exécute le peuplement complet et idempotent du Groupe Scolaire ESPOIR.
      *
-     * @return void
      *
      * @throws RuntimeException Si le fichier JSON des effectifs est introuvable ou invalide.
      */
@@ -103,8 +102,6 @@ class EspoirComplexeSeeder extends Seeder
 
     /**
      * Crée ou met à jour l'Institution mère « Groupe Scolaire Bilingue Privé Laïc ESPOIR ».
-     *
-     * @return Institution
      */
     private function seedInstitution(): Institution
     {
@@ -313,7 +310,6 @@ class EspoirComplexeSeeder extends Seeder
      *
      * @param  Etablissement  $matEtab  Campus Maternelle
      * @param  Etablissement  $priEtab  Campus Primaire
-     * @return void
      */
     private function seedStaffAccounts(Etablissement $matEtab, Etablissement $priEtab): void
     {
@@ -625,7 +621,6 @@ class EspoirComplexeSeeder extends Seeder
      * @param  Etablissement  $matEtab  Campus Maternelle
      * @param  Etablissement  $priEtab  Campus Primaire
      * @param  array<string, Classe>  $classesByJsonKey  Classes indexées par clé JSON
-     * @return void
      */
     private function seedEnseignantsEtTitulaires(
         Etablissement $matEtab,
@@ -722,7 +717,6 @@ class EspoirComplexeSeeder extends Seeder
      * @param  Etablissement  $priEtab  Campus Primaire (75 000 FCFA)
      * @param  AnneeScolaire  $annee  Année scolaire 2026-2027
      * @param  array<int, array<int, Niveau>>  $niveauxByEtab  Niveaux regroupés par ID d'établissement
-     * @return void
      */
     private function seedFinancesConfiguration(
         Etablissement $matEtab,
@@ -885,7 +879,6 @@ class EspoirComplexeSeeder extends Seeder
      * @param  AnneeScolaire  $annee  Année scolaire 2026-2027
      * @param  array<string, Classe>  $classesByJsonKey  Classes indexées par clé JSON
      * @param  array<string, array<int, array<string, mixed>>>  $elevesParClasse  Données élèves extraites
-     * @return void
      */
     private function seedElevesEtInscriptions(
         Etablissement $matEtab,
@@ -949,4 +942,3 @@ class EspoirComplexeSeeder extends Seeder
         }
     }
 }
-

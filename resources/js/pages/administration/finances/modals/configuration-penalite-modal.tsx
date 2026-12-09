@@ -39,12 +39,16 @@ export default function ConfigurationPenaliteModal({
     etablissementId,
     config,
 }: ConfigurationPenaliteModalProps) {
-    const [nom, setNom] = useState(config?.nom || 'Pénalité standard pour retard de tranche');
-    const [modeCalcul, setModeCalcul] = useState<'montant_fixe' | 'pourcentage'>(
-        config?.mode_calcul || 'montant_fixe'
+    const [nom, setNom] = useState(
+        config?.nom || 'Pénalité standard pour retard de tranche',
     );
+    const [modeCalcul, setModeCalcul] = useState<
+        'montant_fixe' | 'pourcentage'
+    >(config?.mode_calcul || 'montant_fixe');
     const [valeur, setValeur] = useState(config?.valeur?.toString() || '2000');
-    const [joursGrace, setJoursGrace] = useState(config?.jours_grace?.toString() || '5');
+    const [joursGrace, setJoursGrace] = useState(
+        config?.jours_grace?.toString() || '5',
+    );
     const [isActive, setIsActive] = useState(config?.is_active ?? true);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -64,8 +68,16 @@ export default function ConfigurationPenaliteModal({
         const valNum = parseFloat(valeur);
         const joursNum = parseInt(joursGrace, 10);
 
-        if (!nom.trim() || isNaN(valNum) || valNum <= 0 || isNaN(joursNum) || joursNum < 0) {
-            toast.error('Veuillez renseigner des paramètres de calcul valides.');
+        if (
+            !nom.trim() ||
+            isNaN(valNum) ||
+            valNum <= 0 ||
+            isNaN(joursNum) ||
+            joursNum < 0
+        ) {
+            toast.error(
+                'Veuillez renseigner des paramètres de calcul valides.',
+            );
             return;
         }
 
@@ -83,23 +95,30 @@ export default function ConfigurationPenaliteModal({
             },
             {
                 onSuccess: () => {
-                    toast.success('Règle de pénalité de retard enregistrée avec succès.');
+                    toast.success(
+                        'Règle de pénalité de retard enregistrée avec succès.',
+                    );
                     onClose();
                 },
                 onError: (errors) => {
                     const first = Object.values(errors)[0] as string;
-                    toast.error(first || "Erreur lors de l'enregistrement de la pénalité.");
+                    toast.error(
+                        first ||
+                            "Erreur lors de l'enregistrement de la pénalité.",
+                    );
                 },
                 onFinish: () => setIsSubmitting(false),
-            }
+            },
         );
     };
 
     return (
-        <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
+        <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="max-w-md">
                 <DialogHeader>
-                    <DialogTitle>Paramétrage des Pénalités de Retard</DialogTitle>
+                    <DialogTitle>
+                        Paramétrage des Pénalités de Retard
+                    </DialogTitle>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4 py-2">
@@ -108,74 +127,107 @@ export default function ConfigurationPenaliteModal({
                         <Input
                             id="nom"
                             value={nom}
-                            onChange={e => setNom(e.target.value)}
+                            onChange={(e) => setNom(e.target.value)}
                             placeholder="ex: Majoration pour retard de paiement"
                             required
                         />
                     </div>
 
                     {/* Grille responsive : 1 colonne sur mobile, 2 colonnes dès sm */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="space-y-1 min-w-0">
-                            <Label htmlFor="modeCalcul">Mode d'application *</Label>
-                            <Select value={modeCalcul} onValueChange={(val: 'montant_fixe' | 'pourcentage') => setModeCalcul(val)}>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div className="min-w-0 space-y-1">
+                            <Label htmlFor="modeCalcul">
+                                Mode d'application *
+                            </Label>
+                            <Select
+                                value={modeCalcul}
+                                onValueChange={(
+                                    val: 'montant_fixe' | 'pourcentage',
+                                ) => setModeCalcul(val)}
+                            >
                                 <SelectTrigger>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="montant_fixe">Montant forfaitaire (FCFA)</SelectItem>
-                                    <SelectItem value="pourcentage">Pourcentage du reste dû (%)</SelectItem>
+                                    <SelectItem value="montant_fixe">
+                                        Montant forfaitaire (FCFA)
+                                    </SelectItem>
+                                    <SelectItem value="pourcentage">
+                                        Pourcentage du reste dû (%)
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
 
-                        <div className="space-y-1 min-w-0">
+                        <div className="min-w-0 space-y-1">
                             <Label htmlFor="valeur">
-                                Valeur {modeCalcul === 'pourcentage' ? '(%)' : '(FCFA)'} *
+                                Valeur{' '}
+                                {modeCalcul === 'pourcentage'
+                                    ? '(%)'
+                                    : '(FCFA)'}{' '}
+                                *
                             </Label>
                             <Input
                                 id="valeur"
                                 type="number"
                                 min="1"
                                 value={valeur}
-                                onChange={e => setValeur(e.target.value)}
+                                onChange={(e) => setValeur(e.target.value)}
                                 required
                             />
                         </div>
                     </div>
 
                     <div className="space-y-1">
-                        <Label htmlFor="joursGrace">Jours de grâce (Tolérance après la date limite) *</Label>
+                        <Label htmlFor="joursGrace">
+                            Jours de grâce (Tolérance après la date limite) *
+                        </Label>
                         <Input
                             id="joursGrace"
                             type="number"
                             min="0"
                             placeholder="ex: 5 jours de grâce"
                             value={joursGrace}
-                            onChange={e => setJoursGrace(e.target.value)}
+                            onChange={(e) => setJoursGrace(e.target.value)}
                             required
                         />
                         <p className="text-xs text-slate-500">
-                            Nombre de jours après l'échéance calendaire avant que la pénalité ne devienne exigible.
+                            Nombre de jours après l'échéance calendaire avant
+                            que la pénalité ne devienne exigible.
                         </p>
                     </div>
 
-                    <label className="flex items-start gap-2.5 text-sm cursor-pointer pt-1">
+                    <label className="flex cursor-pointer items-start gap-2.5 pt-1 text-sm">
                         <input
                             type="checkbox"
                             checked={isActive}
-                            onChange={e => setIsActive(e.target.checked)}
+                            onChange={(e) => setIsActive(e.target.checked)}
                             className="mt-0.5 shrink-0 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                         />
-                        <span className="font-medium leading-snug">Activer le calcul automatique des pénalités de retard</span>
+                        <span className="leading-snug font-medium">
+                            Activer le calcul automatique des pénalités de
+                            retard
+                        </span>
                     </label>
 
                     <DialogFooter className="pt-2">
-                        <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={onClose} disabled={isSubmitting}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-full sm:w-auto"
+                            onClick={onClose}
+                            disabled={isSubmitting}
+                        >
                             Annuler
                         </Button>
-                        <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white">
-                            {isSubmitting ? 'Enregistrement...' : 'Enregistrer la configuration'}
+                        <Button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="w-full bg-amber-600 text-white hover:bg-amber-700 sm:w-auto"
+                        >
+                            {isSubmitting
+                                ? 'Enregistrement...'
+                                : 'Enregistrer la configuration'}
                         </Button>
                     </DialogFooter>
                 </form>

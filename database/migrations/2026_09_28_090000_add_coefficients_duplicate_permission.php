@@ -8,8 +8,6 @@ return new class extends Migration
 {
     /**
      * Exécute les migrations pour insérer la permission de duplication de grille de coefficients.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -31,8 +29,6 @@ return new class extends Migration
 
     /**
      * Annule les migrations en retirant la permission.
-     *
-     * @return void
      */
     public function down(): void
     {

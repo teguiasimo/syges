@@ -22,7 +22,7 @@ export function NavMain({ items }: { items: NavItem[] }) {
 
     return (
         <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+            <SidebarGroupLabel className="text-muted-foreground/70 text-xs font-semibold tracking-wider uppercase">
                 PLATEFORME
             </SidebarGroupLabel>
             <SidebarMenu>
@@ -35,7 +35,12 @@ export function NavMain({ items }: { items: NavItem[] }) {
                         >
                             <Link href={item.href} prefetch>
                                 {item.icon && (
-                                    <item.icon className={cn('size-4 shrink-0', item.color)} />
+                                    <item.icon
+                                        className={cn(
+                                            'size-4 shrink-0',
+                                            item.color,
+                                        )}
+                                    />
                                 )}
                                 <span className="truncate">{item.title}</span>
                             </Link>

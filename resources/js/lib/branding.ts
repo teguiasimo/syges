@@ -41,7 +41,11 @@ function resolveIconMimeType(url: string): string | null {
  * @param {string} href URL cible de l'icône
  * @param {string} mode Marqueur d'état (`custom` ou `default`)
  */
-function upsertIconLink(rel: string, href: string, mode: 'custom' | 'default'): void {
+function upsertIconLink(
+    rel: string,
+    href: string,
+    mode: 'custom' | 'default',
+): void {
     const link = document.createElement('link');
     link.rel = rel;
     link.href = href;
@@ -61,7 +65,9 @@ function upsertIconLink(rel: string, href: string, mode: 'custom' | 'default'): 
  *
  * @param {string | null | undefined} faviconUrl URL du logo personnalisé actif, ou `null` pour revenir aux favicons SYGES
  */
-export function syncBrowserFavicon(faviconUrl: string | null | undefined): void {
+export function syncBrowserFavicon(
+    faviconUrl: string | null | undefined,
+): void {
     if (typeof document === 'undefined' || !document.head) {
         return;
     }

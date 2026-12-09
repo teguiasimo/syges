@@ -19,7 +19,7 @@ import {
     Settings,
     Users,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -48,7 +48,6 @@ import {
 } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatDate } from '@/lib/utils';
-import type { BreadcrumbItem } from '@/types';
 import type {
     ArchiveAdministrative,
     ArchivagePageProps,
@@ -57,11 +56,6 @@ import type {
 import { ArchiverModal } from './modals/archiver-modal';
 import { ConfigurationNumerotationModal } from './modals/configuration-numerotation-modal';
 import { DupliquerAnneeModal } from './modals/dupliquer-annee-modal';
-
-const _breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Administration', href: '/administration' },
-    { title: 'Centre d\'Archivage & Reconduction', href: '/administration/archivage' },
-];
 
 /**
  * Centre d'Archivage Administratif, Masques de Numérotation & Reconduction Annuelle.
@@ -80,27 +74,38 @@ export default function ArchivageIndex({
     const [search, setSearch] = useState(filters.search || '');
     const [typeEntite, setTypeEntite] = useState(filters.type_entite || 'all');
     const [selectedMotif, _setSelectedMotif] = useState(filters.motif || 'all');
-    const [selectedStatut, setSelectedStatut] = useState(filters.statut || 'archive');
+    const [selectedStatut, setSelectedStatut] = useState(
+        filters.statut || 'archive',
+    );
 
     // Modals
     const [archiverModalOpen, setArchiverModalOpen] = useState(false);
     const [dupliquerModalOpen, setDupliquerModalOpen] = useState(false);
     const [configModalOpen, setConfigModalOpen] = useState(false);
-    const [selectedConfig, setSelectedConfig] = useState<ConfigurationNumerotation | null>(null);
+    const [selectedConfig, setSelectedConfig] =
+        useState<ConfigurationNumerotation | null>(null);
 
     const handleApplyFilters = (newFilters?: Partial<typeof filters>) => {
         const queryParams: Record<string, string> = {};
 
-        const te = newFilters?.type_entite !== undefined ? newFilters.type_entite : typeEntite;
+        const te =
+            newFilters?.type_entite !== undefined
+                ? newFilters.type_entite
+                : typeEntite;
         if (te && te !== 'all') queryParams.type_entite = te;
 
-        const mo = newFilters?.motif !== undefined ? newFilters.motif : selectedMotif;
+        const mo =
+            newFilters?.motif !== undefined ? newFilters.motif : selectedMotif;
         if (mo && mo !== 'all') queryParams.motif = mo;
 
-        const st = newFilters?.statut !== undefined ? newFilters.statut : selectedStatut;
+        const st =
+            newFilters?.statut !== undefined
+                ? newFilters.statut
+                : selectedStatut;
         if (st && st !== 'all') queryParams.statut = st;
 
-        const sc = newFilters?.search !== undefined ? newFilters.search : search;
+        const sc =
+            newFilters?.search !== undefined ? newFilters.search : search;
         if (sc) queryParams.search = sc;
 
         router.get('/administration/archivage', queryParams, {
@@ -110,16 +115,28 @@ export default function ArchivageIndex({
     };
 
     const handleRestaurer = (archive: ArchiveAdministrative) => {
-        if (confirm(`Confirmez-vous la réintégration / restauration du dossier de « ${archive.nom_complet} » ?`)) {
-            router.post(`/administration/archivage/${archive.id}/restaurer`, {}, {
-                preserveScroll: true,
-                onSuccess: () => {
-                    toast.success(`Dossier de « ${archive.nom_complet} » réintégré avec succès`, {
-                        position: 'top-right',
-                        className: 'bg-emerald-600 text-white font-medium border-emerald-700 shadow-lg',
-                    });
+        if (
+            confirm(
+                `Confirmez-vous la réintégration / restauration du dossier de « ${archive.nom_complet} » ?`,
+            )
+        ) {
+            router.post(
+                `/administration/archivage/${archive.id}/restaurer`,
+                {},
+                {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        toast.success(
+                            `Dossier de « ${archive.nom_complet} » réintégré avec succès`,
+                            {
+                                position: 'top-right',
+                                className:
+                                    'bg-emerald-600 text-white font-medium border-emerald-700 shadow-lg',
+                            },
+                        );
+                    },
                 },
-            });
+            );
         }
     };
 
@@ -131,7 +148,7 @@ export default function ArchivageIndex({
                 header: 'Date Archivage',
                 cell: ({ row }) => (
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-                        <Calendar className="w-3.5 h-3.5 text-teal-600" />
+                        <Calendar className="h-3.5 w-3.5 text-teal-600" />
                         {formatDate(row.original.date_archivage)}
                     </div>
                 ),
@@ -142,12 +159,12 @@ export default function ArchivageIndex({
                 cell: ({ row }) => {
                     const type = row.original.type_entite;
                     return type === 'eleve' ? (
-                        <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 border border-blue-200 gap-1">
-                            <GraduationCap className="w-3 h-3" /> Élève
+                        <Badge className="gap-1 border border-blue-200 bg-blue-100 text-blue-800 hover:bg-blue-100">
+                            <GraduationCap className="h-3 w-3" /> Élève
                         </Badge>
                     ) : (
-                        <Badge className="bg-cyan-100 text-cyan-800 hover:bg-cyan-100 border border-cyan-200 gap-1">
-                            <Users className="w-3 h-3" /> Personnel
+                        <Badge className="gap-1 border border-cyan-200 bg-cyan-100 text-cyan-800 hover:bg-cyan-100">
+                            <Users className="h-3 w-3" /> Personnel
                         </Badge>
                     );
                 },
@@ -159,10 +176,10 @@ export default function ArchivageIndex({
                     const item = row.original;
                     return (
                         <div className="flex flex-col">
-                            <span className="font-bold text-slate-900 text-xs">
+                            <span className="text-xs font-bold text-slate-900">
                                 {item.nom_complet}
                             </span>
-                            <span className="text-[11px] font-mono text-slate-500">
+                            <span className="font-mono text-[11px] text-slate-500">
                                 {item.matricule}
                             </span>
                         </div>
@@ -173,7 +190,7 @@ export default function ArchivageIndex({
                 accessorKey: 'derniere_classe_ou_fonction',
                 header: 'Dernière Affectation',
                 cell: ({ row }) => (
-                    <span className="text-xs text-slate-700 font-medium">
+                    <span className="text-xs font-medium text-slate-700">
                         {row.original.derniere_classe_ou_fonction ?? '---'}
                     </span>
                 ),
@@ -203,11 +220,11 @@ export default function ArchivageIndex({
                 cell: ({ row }) => {
                     const st = row.original.statut;
                     return st === 'archive' ? (
-                        <Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100 border border-amber-300">
+                        <Badge className="border border-amber-300 bg-amber-100 text-amber-800 hover:bg-amber-100">
                             Archivé
                         </Badge>
                     ) : (
-                        <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 border border-emerald-300">
+                        <Badge className="border border-emerald-300 bg-emerald-100 text-emerald-800 hover:bg-emerald-100">
                             Réintégré
                         </Badge>
                     );
@@ -225,10 +242,11 @@ export default function ArchivageIndex({
                                     variant="ghost"
                                     size="sm"
                                     title="Réintégrer / Restaurer le dossier"
-                                    className="h-8 gap-1 text-xs text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 font-semibold"
+                                    className="h-8 gap-1 text-xs font-semibold text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
                                     onClick={() => handleRestaurer(item)}
                                 >
-                                    <RotateCcw className="w-3.5 h-3.5" /> Réintégrer
+                                    <RotateCcw className="h-3.5 w-3.5" />{' '}
+                                    Réintégrer
                                 </Button>
                             )}
                         </div>
@@ -236,7 +254,7 @@ export default function ArchivageIndex({
                 },
             },
         ],
-        []
+        [],
     );
 
     const table = useReactTable({
@@ -273,44 +291,48 @@ export default function ArchivageIndex({
             <Head title="Centre d'Archivage & Reconduction Annuelle" />
 
             {/* Conteneur principal plein écran fluide et responsive sans contrainte artificielle de largeur */}
-            <div className="p-4 sm:p-6 lg:p-8 space-y-6 w-full min-w-0">
+            <div className="w-full min-w-0 space-y-6 p-4 sm:p-6 lg:p-8">
                 {/* En-tête */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                     <div>
-                        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
-                            <Archive className="w-6 h-6 sm:w-7 sm:h-7 text-teal-600 shrink-0" />
-                            <span>Centre d'Archivage Administratif & Rentrée</span>
+                        <h1 className="text-foreground flex items-center gap-2.5 text-xl font-bold tracking-tight sm:text-2xl">
+                            <Archive className="h-6 w-6 shrink-0 text-teal-600 sm:h-7 sm:w-7" />
+                            <span>
+                                Centre d'Archivage Administratif & Rentrée
+                            </span>
                         </h1>
-                        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-                            Traçabilité légale des départs d'élèves/personnel, masques de numérotation séquentiels et assistant de duplication annuelle.
+                        <p className="text-muted-foreground mt-1 text-xs sm:text-sm">
+                            Traçabilité légale des départs d'élèves/personnel,
+                            masques de numérotation séquentiels et assistant de
+                            duplication annuelle.
                         </p>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+                    <div className="flex w-full flex-col items-stretch gap-2 sm:flex-row sm:items-center md:w-auto">
                         <Button
                             variant="outline"
-                            className="w-full sm:w-auto justify-center gap-1.5 border-teal-200 text-teal-700 hover:bg-teal-50"
+                            className="w-full justify-center gap-1.5 border-teal-200 text-teal-700 hover:bg-teal-50 sm:w-auto"
                             onClick={() => setDupliquerModalOpen(true)}
                         >
-                            <Copy className="w-4 h-4 text-teal-600" />
+                            <Copy className="h-4 w-4 text-teal-600" />
                             <span>Reconduction Annuelle 1-Clic</span>
                         </Button>
 
                         <Button
-                            className="w-full sm:w-auto justify-center bg-teal-600 hover:bg-teal-700 text-white gap-1.5 shadow-xs"
+                            className="w-full justify-center gap-1.5 bg-teal-600 text-white shadow-xs hover:bg-teal-700 sm:w-auto"
                             onClick={() => setArchiverModalOpen(true)}
                         >
-                            <Plus className="w-4 h-4" />
+                            <Plus className="h-4 w-4" />
                             <span>Archiver un Dossier</span>
                         </Button>
                     </div>
                 </div>
 
                 {/* Indicateurs clés d'archivage — format sobre et compact harmonisé avec le tableau de bord */}
-                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <Card className="border-border/80 shadow-2xs py-4 gap-3">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-0 px-4">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-4">
+                    <Card className="border-border/80 gap-3 py-4 shadow-2xs">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 px-4 pb-0">
+                            <CardTitle className="text-muted-foreground text-sm font-medium">
                                 Total Dossiers Archivés
                             </CardTitle>
                             <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-600">
@@ -318,18 +340,18 @@ export default function ArchivageIndex({
                             </div>
                         </CardHeader>
                         <CardContent className="px-4">
-                            <div className="text-2xl font-bold tracking-tight tabular-nums text-foreground">
+                            <div className="text-foreground text-2xl font-bold tracking-tight tabular-nums">
                                 {stats.total_archives}
                             </div>
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="text-muted-foreground mt-1 text-xs">
                                 Archives historiques sécurisées
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-border/80 shadow-2xs py-4 gap-3">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-0 px-4">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                    <Card className="border-border/80 gap-3 py-4 shadow-2xs">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 px-4 pb-0">
+                            <CardTitle className="text-muted-foreground text-sm font-medium">
                                 Élèves Archivés
                             </CardTitle>
                             <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
@@ -337,18 +359,18 @@ export default function ArchivageIndex({
                             </div>
                         </CardHeader>
                         <CardContent className="px-4">
-                            <div className="text-2xl font-bold tracking-tight tabular-nums text-blue-600">
+                            <div className="text-2xl font-bold tracking-tight text-blue-600 tabular-nums">
                                 {stats.total_eleves}
                             </div>
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="text-muted-foreground mt-1 text-xs">
                                 Diplômés, transférés ou exclus
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-border/80 shadow-2xs py-4 gap-3">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-0 px-4">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                    <Card className="border-border/80 gap-3 py-4 shadow-2xs">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 px-4 pb-0">
+                            <CardTitle className="text-muted-foreground text-sm font-medium">
                                 Personnels Archivés
                             </CardTitle>
                             <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
@@ -356,18 +378,18 @@ export default function ArchivageIndex({
                             </div>
                         </CardHeader>
                         <CardContent className="px-4">
-                            <div className="text-2xl font-bold tracking-tight tabular-nums text-sky-600">
+                            <div className="text-2xl font-bold tracking-tight text-sky-600 tabular-nums">
                                 {stats.total_personnels}
                             </div>
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="text-muted-foreground mt-1 text-xs">
                                 Retraités, démissionnaires, fins de contrat
                             </p>
                         </CardContent>
                     </Card>
 
-                    <Card className="border-border/80 shadow-2xs py-4 gap-3">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-0 px-4">
-                            <CardTitle className="text-sm font-medium text-muted-foreground">
+                    <Card className="border-border/80 gap-3 py-4 shadow-2xs">
+                        <CardHeader className="flex flex-row items-center justify-between space-y-0 px-4 pb-0">
+                            <CardTitle className="text-muted-foreground text-sm font-medium">
                                 Masques Numérotation
                             </CardTitle>
                             <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
@@ -375,10 +397,10 @@ export default function ArchivageIndex({
                             </div>
                         </CardHeader>
                         <CardContent className="px-4">
-                            <div className="text-2xl font-bold tracking-tight tabular-nums text-foreground">
+                            <div className="text-foreground text-2xl font-bold tracking-tight tabular-nums">
                                 {configurationsNumerotation.length} Types
                             </div>
-                            <p className="text-xs text-muted-foreground mt-1">
+                            <p className="text-muted-foreground mt-1 text-xs">
                                 Préfixes et souches configurés
                             </p>
                         </CardContent>
@@ -387,13 +409,16 @@ export default function ArchivageIndex({
 
                 {/* Onglets : Registre d'Archives vs Masques de numérotation */}
                 <Tabs defaultValue="registre" className="space-y-4">
-                    <TabsList className="flex flex-wrap h-auto gap-1 bg-slate-100 p-1">
+                    <TabsList className="flex h-auto flex-wrap gap-1 bg-slate-100 p-1">
                         <TabsTrigger value="registre" className="gap-2 text-xs">
-                            <Archive className="w-4 h-4" />
+                            <Archive className="h-4 w-4" />
                             Registre des Archives Administratives
                         </TabsTrigger>
-                        <TabsTrigger value="numerotation" className="gap-2 text-xs">
-                            <Binary className="w-4 h-4" />
+                        <TabsTrigger
+                            value="numerotation"
+                            className="gap-2 text-xs"
+                        >
+                            <Binary className="h-4 w-4" />
                             Masques & Souches de Numérotation
                         </TabsTrigger>
                     </TabsList>
@@ -402,20 +427,28 @@ export default function ArchivageIndex({
                     <TabsContent value="registre" className="space-y-4">
                         {/* Filtres de recherche */}
                         <Card className="shadow-sm">
-                            <CardContent className="pt-5 space-y-4">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+                            <CardContent className="space-y-4 pt-5">
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
                                     <div className="space-y-1 sm:col-span-2">
                                         <label className="text-xs font-semibold text-slate-600">
-                                            Recherche (Nom, Matricule, Destination...)
+                                            Recherche (Nom, Matricule,
+                                            Destination...)
                                         </label>
                                         <div className="relative">
-                                            <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
+                                            <Search className="absolute top-2.5 left-3 h-4 w-4 text-slate-400" />
                                             <Input
                                                 placeholder="Rechercher une archive..."
-                                                className="pl-9 h-9 text-xs"
+                                                className="h-9 pl-9 text-xs"
                                                 value={search}
-                                                onChange={(e) => setSearch(e.target.value)}
-                                                onKeyDown={(e) => e.key === 'Enter' && handleApplyFilters({ search })}
+                                                onChange={(e) =>
+                                                    setSearch(e.target.value)
+                                                }
+                                                onKeyDown={(e) =>
+                                                    e.key === 'Enter' &&
+                                                    handleApplyFilters({
+                                                        search,
+                                                    })
+                                                }
                                             />
                                         </div>
                                     </div>
@@ -428,16 +461,24 @@ export default function ArchivageIndex({
                                             value={typeEntite}
                                             onValueChange={(val) => {
                                                 setTypeEntite(val);
-                                                handleApplyFilters({ type_entite: val });
+                                                handleApplyFilters({
+                                                    type_entite: val,
+                                                });
                                             }}
                                         >
                                             <SelectTrigger className="h-9 text-xs">
                                                 <SelectValue placeholder="Toutes catégories" />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="all">Élèves & Personnels</SelectItem>
-                                                <SelectItem value="eleve">Élèves uniquement</SelectItem>
-                                                <SelectItem value="personnel">Personnel uniquement</SelectItem>
+                                                <SelectItem value="all">
+                                                    Élèves & Personnels
+                                                </SelectItem>
+                                                <SelectItem value="eleve">
+                                                    Élèves uniquement
+                                                </SelectItem>
+                                                <SelectItem value="personnel">
+                                                    Personnel uniquement
+                                                </SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
@@ -450,16 +491,24 @@ export default function ArchivageIndex({
                                             value={selectedStatut}
                                             onValueChange={(val) => {
                                                 setSelectedStatut(val);
-                                                handleApplyFilters({ statut: val });
+                                                handleApplyFilters({
+                                                    statut: val,
+                                                });
                                             }}
                                         >
                                             <SelectTrigger className="h-9 text-xs">
                                                 <SelectValue />
                                             </SelectTrigger>
                                             <SelectContent>
-                                                <SelectItem value="all">Tous états</SelectItem>
-                                                <SelectItem value="archive">Archivés uniquement</SelectItem>
-                                                <SelectItem value="restaure">Réintégrés / Restaurés</SelectItem>
+                                                <SelectItem value="all">
+                                                    Tous états
+                                                </SelectItem>
+                                                <SelectItem value="archive">
+                                                    Archivés uniquement
+                                                </SelectItem>
+                                                <SelectItem value="restaure">
+                                                    Réintégrés / Restaurés
+                                                </SelectItem>
                                             </SelectContent>
                                         </Select>
                                     </div>
@@ -468,49 +517,75 @@ export default function ArchivageIndex({
                         </Card>
 
                         {/* TanStack Table des Archives */}
-                        <Card className="shadow-sm overflow-hidden">
+                        <Card className="overflow-hidden shadow-sm">
                             <div className="overflow-x-auto">
                                 <Table>
                                     <TableHeader>
-                                        {table.getHeaderGroups().map((headerGroup) => (
-                                            <TableRow key={headerGroup.id} className="bg-slate-50">
-                                                {headerGroup.headers.map((header) => (
-                                                    <TableHead key={header.id} className="text-xs font-bold uppercase">
-                                                        {header.isPlaceholder
-                                                            ? null
-                                                            : flexRender(
-                                                                  header.column.columnDef.header,
-                                                                  header.getContext()
-                                                              )}
-                                                    </TableHead>
-                                                ))}
-                                            </TableRow>
-                                        ))}
+                                        {table
+                                            .getHeaderGroups()
+                                            .map((headerGroup) => (
+                                                <TableRow
+                                                    key={headerGroup.id}
+                                                    className="bg-slate-50"
+                                                >
+                                                    {headerGroup.headers.map(
+                                                        (header) => (
+                                                            <TableHead
+                                                                key={header.id}
+                                                                className="text-xs font-bold uppercase"
+                                                            >
+                                                                {header.isPlaceholder
+                                                                    ? null
+                                                                    : flexRender(
+                                                                          header
+                                                                              .column
+                                                                              .columnDef
+                                                                              .header,
+                                                                          header.getContext(),
+                                                                      )}
+                                                            </TableHead>
+                                                        ),
+                                                    )}
+                                                </TableRow>
+                                            ))}
                                     </TableHeader>
                                     <TableBody>
                                         {table.getRowModel().rows?.length ? (
-                                            table.getRowModel().rows.map((row) => (
-                                                <TableRow
-                                                    key={row.id}
-                                                    className="hover:bg-slate-50/70 transition-colors"
-                                                >
-                                                    {row.getVisibleCells().map((cell) => (
-                                                        <TableCell key={cell.id} className="py-3">
-                                                            {flexRender(
-                                                                cell.column.columnDef.cell,
-                                                                cell.getContext()
-                                                            )}
-                                                        </TableCell>
-                                                    ))}
-                                                </TableRow>
-                                            ))
+                                            table
+                                                .getRowModel()
+                                                .rows.map((row) => (
+                                                    <TableRow
+                                                        key={row.id}
+                                                        className="transition-colors hover:bg-slate-50/70"
+                                                    >
+                                                        {row
+                                                            .getVisibleCells()
+                                                            .map((cell) => (
+                                                                <TableCell
+                                                                    key={
+                                                                        cell.id
+                                                                    }
+                                                                    className="py-3"
+                                                                >
+                                                                    {flexRender(
+                                                                        cell
+                                                                            .column
+                                                                            .columnDef
+                                                                            .cell,
+                                                                        cell.getContext(),
+                                                                    )}
+                                                                </TableCell>
+                                                            ))}
+                                                    </TableRow>
+                                                ))
                                         ) : (
                                             <TableRow>
                                                 <TableCell
                                                     colSpan={columns.length}
                                                     className="h-32 text-center text-slate-500"
                                                 >
-                                                    Aucun dossier archivé trouvé.
+                                                    Aucun dossier archivé
+                                                    trouvé.
                                                 </TableCell>
                                             </TableRow>
                                         )}
@@ -520,21 +595,38 @@ export default function ArchivageIndex({
 
                             {/* Pagination */}
                             {archives.last_page > 1 && (
-                                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t bg-slate-50 text-xs">
-                                    <span className="text-slate-500 text-center sm:text-left">
-                                        Affichage de {archives.data.length} sur {archives.total} dossiers
+                                <div className="flex flex-col items-center justify-between gap-3 border-t bg-slate-50 px-4 py-3 text-xs sm:flex-row">
+                                    <span className="text-center text-slate-500 sm:text-left">
+                                        Affichage de {archives.data.length} sur{' '}
+                                        {archives.total} dossiers
                                     </span>
                                     <div className="flex flex-wrap items-center justify-center gap-1">
                                         {archives.links.map((link, idx) => (
                                             <Button
                                                 key={idx}
-                                                variant={link.active ? 'default' : 'outline'}
+                                                variant={
+                                                    link.active
+                                                        ? 'default'
+                                                        : 'outline'
+                                                }
                                                 size="sm"
                                                 disabled={!link.url}
                                                 className={`h-7 px-2.5 text-xs ${link.active ? 'bg-teal-600 text-white hover:bg-teal-700' : ''}`}
-                                                onClick={() => link.url && router.get(link.url, {}, { preserveScroll: true, preserveState: true })}
+                                                onClick={() =>
+                                                    link.url &&
+                                                    router.get(
+                                                        link.url,
+                                                        {},
+                                                        {
+                                                            preserveScroll: true,
+                                                            preserveState: true,
+                                                        },
+                                                    )
+                                                }
                                             >
-                                                {link.label.replace(/&laquo;/g, '«').replace(/&raquo;/g, '»')}
+                                                {link.label
+                                                    .replace(/&laquo;/g, '«')
+                                                    .replace(/&raquo;/g, '»')}
                                             </Button>
                                         ))}
                                     </div>
@@ -545,29 +637,52 @@ export default function ArchivageIndex({
 
                     {/* ONGLET 2 : MASQUES DE NUMÉROTATION */}
                     <TabsContent value="numerotation" className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                             {configurationsNumerotation.map((config) => {
                                 const currentYear = new Date().getFullYear();
-                                let preview = config.format_masque.replace('{PREFIX}', config.prefixe);
-                                preview = preview.replace('{ANNEE}', String(currentYear));
+                                let preview = config.format_masque.replace(
+                                    '{PREFIX}',
+                                    config.prefixe,
+                                );
+                                preview = preview.replace(
+                                    '{ANNEE}',
+                                    String(currentYear),
+                                );
                                 if (/\{NUM:(\d+)\}/.test(preview)) {
-                                    preview = preview.replace(/\{NUM:(\d+)\}/, (_, p1) =>
-                                        String(config.compteur_actuel).padStart(parseInt(p1, 10), '0')
+                                    preview = preview.replace(
+                                        /\{NUM:(\d+)\}/,
+                                        (_, p1) =>
+                                            String(
+                                                config.compteur_actuel,
+                                            ).padStart(parseInt(p1, 10), '0'),
                                     );
                                 } else {
-                                    preview = preview.replace('{NUM}', String(config.compteur_actuel));
+                                    preview = preview.replace(
+                                        '{NUM}',
+                                        String(config.compteur_actuel),
+                                    );
                                 }
 
                                 return (
-                                    <Card key={config.id} className="shadow-sm border hover:border-teal-300 transition-all">
+                                    <Card
+                                        key={config.id}
+                                        className="border shadow-sm transition-all hover:border-teal-300"
+                                    >
                                         <CardHeader className="pb-3">
                                             <div className="flex items-start justify-between gap-2">
                                                 <div>
                                                     <CardTitle className="text-sm font-bold text-slate-900">
-                                                        {getDocumentTypeTitle(config.type_document)}
+                                                        {getDocumentTypeTitle(
+                                                            config.type_document,
+                                                        )}
                                                     </CardTitle>
-                                                    <CardDescription className="text-xs mt-0.5">
-                                                        Masque : <code className="text-teal-600 font-mono">{config.format_masque}</code>
+                                                    <CardDescription className="mt-0.5 text-xs">
+                                                        Masque :{' '}
+                                                        <code className="font-mono text-teal-600">
+                                                            {
+                                                                config.format_masque
+                                                            }
+                                                        </code>
                                                     </CardDescription>
                                                 </div>
                                                 <Button
@@ -575,26 +690,41 @@ export default function ArchivageIndex({
                                                     size="sm"
                                                     className="h-7 w-7 p-0"
                                                     onClick={() => {
-                                                        setSelectedConfig(config);
-                                                        setConfigModalOpen(true);
+                                                        setSelectedConfig(
+                                                            config,
+                                                        );
+                                                        setConfigModalOpen(
+                                                            true,
+                                                        );
                                                     }}
                                                 >
-                                                    <Settings className="w-3.5 h-3.5" />
+                                                    <Settings className="h-3.5 w-3.5" />
                                                 </Button>
                                             </div>
                                         </CardHeader>
                                         <CardContent className="space-y-2">
-                                            <div className="rounded-md bg-slate-50 p-2.5 text-center border">
-                                                <div className="text-[10px] uppercase font-bold text-slate-500">
+                                            <div className="rounded-md border bg-slate-50 p-2.5 text-center">
+                                                <div className="text-[10px] font-bold text-slate-500 uppercase">
                                                     Prochain Numéro
                                                 </div>
-                                                <div className="text-base font-black font-mono tracking-wider text-teal-700 mt-0.5">
+                                                <div className="mt-0.5 font-mono text-base font-black tracking-wider text-teal-700">
                                                     {preview}
                                                 </div>
                                             </div>
-                                            <div className="flex justify-between text-xs text-slate-500 pt-1">
-                                                <span>Préfixe : <strong>{config.prefixe}</strong></span>
-                                                <span>Compteur : <strong>#{config.compteur_actuel}</strong></span>
+                                            <div className="flex justify-between pt-1 text-xs text-slate-500">
+                                                <span>
+                                                    Préfixe :{' '}
+                                                    <strong>
+                                                        {config.prefixe}
+                                                    </strong>
+                                                </span>
+                                                <span>
+                                                    Compteur :{' '}
+                                                    <strong>
+                                                        #
+                                                        {config.compteur_actuel}
+                                                    </strong>
+                                                </span>
                                             </div>
                                         </CardContent>
                                     </Card>
@@ -639,7 +769,7 @@ ArchivageIndex.layout = {
             href: '/administration',
         },
         {
-            title: 'Centre d\'Archivage & Reconduction',
+            title: "Centre d'Archivage & Reconduction",
             href: '/administration/archivage',
         },
     ],

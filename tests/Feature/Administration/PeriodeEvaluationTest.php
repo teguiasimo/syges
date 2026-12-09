@@ -1,6 +1,6 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\AnneeScolaire;
 use App\Models\Etablissement;
@@ -10,6 +10,7 @@ use App\Models\Periode;
 use App\Models\User;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
 
 /**
  * Tests de fonctionnalités pour le Module 3 : Gestion des Périodes & Paramètres d'Évaluation (Gesco).
@@ -23,9 +24,8 @@ use Spatie\Permission\Models\Role;
  * - Le verrouillage / déverrouillage de la saisie des notes par séquence.
  * - L'intégrité référentielle lors de la suppression de périodes.
  */
-
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
 
     $permissions = [
@@ -80,13 +80,13 @@ beforeEach(function () {
 });
 
 test('guests are redirected to login when visiting periodes page', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $response = $this->get(route('administration.periodes.index'));
     $response->assertRedirect(route('login'));
 });
 
 test('unauthorized users without periodes.view permission cannot access periodes page', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create();
     $this->actingAs($user);
 
@@ -95,7 +95,7 @@ test('unauthorized users without periodes.view permission cannot access periodes
 });
 
 test('authorized users can view periodes page with current academic year and trimestres', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->get(route('administration.periodes.index'));
@@ -114,7 +114,7 @@ test('authorized users can view periodes page with current academic year and tri
 });
 
 test('can create a new academic year with auto-generated standard 3 trimestres and 6 sequences', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->post(route('administration.periodes.annees.store'), [
@@ -146,7 +146,7 @@ test('can create a new academic year with auto-generated standard 3 trimestres a
 });
 
 test('can create a new academic year with only streamlined fields and auto-generated name', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->post(route('administration.periodes.annees.store'), [
@@ -166,7 +166,7 @@ test('can create a new academic year with only streamlined fields and auto-gener
 });
 
 test('can set an academic year as the current active year', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $otherAnnee = AnneeScolaire::create([
@@ -187,7 +187,7 @@ test('can set an academic year as the current active year', function () {
 });
 
 test('can update calculation mode between arithmetic simple and weighted percentage', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->patch(route('administration.periodes.annees.mode-calcul', $this->annee), [
@@ -207,7 +207,7 @@ test('can update calculation mode between arithmetic simple and weighted percent
 });
 
 test('can create, update and delete a custom trimestre', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->post(route('administration.periodes.trimestres.store'), [
@@ -247,7 +247,7 @@ test('can create, update and delete a custom trimestre', function () {
 });
 
 test('can toggle lock status on an evaluation with periodes.lock permission', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $trimestre = Periode::create([
@@ -282,7 +282,7 @@ test('can toggle lock status on an evaluation with periodes.lock permission', fu
 });
 
 test('cannot delete a trimestre if it still contains evaluations', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $trimestre = Periode::create([
@@ -310,7 +310,7 @@ test('cannot delete a trimestre if it still contains evaluations', function () {
 });
 
 test('periods and evaluations are isolated by establishment within the same academic year (Option A)', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     // Deuxième établissement (ex: Primaire)
@@ -406,7 +406,7 @@ test('periods and evaluations are isolated by establishment within the same acad
 });
 
 test('evaluations can be created and updated with null ponderation in arithmetic mode', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $periode = Periode::create([
@@ -448,4 +448,3 @@ test('evaluations can be created and updated with null ponderation in arithmetic
     expect($evaluation->nom)->toBe('Séquence Modifiée Sans Poids');
     expect((float) $evaluation->ponderation)->toBe(50.0);
 });
-

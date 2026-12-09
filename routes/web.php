@@ -82,6 +82,40 @@ Route::get('storage/photos_eleves/{filename}', function (string $filename) {
 })->where('filename', '[A-Za-z0-9._-]+')->name('storage.photos-eleves');
 
 /**
+ * Routes de secours authentifiées servant les cachets officiels et signatures de direction
+ * lorsque le lien symbolique `public/storage` n'est pas résolu par le serveur web (Windows/Apache).
+ */
+Route::middleware(['auth'])->group(function () {
+    Route::get('storage/cachets/{filename}', function (string $filename) {
+        $safeFilename = basename($filename);
+        $relativePath = 'cachets/'.$safeFilename;
+        $disk = Storage::disk('public');
+
+        if (! $disk->exists($relativePath)) {
+            abort(404);
+        }
+
+        return response()->file($disk->path($relativePath), [
+            'Cache-Control' => 'private, max-age=86400',
+        ]);
+    })->where('filename', '[A-Za-z0-9._-]+')->name('storage.cachets');
+
+    Route::get('storage/signatures/{filename}', function (string $filename) {
+        $safeFilename = basename($filename);
+        $relativePath = 'signatures/'.$safeFilename;
+        $disk = Storage::disk('public');
+
+        if (! $disk->exists($relativePath)) {
+            abort(404);
+        }
+
+        return response()->file($disk->path($relativePath), [
+            'Cache-Control' => 'private, max-age=86400',
+        ]);
+    })->where('filename', '[A-Za-z0-9._-]+')->name('storage.signatures');
+});
+
+/**
  * Route permettant de basculer la langue de l'interface utilisateur.
  * Accessible aux utilisateurs connectés comme aux visiteurs (sur la page de connexion).
  * Met à jour la session utilisateur et dépose un cookie longue durée.
@@ -292,6 +326,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         // Cartes Scolaires & Badges d'Identité (Phase 2)
         Route::get('eleves/cartes-scolaires', [CarteScolaireController::class, 'index'])->name('eleves.cartes-scolaires');
+        Route::post('eleves/cartes-scolaires/config-etablissement/{etablissement}', [CarteScolaireController::class, 'updateConfigEtablissement'])->name('eleves.cartes-scolaires.config-etablissement');
         Route::match(['get', 'post'], 'eleves/cartes-scolaires/imprimer-planche', [CarteScolaireController::class, 'imprimerPlanche'])->name('eleves.cartes-scolaires.imprimer-planche');
         Route::get('eleves/{inscription}/carte-scolaire-pdf', [CarteScolaireController::class, 'imprimerUnitaire'])->name('eleves.carte-scolaire-pdf');
 

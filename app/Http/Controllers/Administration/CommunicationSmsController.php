@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Administration;
 use App\Concerns\ScopesEtablissement;
 use App\Http\Controllers\Controller;
 use App\Models\Classe;
-use App\Models\Etablissement;
 use App\Models\HistoriqueSms;
 use App\Models\Niveau;
 use App\Models\Section;
@@ -50,10 +49,6 @@ class CommunicationSmsController extends Controller implements HasMiddleware
 
     /**
      * Affiche l'espace de communication SMS et traçabilité.
-     *
-     * @param Request $request
-     * @param SmsService $smsService
-     * @return InertiaResponse
      */
     public function index(Request $request, SmsService $smsService): InertiaResponse
     {
@@ -124,10 +119,6 @@ class CommunicationSmsController extends Controller implements HasMiddleware
 
     /**
      * Diffuse une campagne SMS de masse après nettoyage GSM 7-bit et contrôle de solde (Gesco 14.2.B).
-     *
-     * @param Request $request
-     * @param SmsService $smsService
-     * @return RedirectResponse
      */
     public function storeCampagne(Request $request, SmsService $smsService): RedirectResponse
     {
@@ -157,10 +148,6 @@ class CommunicationSmsController extends Controller implements HasMiddleware
 
     /**
      * Envoie un SMS unitaire direct à un destinataire (Gesco 14.2).
-     *
-     * @param Request $request
-     * @param SmsService $smsService
-     * @return RedirectResponse
      */
     public function storeSmsDirect(Request $request, SmsService $smsService): RedirectResponse
     {
@@ -187,15 +174,11 @@ class CommunicationSmsController extends Controller implements HasMiddleware
             $validated['destinataire_nom'] ?? null
         );
 
-        return back()->with('success', "Message SMS expédié avec succès.");
+        return back()->with('success', 'Message SMS expédié avec succès.');
     }
 
     /**
      * Met à jour les paramètres de la passerelle SMS et du Sender ID (Gesco 14.1).
-     *
-     * @param Request $request
-     * @param SmsService $smsService
-     * @return RedirectResponse
      */
     public function updateConfig(Request $request, SmsService $smsService): RedirectResponse
     {
@@ -220,15 +203,11 @@ class CommunicationSmsController extends Controller implements HasMiddleware
         $config = $smsService->getConfiguration((int) $validated['etablissement_id']);
         $config->update($validated);
 
-        return back()->with('success', "Configuration de la passerelle SMS enregistrée avec succès.");
+        return back()->with('success', 'Configuration de la passerelle SMS enregistrée avec succès.');
     }
 
     /**
      * Crédite manuellement le solde de SMS de l'établissement (Gesco 14.1).
-     *
-     * @param Request $request
-     * @param SmsService $smsService
-     * @return RedirectResponse
      */
     public function rechargerCredits(Request $request, SmsService $smsService): RedirectResponse
     {

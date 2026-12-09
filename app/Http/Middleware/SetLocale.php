@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Middleware chargé de définir la langue active (locale) de l'application.
- * 
+ *
  * Lit la langue choisie depuis la session utilisateur, ou le cookie persistant 'locale'.
  * Si aucune préférence n'est détectée, utilise la valeur par défaut configurée ('fr').
  * Valide strictement que la locale fait partie des langues supportées ('fr', 'en').
@@ -26,9 +26,8 @@ class SetLocale
     /**
      * Intercepte et traite la requête entrante pour configurer la locale de l'application.
      *
-     * @param  \Illuminate\Http\Request  $request Requête HTTP entrante.
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next Callback vers le middleware suivant.
-     * @return \Symfony\Component\HttpFoundation\Response
+     * @param  Request  $request  Requête HTTP entrante.
+     * @param  Closure(Request): (Response)  $next  Callback vers le middleware suivant.
      */
     public function handle(Request $request, Closure $next): Response
     {

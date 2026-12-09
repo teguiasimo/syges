@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant une Matière / Discipline dans le Catalogue Général.
@@ -21,10 +24,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $libelle_bulletin
  * @property string|null $libelle_bulletin_en
  * @property bool $is_active
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Etablissement|null $etablissement
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MatiereNiveau> $matiereNiveaux
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Etablissement|null $etablissement
+ * @property-read Collection<int, MatiereNiveau> $matiereNiveaux
  */
 class Matiere extends Model
 {
@@ -64,8 +67,6 @@ class Matiere extends Model
 
     /**
      * Relation plusieurs-à-un vers l'Établissement scolaire propriétaire (null si tronc commun).
-     *
-     * @return BelongsTo
      */
     public function etablissement(): BelongsTo
     {
@@ -74,8 +75,6 @@ class Matiere extends Model
 
     /**
      * Relation un-à-plusieurs vers les coefficients par niveau.
-     *
-     * @return HasMany
      */
     public function matiereNiveaux(): HasMany
     {
@@ -85,9 +84,9 @@ class Matiere extends Model
     /**
      * Filtre les matières disponibles pour un établissement scolaire (tronc commun + spécifiques).
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query Requête Eloquent.
-     * @param int|null $etablissementId Identifiant de l'établissement.
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query  Requête Eloquent.
+     * @param  int|null  $etablissementId  Identifiant de l'établissement.
+     * @return Builder
      */
     public function scopeAvailableForEtablissement($query, ?int $etablissementId)
     {
@@ -105,8 +104,7 @@ class Matiere extends Model
      * Libellé effectif d'affichage sur les bulletins.
      * Si le libellé d'impression n'est pas renseigné, retourne le nom complet (Règle 4.2 Gesco).
      *
-     * @param string $locale Code de langue ('fr' ou 'en').
-     * @return string
+     * @param  string  $locale  Code de langue ('fr' ou 'en').
      */
     public function getDisplayName(string $locale = 'fr'): string
     {
@@ -123,8 +121,6 @@ class Matiere extends Model
 
     /**
      * Attributions de cours impliquant cette matière.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function attributions(): HasMany
     {

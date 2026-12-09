@@ -25,8 +25,6 @@ class CatalogueMatiereSeeder extends Seeder
 {
     /**
      * Exécute le peuplement idempotent du catalogue national des matières et blocs.
-     *
-     * @return void
      */
     public function run(): void
     {

@@ -51,7 +51,10 @@ interface LoginSlideModalProps {
  */
 function buildTitleFromFilename(filename: string): string {
     const baseName = filename.replace(/\.[^/.]+$/, '');
-    const normalized = baseName.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const normalized = baseName
+        .replace(/[_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
     if (!normalized) {
         return 'Vie scolaire & Campus';
     }
@@ -80,7 +83,9 @@ export function LoginSlideModal({
     const [message, setMessage] = useState('');
     const [isActive, setIsActive] = useState(true);
     const [imageFile, setImageFile] = useState<File | null>(null);
-    const [objectPreviewUrl, setObjectPreviewUrl] = useState<string | null>(null);
+    const [objectPreviewUrl, setObjectPreviewUrl] = useState<string | null>(
+        null,
+    );
     const [clientFileError, setClientFileError] = useState<string | null>(null);
     const [errors, setErrors] = useState<Record<string, string>>({});
     const [processing, setProcessing] = useState(false);
@@ -167,7 +172,9 @@ export function LoginSlideModal({
         setErrors({});
 
         if (!isEditing && !imageFile) {
-            setClientFileError('Veuillez sélectionner une photo pour créer ce slide.');
+            setClientFileError(
+                'Veuillez sélectionner une photo pour créer ce slide.',
+            );
             return;
         }
 
@@ -224,21 +231,27 @@ export function LoginSlideModal({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-140 max-h-[92vh] overflow-y-auto">
+            <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-140">
                 <DialogHeader>
                     <DialogTitle>
-                        {isEditing ? 'Modifier le slide du carrousel' : 'Ajouter un slide personnalisé'}
+                        {isEditing
+                            ? 'Modifier le slide du carrousel'
+                            : 'Ajouter un slide personnalisé'}
                     </DialogTitle>
                     <DialogDescription>
-                        Importez une photo de l&apos;établissement et définissez le message affiché sur l&apos;écran de connexion.
+                        Importez une photo de l&apos;établissement et définissez
+                        le message affiché sur l&apos;écran de connexion.
                     </DialogDescription>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit} className="space-y-5 mt-2">
+                <form onSubmit={handleSubmit} className="mt-2 space-y-5">
                     {/* Zone d'aperçu et d'importation de la photographie */}
                     <div className="space-y-2">
                         <Label htmlFor="slide-image-file">
-                            Photo du slide {!isEditing && <span className="text-destructive">*</span>}
+                            Photo du slide{' '}
+                            {!isEditing && (
+                                <span className="text-destructive">*</span>
+                            )}
                         </Label>
 
                         <div
@@ -251,7 +264,7 @@ export function LoginSlideModal({
                                     fileInputRef.current?.click();
                                 }
                             }}
-                            className="group relative overflow-hidden rounded-xl border-2 border-dashed border-muted-foreground/30 hover:border-primary/60 transition-colors bg-muted/30 cursor-pointer"
+                            className="group border-muted-foreground/30 hover:border-primary/60 bg-muted/30 relative cursor-pointer overflow-hidden rounded-xl border-2 border-dashed transition-colors"
                         >
                             {currentPreviewSrc ? (
                                 <div className="relative aspect-video w-full overflow-hidden bg-slate-950">
@@ -260,31 +273,34 @@ export function LoginSlideModal({
                                         alt={titre || 'Aperçu du slide'}
                                         className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                                     />
-                                    <div className="absolute inset-0 bg-linear-to-t from-slate-950/80 via-slate-950/20 to-transparent flex items-end justify-between p-3">
-                                        <div className="text-left text-white pr-3 min-w-0">
-                                            <p className="text-xs font-semibold truncate">
-                                                {titre.trim() || 'Titre du slide'}
+                                    <div className="absolute inset-0 flex items-end justify-between bg-linear-to-t from-slate-950/80 via-slate-950/20 to-transparent p-3">
+                                        <div className="min-w-0 pr-3 text-left text-white">
+                                            <p className="truncate text-xs font-semibold">
+                                                {titre.trim() ||
+                                                    'Titre du slide'}
                                             </p>
-                                            <p className="text-[11px] text-slate-300 truncate">
-                                                {message.trim() || 'Message d’accompagnement'}
+                                            <p className="truncate text-[11px] text-slate-300">
+                                                {message.trim() ||
+                                                    'Message d’accompagnement'}
                                             </p>
                                         </div>
-                                        <span className="inline-flex items-center gap-1.5 rounded-md bg-white/15 backdrop-blur-sm border border-white/20 px-2.5 py-1 text-xs font-medium text-white shrink-0">
+                                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-white/20 bg-white/15 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
                                             <Upload className="size-3.5" />
                                             Changer
                                         </span>
                                     </div>
                                 </div>
                             ) : (
-                                <div className="flex flex-col items-center justify-center py-9 px-4 text-center">
-                                    <div className="rounded-full bg-primary/10 p-3 text-primary mb-2.5">
+                                <div className="flex flex-col items-center justify-center px-4 py-9 text-center">
+                                    <div className="bg-primary/10 text-primary mb-2.5 rounded-full p-3">
                                         <ImageIcon className="size-6" />
                                     </div>
-                                    <p className="text-sm font-medium text-foreground">
+                                    <p className="text-foreground text-sm font-medium">
                                         Cliquez pour importer une photo
                                     </p>
-                                    <p className="text-xs text-muted-foreground mt-1">
-                                        JPG, PNG ou WebP jusqu&apos;à 10 Mo • Recadrée et optimisée automatiquement
+                                    <p className="text-muted-foreground mt-1 text-xs">
+                                        JPG, PNG ou WebP jusqu&apos;à 10 Mo •
+                                        Recadrée et optimisée automatiquement
                                     </p>
                                 </div>
                             )}
@@ -300,7 +316,7 @@ export function LoginSlideModal({
                         </div>
 
                         {(clientFileError || errors.image_file) && (
-                            <p className="text-xs font-medium text-destructive">
+                            <p className="text-destructive text-xs font-medium">
                                 {clientFileError || errors.image_file}
                             </p>
                         )}
@@ -310,9 +326,10 @@ export function LoginSlideModal({
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
                             <Label htmlFor="slide-titre">
-                                Titre affiché <span className="text-destructive">*</span>
+                                Titre affiché{' '}
+                                <span className="text-destructive">*</span>
                             </Label>
-                            <span className="text-[11px] text-muted-foreground tabular-nums">
+                            <span className="text-muted-foreground text-[11px] tabular-nums">
                                 {titre.length}/120
                             </span>
                         </div>
@@ -325,15 +342,19 @@ export function LoginSlideModal({
                             required
                         />
                         {errors.titre && (
-                            <p className="text-xs font-medium text-destructive">{errors.titre}</p>
+                            <p className="text-destructive text-xs font-medium">
+                                {errors.titre}
+                            </p>
                         )}
                     </div>
 
                     {/* Message descriptif optionnel */}
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <Label htmlFor="slide-message">Message d&apos;accompagnement</Label>
-                            <span className="text-[11px] text-muted-foreground tabular-nums">
+                            <Label htmlFor="slide-message">
+                                Message d&apos;accompagnement
+                            </Label>
+                            <span className="text-muted-foreground text-[11px] tabular-nums">
                                 {message.length}/255
                             </span>
                         </div>
@@ -346,27 +367,32 @@ export function LoginSlideModal({
                             placeholder="Ex. : Encadrement de proximité, discipline et réussite scolaire au quotidien."
                         />
                         {errors.message && (
-                            <p className="text-xs font-medium text-destructive">{errors.message}</p>
+                            <p className="text-destructive text-xs font-medium">
+                                {errors.message}
+                            </p>
                         )}
                     </div>
 
                     {/* Activation immédiate */}
-                    <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-3">
+                    <div className="bg-muted/30 flex items-start gap-3 rounded-lg border p-3">
                         <Checkbox
                             id="slide-is-active"
                             checked={isActive}
-                            onCheckedChange={(checked) => setIsActive(checked === true)}
+                            onCheckedChange={(checked) =>
+                                setIsActive(checked === true)
+                            }
                             className="mt-0.5"
                         />
                         <div className="grid gap-1 leading-none">
                             <Label
                                 htmlFor="slide-is-active"
-                                className="text-sm font-medium cursor-pointer"
+                                className="cursor-pointer text-sm font-medium"
                             >
                                 Slide actif dans le carrousel
                             </Label>
-                            <p className="text-xs text-muted-foreground">
-                                Décochez pour conserver cette photo en brouillon sans l&apos;afficher sur la page de connexion.
+                            <p className="text-muted-foreground text-xs">
+                                Décochez pour conserver cette photo en brouillon
+                                sans l&apos;afficher sur la page de connexion.
                             </p>
                         </div>
                     </div>
@@ -380,10 +406,18 @@ export function LoginSlideModal({
                         >
                             Annuler
                         </Button>
-                        <Button type="submit" disabled={processing} className="gap-2">
-                            {processing && <Loader2 className="size-4 animate-spin" />}
+                        <Button
+                            type="submit"
+                            disabled={processing}
+                            className="gap-2"
+                        >
+                            {processing && (
+                                <Loader2 className="size-4 animate-spin" />
+                            )}
                             <span>
-                                {isEditing ? 'Enregistrer les modifications' : 'Ajouter au carrousel'}
+                                {isEditing
+                                    ? 'Enregistrer les modifications'
+                                    : 'Ajouter au carrousel'}
                             </span>
                         </Button>
                     </DialogFooter>

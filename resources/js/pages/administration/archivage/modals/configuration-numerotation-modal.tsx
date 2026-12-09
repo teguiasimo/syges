@@ -45,7 +45,8 @@ export function ConfigurationNumerotationModal({
                 prefixe: configuration.prefixe,
                 format_masque: configuration.format_masque,
                 compteur_actuel: configuration.compteur_actuel,
-                reinitialiser_annuellement: configuration.reinitialiser_annuellement,
+                reinitialiser_annuellement:
+                    configuration.reinitialiser_annuellement,
             });
         }
     }, [configuration, open]);
@@ -54,8 +55,11 @@ export function ConfigurationNumerotationModal({
         let result = data.format_masque.replace('{PREFIX}', data.prefixe);
         result = result.replace('{ANNEE}', String(new Date().getFullYear()));
         if (/\{NUM:(\d+)\}/.test(result)) {
-            result = result.replace(/\{NUM:(\d+)\}/, (match, p1) => {
-                return String(data.compteur_actuel).padStart(parseInt(p1, 10), '0');
+            result = result.replace(/\{NUM:(\d+)\}/, (_match, p1) => {
+                return String(data.compteur_actuel).padStart(
+                    parseInt(p1, 10),
+                    '0',
+                );
             });
         } else {
             result = result.replace('{NUM}', String(data.compteur_actuel));
@@ -71,14 +75,18 @@ export function ConfigurationNumerotationModal({
             onSuccess: () => {
                 toast.success('Masque de numérotation mis à jour avec succès', {
                     position: 'top-right',
-                    className: 'bg-emerald-600 text-white font-medium border-emerald-700 shadow-lg',
+                    className:
+                        'bg-emerald-600 text-white font-medium border-emerald-700 shadow-lg',
                 });
                 onOpenChange(false);
             },
             onError: () => {
-                toast.error('Erreur lors de la mise à jour de la configuration', {
-                    position: 'top-right',
-                });
+                toast.error(
+                    'Erreur lors de la mise à jour de la configuration',
+                    {
+                        position: 'top-right',
+                    },
+                );
             },
         });
     };
@@ -104,46 +112,63 @@ export function ConfigurationNumerotationModal({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="w-[95vw] sm:max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+            <DialogContent className="max-h-[90vh] w-[95vw] overflow-y-auto p-4 sm:max-w-lg sm:p-6">
                 <DialogHeader>
                     <div className="flex items-center gap-2 text-teal-600">
-                        <Binary className="w-5 h-5 shrink-0" />
-                        <DialogTitle className="text-base sm:text-lg">Configurer la numérotation : {getTypeLabel(configuration.type_document)}</DialogTitle>
+                        <Binary className="h-5 w-5 shrink-0" />
+                        <DialogTitle className="text-base sm:text-lg">
+                            Configurer la numérotation :{' '}
+                            {getTypeLabel(configuration.type_document)}
+                        </DialogTitle>
                     </div>
                     <DialogDescription className="text-xs sm:text-sm">
-                        Personnalisez le préfixe radical, la souche et le format séquentiel automatique.
+                        Personnalisez le préfixe radical, la souche et le format
+                        séquentiel automatique.
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {/* Prévisualisation dynamique */}
-                    <div className="rounded-lg border bg-teal-50/60 p-3 text-center border-teal-200">
-                        <span className="text-[11px] font-bold text-teal-700 uppercase tracking-wider block">
+                    <div className="rounded-lg border border-teal-200 bg-teal-50/60 p-3 text-center">
+                        <span className="block text-[11px] font-bold tracking-wider text-teal-700 uppercase">
                             Aperçu du prochain numéro généré
                         </span>
-                        <div className="text-lg sm:text-xl font-black font-mono tracking-wider text-teal-900 mt-1">
+                        <div className="mt-1 font-mono text-lg font-black tracking-wider text-teal-900 sm:text-xl">
                             {previewNumber()}
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div className="space-y-1.5">
-                            <Label htmlFor="prefixe" className="text-xs font-semibold">
+                            <Label
+                                htmlFor="prefixe"
+                                className="text-xs font-semibold"
+                            >
                                 Préfixe / Radical (ex: GS, REC)
                             </Label>
                             <Input
                                 id="prefixe"
                                 value={data.prefixe}
-                                onChange={(e) => setData('prefixe', e.target.value.toUpperCase())}
+                                onChange={(e) =>
+                                    setData(
+                                        'prefixe',
+                                        e.target.value.toUpperCase(),
+                                    )
+                                }
                                 required
                             />
                             {errors.prefixe && (
-                                <p className="text-xs text-rose-500">{errors.prefixe}</p>
+                                <p className="text-xs text-rose-500">
+                                    {errors.prefixe}
+                                </p>
                             )}
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label htmlFor="compteur_actuel" className="text-xs font-semibold">
+                            <Label
+                                htmlFor="compteur_actuel"
+                                className="text-xs font-semibold"
+                            >
                                 Prochain index séquentiel
                             </Label>
                             <Input
@@ -151,51 +176,90 @@ export function ConfigurationNumerotationModal({
                                 type="number"
                                 min="1"
                                 value={data.compteur_actuel}
-                                onChange={(e) => setData('compteur_actuel', parseInt(e.target.value, 10) || 1)}
+                                onChange={(e) =>
+                                    setData(
+                                        'compteur_actuel',
+                                        parseInt(e.target.value, 10) || 1,
+                                    )
+                                }
                                 required
                             />
                             {errors.compteur_actuel && (
-                                <p className="text-xs text-rose-500">{errors.compteur_actuel}</p>
+                                <p className="text-xs text-rose-500">
+                                    {errors.compteur_actuel}
+                                </p>
                             )}
                         </div>
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor="format_masque" className="text-xs font-semibold">
+                        <Label
+                            htmlFor="format_masque"
+                            className="text-xs font-semibold"
+                        >
                             Format du masque séquentiel
                         </Label>
                         <Input
                             id="format_masque"
                             value={data.format_masque}
-                            onChange={(e) => setData('format_masque', e.target.value)}
+                            onChange={(e) =>
+                                setData('format_masque', e.target.value)
+                            }
                             required
                         />
                         <p className="text-[11px] text-slate-500">
-                            Variables disponibles : <code className="text-teal-600 font-mono">{"{PREFIX}"}</code>, <code className="text-teal-600 font-mono">{"{ANNEE}"}</code>, <code className="text-teal-600 font-mono">{"{NUM:4}"}</code> (0001) ou <code className="text-teal-600 font-mono">{"{NUM:5}"}</code> (00001).
+                            Variables disponibles :{' '}
+                            <code className="font-mono text-teal-600">
+                                {'{PREFIX}'}
+                            </code>
+                            ,{' '}
+                            <code className="font-mono text-teal-600">
+                                {'{ANNEE}'}
+                            </code>
+                            ,{' '}
+                            <code className="font-mono text-teal-600">
+                                {'{NUM:4}'}
+                            </code>{' '}
+                            (0001) ou{' '}
+                            <code className="font-mono text-teal-600">
+                                {'{NUM:5}'}
+                            </code>{' '}
+                            (00001).
                         </p>
                         {errors.format_masque && (
-                            <p className="text-xs text-rose-500">{errors.format_masque}</p>
+                            <p className="text-xs text-rose-500">
+                                {errors.format_masque}
+                            </p>
                         )}
                     </div>
 
-                    <div className="flex items-center justify-between border rounded-lg p-3">
+                    <div className="flex items-center justify-between rounded-lg border p-3">
                         <div className="space-y-0.5">
-                            <Label htmlFor="reinit" className="text-xs font-semibold cursor-pointer">
+                            <Label
+                                htmlFor="reinit"
+                                className="cursor-pointer text-xs font-semibold"
+                            >
                                 Réinitialiser le compteur chaque nouvelle année
                             </Label>
                             <p className="text-[11px] text-slate-500">
-                                Recommence à 1 au changement de millésime (ex: 2026 vers 2027)
+                                Recommence à 1 au changement de millésime (ex:
+                                2026 vers 2027)
                             </p>
                         </div>
                         {/* Case à cocher pour la réinitialisation annuelle du compteur */}
                         <Checkbox
                             id="reinit"
                             checked={data.reinitialiser_annuellement}
-                            onCheckedChange={(checked) => setData('reinitialiser_annuellement', Boolean(checked))}
+                            onCheckedChange={(checked) =>
+                                setData(
+                                    'reinitialiser_annuellement',
+                                    Boolean(checked),
+                                )
+                            }
                         />
                     </div>
 
-                    <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3">
+                    <DialogFooter className="flex flex-col-reverse gap-2 pt-3 sm:flex-row sm:justify-end">
                         <Button
                             type="button"
                             variant="outline"
@@ -207,13 +271,13 @@ export function ConfigurationNumerotationModal({
                         </Button>
                         <Button
                             type="submit"
-                            className="w-full sm:w-auto bg-teal-600 hover:bg-teal-700 text-white gap-1.5"
+                            className="w-full gap-1.5 bg-teal-600 text-white hover:bg-teal-700 sm:w-auto"
                             disabled={processing}
                         >
                             {processing ? (
-                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <Loader2 className="h-4 w-4 animate-spin" />
                             ) : (
-                                <Save className="w-4 h-4" />
+                                <Save className="h-4 w-4" />
                             )}
                             Enregistrer le masque
                         </Button>

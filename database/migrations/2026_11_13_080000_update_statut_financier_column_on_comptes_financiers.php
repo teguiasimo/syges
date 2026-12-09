@@ -16,8 +16,6 @@ return new class extends Migration
 {
     /**
      * Exécute la migration pour autoriser tous les nouveaux statuts financiers.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -31,8 +29,6 @@ return new class extends Migration
 
     /**
      * Annule la migration en ramenant la colonne au format ENUM d'origine.
-     *
-     * @return void
      */
     public function down(): void
     {
@@ -52,4 +48,3 @@ return new class extends Migration
         });
     }
 };
-

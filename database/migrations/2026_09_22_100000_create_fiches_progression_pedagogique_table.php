@@ -25,10 +25,10 @@ return new class extends Migration
             // Cloisonnement institutionnel et temporel
             $table->foreignId('etablissement_id')->constrained('etablissements')->cascadeOnDelete();
             $table->foreignId('annee_scolaire_id')->constrained('annees_scolaires')->cascadeOnDelete();
-            
+
             // Attribution pédagogique (Enseignant <-> Classe <-> Matière)
             $table->foreignId('attribution_id')->constrained('attributions')->cascadeOnDelete();
-            
+
             // Période scolaire (Trimestre / Semestre - optionnel)
             $table->foreignId('periode_id')->nullable()->constrained('periodes')->nullOnDelete();
 

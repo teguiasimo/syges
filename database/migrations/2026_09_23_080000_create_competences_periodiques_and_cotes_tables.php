@@ -23,7 +23,7 @@ return new class extends Migration
             $table->foreignId('matiere_id')->constrained('matieres')->cascadeOnDelete();
             $table->foreignId('periode_id')->nullable()->constrained('periodes')->cascadeOnDelete();
             $table->foreignId('evaluation_id')->nullable()->constrained('evaluations')->cascadeOnDelete();
-            
+
             $table->text('libelle_competence')->comment('Intitulé officiel de la compétence évaluée');
             $table->text('description')->nullable()->comment('Objectifs pédagogiques détaillés ou éléments clés');
             $table->boolean('is_active')->default(true);

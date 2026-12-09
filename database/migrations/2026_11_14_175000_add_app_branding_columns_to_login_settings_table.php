@@ -12,8 +12,6 @@ return new class extends Migration
 {
     /**
      * Exécute l'ajout des colonnes d'identité de l'application connectée.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -42,8 +40,6 @@ return new class extends Migration
 
     /**
      * Supprime les colonnes d'identité de l'application connectée en cas de rollback.
-     *
-     * @return void
      */
     public function down(): void
     {

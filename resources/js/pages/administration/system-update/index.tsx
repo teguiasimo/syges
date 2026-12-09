@@ -23,7 +23,7 @@ import {
     Wrench,
     XCircle,
 } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -210,7 +210,7 @@ function ReleaseTypeBadge({ type }: { type: ReleaseType }) {
         return (
             <Badge
                 variant="outline"
-                className="gap-1.5 border-rose-200 bg-rose-50 text-rose-700 font-semibold"
+                className="gap-1.5 border-rose-200 bg-rose-50 font-semibold text-rose-700"
             >
                 <Rocket className="size-3.5" />
                 <span>Majeure (Fonctionnalités lourdes)</span>
@@ -222,7 +222,7 @@ function ReleaseTypeBadge({ type }: { type: ReleaseType }) {
         return (
             <Badge
                 variant="outline"
-                className="gap-1.5 border-sky-200 bg-sky-50 text-sky-700 font-semibold"
+                className="gap-1.5 border-sky-200 bg-sky-50 font-semibold text-sky-700"
             >
                 <Layers className="size-3.5" />
                 <span>Mineure (Nouvelles fonctionnalités)</span>
@@ -233,7 +233,7 @@ function ReleaseTypeBadge({ type }: { type: ReleaseType }) {
     return (
         <Badge
             variant="outline"
-            className="gap-1.5 border-emerald-200 bg-emerald-50 text-emerald-700 font-semibold"
+            className="gap-1.5 border-emerald-200 bg-emerald-50 font-semibold text-emerald-700"
         >
             <Wrench className="size-3.5" />
             <span>Patch (Correction de bugs)</span>
@@ -265,12 +265,15 @@ export default function SystemUpdateIndex({
     csrfToken,
 }: SystemUpdatePageProps) {
     // États réactifs synchronisés avec les retours JSON du backend
-    const [versionInfo, setVersionInfo] = useState<LocalVersionInfo>(initialVersionInfo);
-    const [tagsCatalog, setTagsCatalog] = useState<SemverTagItem[]>(initialTagsCatalog);
+    const [versionInfo, setVersionInfo] =
+        useState<LocalVersionInfo>(initialVersionInfo);
+    const [tagsCatalog, setTagsCatalog] =
+        useState<SemverTagItem[]>(initialTagsCatalog);
     const [backups, setBackups] = useState<BackupFileItem[]>(initialBackups);
     const [history, setHistory] = useState<UpdateHistoryItem[]>(initialHistory);
     const [isOnline, setIsOnline] = useState<boolean>(
-        initialHasInternet ?? (typeof navigator !== 'undefined' ? navigator.onLine : true),
+        initialHasInternet ??
+            (typeof navigator !== 'undefined' ? navigator.onLine : true),
     );
 
     // Synchronise l'état de connectivité serveur dès que la prop différée `hasInternet` arrive
@@ -286,13 +289,20 @@ export default function SystemUpdateIndex({
     const [isBackingUp, setIsBackingUp] = useState<boolean>(false);
 
     // Résultat de la dernière recherche de mise à jour et rapport de pipeline
-    const [checkResult, setCheckResult] = useState<UpdateCheckResult | null>(null);
+    const [checkResult, setCheckResult] = useState<UpdateCheckResult | null>(
+        null,
+    );
     const [pipelineSteps, setPipelineSteps] = useState<PipelineStepItem[]>([]);
-    const [completedVersion, setCompletedVersion] = useState<string | null>(null);
+    const [completedVersion, setCompletedVersion] = useState<string | null>(
+        null,
+    );
 
     // Modale de confirmation avant lancement effectif d'une mise à jour
-    const [confirmTargetTag, setConfirmTargetTag] = useState<string | null>(null);
-    const [confirmReleaseType, setConfirmReleaseType] = useState<ReleaseType>('patch');
+    const [confirmTargetTag, setConfirmTargetTag] = useState<string | null>(
+        null,
+    );
+    const [confirmReleaseType, setConfirmReleaseType] =
+        useState<ReleaseType>('patch');
 
     // Écouteur passif de connectivité navigateur pour un retour visuel immédiat
     useEffect(() => {
@@ -312,7 +322,10 @@ export default function SystemUpdateIndex({
      * Envoie une requête JSON sécurisée par CSRF vers un endpoint d'administration.
      */
     const postJson = useCallback(
-        async <T,>(url: string, payload: Record<string, unknown> = {}): Promise<{ ok: boolean; data: T }> => {
+        async <T,>(
+            url: string,
+            payload: Record<string, unknown> = {},
+        ): Promise<{ ok: boolean; data: T }> => {
             const headers: Record<string, string> = {
                 Accept: 'application/json',
                 'Content-Type': 'application/json',
@@ -346,7 +359,9 @@ export default function SystemUpdateIndex({
         setPipelineSteps([]);
 
         try {
-            const { data } = await postJson<UpdateCheckResult>('/administration/system-update/check');
+            const { data } = await postJson<UpdateCheckResult>(
+                '/administration/system-update/check',
+            );
 
             setIsOnline(Boolean(data.online));
             setCheckResult(data);
@@ -376,7 +391,7 @@ export default function SystemUpdateIndex({
         } catch {
             setIsOnline(false);
             toast.error(
-                "Impossible de contacter le serveur ou la connexion Internet ne passe pas. Vérifiez votre accès réseau.",
+                'Impossible de contacter le serveur ou la connexion Internet ne passe pas. Vérifiez votre accès réseau.',
             );
         } finally {
             setIsChecking(false);
@@ -419,7 +434,10 @@ export default function SystemUpdateIndex({
                 history?: UpdateHistoryItem[];
                 backups?: BackupFileItem[];
                 message: string;
-            }>('/administration/system-update/run', target ? { tag: target } : {});
+            }>(
+                '/administration/system-update/run',
+                target ? { tag: target } : {},
+            );
 
             setIsOnline(Boolean(data.online));
 
@@ -439,7 +457,9 @@ export default function SystemUpdateIndex({
             } else {
                 if (data.backups) setBackups(data.backups);
                 if (data.history) setHistory(data.history);
-                toast.error(data.message || "La mise à jour n'a pas pu aboutir.");
+                toast.error(
+                    data.message || "La mise à jour n'a pas pu aboutir.",
+                );
             }
         } catch {
             toast.error(
@@ -471,7 +491,9 @@ export default function SystemUpdateIndex({
                 toast.error(data.message || 'Échec de la sauvegarde SQL.');
             }
         } catch {
-            toast.error('Une erreur réseau est survenue lors de la génération de la sauvegarde SQL.');
+            toast.error(
+                'Une erreur réseau est survenue lors de la génération de la sauvegarde SQL.',
+            );
         } finally {
             setIsBackingUp(false);
         }
@@ -493,11 +515,11 @@ export default function SystemUpdateIndex({
                 header: 'Tag Version',
                 cell: ({ row }) => (
                     <div className="flex items-center gap-2.5">
-                        <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs font-bold text-foreground border border-slate-200">
+                        <span className="text-foreground inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1 font-mono text-xs font-bold">
                             <Tag className="size-3.5 text-sky-600" />
                             {row.original.tag}
                         </span>
-                        <span className="font-mono text-[11px] text-muted-foreground">
+                        <span className="text-muted-foreground font-mono text-[11px]">
                             #{row.original.commit_short}
                         </span>
                     </div>
@@ -506,13 +528,15 @@ export default function SystemUpdateIndex({
             {
                 accessorKey: 'type',
                 header: 'Catégorie SemVer',
-                cell: ({ row }) => <ReleaseTypeBadge type={row.original.type} />,
+                cell: ({ row }) => (
+                    <ReleaseTypeBadge type={row.original.type} />
+                ),
             },
             {
                 accessorKey: 'date',
                 header: 'Date de publication',
                 cell: ({ row }) => (
-                    <span className="font-medium text-xs text-foreground whitespace-nowrap">
+                    <span className="text-foreground text-xs font-medium whitespace-nowrap">
                         {formatDate(row.original.date)}
                     </span>
                 ),
@@ -522,7 +546,7 @@ export default function SystemUpdateIndex({
                 header: 'Contenu / Notes de version',
                 cell: ({ row }) => (
                     <div className="max-w-md">
-                        <p className="text-xs sm:text-sm font-medium text-foreground line-clamp-2">
+                        <p className="text-foreground line-clamp-2 text-xs font-medium sm:text-sm">
                             {row.original.subject}
                         </p>
                     </div>
@@ -535,7 +559,7 @@ export default function SystemUpdateIndex({
                     const status = row.original.status;
                     if (status === 'installed') {
                         return (
-                            <Badge className="gap-1 bg-emerald-600 hover:bg-emerald-600 text-white">
+                            <Badge className="gap-1 bg-emerald-600 text-white hover:bg-emerald-600">
                                 <CheckCircle2 className="size-3.5" />
                                 Version active
                             </Badge>
@@ -545,7 +569,7 @@ export default function SystemUpdateIndex({
                         return (
                             <Badge
                                 variant="outline"
-                                className="gap-1 border-amber-300 bg-amber-50 text-amber-800 font-semibold"
+                                className="gap-1 border-amber-300 bg-amber-50 font-semibold text-amber-800"
                             >
                                 <ArrowUpCircle className="size-3.5" />
                                 Mise à jour prête
@@ -553,7 +577,10 @@ export default function SystemUpdateIndex({
                         );
                     }
                     return (
-                        <Badge variant="secondary" className="text-muted-foreground">
+                        <Badge
+                            variant="secondary"
+                            className="text-muted-foreground"
+                        >
                             Antérieure
                         </Badge>
                     );
@@ -565,8 +592,10 @@ export default function SystemUpdateIndex({
                 cell: ({ row }) => {
                     if (row.original.status !== 'available') {
                         return (
-                            <span className="text-xs text-muted-foreground italic">
-                                {row.original.status === 'installed' ? 'Déployée' : '—'}
+                            <span className="text-muted-foreground text-xs italic">
+                                {row.original.status === 'installed'
+                                    ? 'Déployée'
+                                    : '—'}
                             </span>
                         );
                     }
@@ -576,8 +605,13 @@ export default function SystemUpdateIndex({
                             type="button"
                             size="sm"
                             disabled={isUpdating || !isOnline}
-                            onClick={() => promptInstallTag(row.original.tag, row.original.type)}
-                            className="h-8 gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs cursor-pointer shadow-xs"
+                            onClick={() =>
+                                promptInstallTag(
+                                    row.original.tag,
+                                    row.original.type,
+                                )
+                            }
+                            className="h-8 cursor-pointer gap-1.5 bg-emerald-600 text-xs text-white shadow-xs hover:bg-emerald-700"
                         >
                             <CloudDownload className="size-3.5" />
                             <span>Installer {row.original.tag}</span>
@@ -599,8 +633,8 @@ export default function SystemUpdateIndex({
                 header: 'Fichier SQL',
                 cell: ({ row }) => (
                     <div className="flex items-center gap-2">
-                        <Database className="size-4 text-emerald-600 shrink-0" />
-                        <span className="font-mono text-xs font-semibold text-foreground break-all">
+                        <Database className="size-4 shrink-0 text-emerald-600" />
+                        <span className="text-foreground font-mono text-xs font-semibold break-all">
                             {row.original.filename}
                         </span>
                     </div>
@@ -619,10 +653,14 @@ export default function SystemUpdateIndex({
                 accessorKey: 'created_date',
                 header: 'Date & Heure',
                 cell: ({ row }) => (
-                    <div className="flex items-center gap-1.5 text-xs text-foreground whitespace-nowrap">
-                        <Clock className="size-3.5 text-muted-foreground" />
-                        <span className="font-medium">{formatDate(row.original.created_date)}</span>
-                        <span className="text-muted-foreground">à {row.original.created_time}</span>
+                    <div className="text-foreground flex items-center gap-1.5 text-xs whitespace-nowrap">
+                        <Clock className="text-muted-foreground size-3.5" />
+                        <span className="font-medium">
+                            {formatDate(row.original.created_date)}
+                        </span>
+                        <span className="text-muted-foreground">
+                            à {row.original.created_time}
+                        </span>
                     </div>
                 ),
             },
@@ -634,7 +672,7 @@ export default function SystemUpdateIndex({
                         asChild
                         variant="outline"
                         size="sm"
-                        className="h-8 gap-1.5 border-sky-200 bg-sky-50/80 text-sky-700 hover:bg-sky-100 hover:text-sky-800 text-xs cursor-pointer"
+                        className="h-8 cursor-pointer gap-1.5 border-sky-200 bg-sky-50/80 text-xs text-sky-700 hover:bg-sky-100 hover:text-sky-800"
                     >
                         <a
                             href={`/administration/system-update/backups/${encodeURIComponent(row.original.filename)}`}
@@ -662,10 +700,12 @@ export default function SystemUpdateIndex({
                 header: 'Date & Heure',
                 cell: ({ row }) => (
                     <div className="text-xs whitespace-nowrap">
-                        <span className="font-semibold text-foreground">
+                        <span className="text-foreground font-semibold">
                             {formatDate(row.original.updated_date)}
                         </span>{' '}
-                        <span className="text-muted-foreground">à {row.original.updated_time}</span>
+                        <span className="text-muted-foreground">
+                            à {row.original.updated_time}
+                        </span>
                     </div>
                 ),
             },
@@ -674,11 +714,11 @@ export default function SystemUpdateIndex({
                 header: 'Transition de version',
                 cell: ({ row }) => (
                     <div className="flex items-center gap-2 font-mono text-xs">
-                        <span className="rounded bg-muted px-2 py-0.5 text-muted-foreground">
+                        <span className="bg-muted text-muted-foreground rounded px-2 py-0.5">
                             {row.original.from_version}
                         </span>
                         <span className="text-muted-foreground">→</span>
-                        <span className="rounded bg-sky-50 border border-sky-200 px-2 py-0.5 font-bold text-sky-700">
+                        <span className="rounded border border-sky-200 bg-sky-50 px-2 py-0.5 font-bold text-sky-700">
                             {row.original.to_version}
                         </span>
                     </div>
@@ -687,17 +727,19 @@ export default function SystemUpdateIndex({
             {
                 accessorKey: 'release_type',
                 header: 'Catégorie',
-                cell: ({ row }) => <ReleaseTypeBadge type={row.original.release_type} />,
+                cell: ({ row }) => (
+                    <ReleaseTypeBadge type={row.original.release_type} />
+                ),
             },
             {
                 accessorKey: 'backup_filename',
                 header: 'Sauvegarde préalable',
                 cell: ({ row }) => (
                     <div className="flex flex-col gap-0.5">
-                        <span className="font-mono text-[11px] text-foreground">
+                        <span className="text-foreground font-mono text-[11px]">
                             {row.original.backup_filename}
                         </span>
-                        <span className="text-[11px] text-muted-foreground">
+                        <span className="text-muted-foreground text-[11px]">
                             {row.original.email_sent
                                 ? 'Copie envoyée par email au développeur'
                                 : 'Conservée sur le serveur local'}
@@ -710,7 +752,7 @@ export default function SystemUpdateIndex({
                 header: 'Statut',
                 cell: ({ row }) =>
                     row.original.status === 'success' ? (
-                        <Badge className="gap-1 bg-emerald-600 hover:bg-emerald-600 text-white">
+                        <Badge className="gap-1 bg-emerald-600 text-white hover:bg-emerald-600">
                             <CheckCircle2 className="size-3.5" />
                             Réussie
                         </Badge>
@@ -730,18 +772,18 @@ export default function SystemUpdateIndex({
             <Head title="Mise à jour & Versions Système" />
 
             {/* Conteneur principal plein écran avec marges adaptatives et débordement maîtrisé */}
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8 min-w-0 w-full">
+            <div className="flex h-full w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 {/* En-tête principal responsive avec indicateur réseau en direct et boutons d'action */}
                 <div className="flex flex-col gap-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
                     <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2.5">
-                            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-foreground">
+                            <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl lg:text-3xl">
                                 Mise à jour & Gestionnaire de Versions
                             </h1>
                             <Badge
                                 variant="outline"
                                 className={cn(
-                                    'gap-1.5 px-2.5 py-1 text-xs font-semibold shrink-0',
+                                    'shrink-0 gap-1.5 px-2.5 py-1 text-xs font-semibold',
                                     isOnline
                                         ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
                                         : 'border-red-300 bg-red-50 text-red-700',
@@ -760,10 +802,14 @@ export default function SystemUpdateIndex({
                                 )}
                             </Badge>
                         </div>
-                        <p className="text-xs sm:text-sm text-muted-foreground max-w-3xl">
-                            Déploiement sécurisé en un clic depuis les tags officiels validés sur GitHub (SemVer{' '}
-                            <code className="rounded bg-muted px-1.5 py-0.5 text-xs font-mono">vX.Y.Z</code>),
-                            avec sauvegarde SQL automatique et notification développeur.
+                        <p className="text-muted-foreground max-w-3xl text-xs sm:text-sm">
+                            Déploiement sécurisé en un clic depuis les tags
+                            officiels validés sur GitHub (SemVer{' '}
+                            <code className="bg-muted rounded px-1.5 py-0.5 font-mono text-xs">
+                                vX.Y.Z
+                            </code>
+                            ), avec sauvegarde SQL automatique et notification
+                            développeur.
                         </p>
                     </div>
 
@@ -773,7 +819,7 @@ export default function SystemUpdateIndex({
                             variant="outline"
                             disabled={isBackingUp || isUpdating}
                             onClick={handleManualBackup}
-                            className="gap-2 cursor-pointer w-full sm:w-auto"
+                            className="w-full cursor-pointer gap-2 sm:w-auto"
                         >
                             {isBackingUp ? (
                                 <Loader2 className="size-4 animate-spin" />
@@ -787,7 +833,7 @@ export default function SystemUpdateIndex({
                             type="button"
                             disabled={isChecking || isUpdating}
                             onClick={handleCheckUpdates}
-                            className="gap-2 bg-sky-600 hover:bg-sky-700 text-white cursor-pointer shadow-xs w-full sm:w-auto"
+                            className="w-full cursor-pointer gap-2 bg-sky-600 text-white shadow-xs hover:bg-sky-700 sm:w-auto"
                         >
                             {isChecking ? (
                                 <Loader2 className="size-4 animate-spin" />
@@ -803,11 +849,13 @@ export default function SystemUpdateIndex({
                                 disabled={isUpdating || !isOnline}
                                 onClick={() =>
                                     promptInstallTag(
-                                        checkResult?.latest_version ?? highestAvailableTag!.tag,
-                                        checkResult?.release_type ?? highestAvailableTag!.type,
+                                        checkResult?.latest_version ??
+                                            highestAvailableTag!.tag,
+                                        checkResult?.release_type ??
+                                            highestAvailableTag!.type,
                                     )
                                 }
-                                className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer shadow-sm font-semibold w-full sm:w-auto"
+                                className="w-full cursor-pointer gap-2 bg-emerald-600 font-semibold text-white shadow-sm hover:bg-emerald-700 sm:w-auto"
                             >
                                 {isUpdating ? (
                                     <Loader2 className="size-4 animate-spin" />
@@ -815,7 +863,10 @@ export default function SystemUpdateIndex({
                                     <CloudDownload className="size-4" />
                                 )}
                                 <span>
-                                    Mettre à jour ({checkResult?.latest_version ?? highestAvailableTag?.tag})
+                                    Mettre à jour (
+                                    {checkResult?.latest_version ??
+                                        highestAvailableTag?.tag}
+                                    )
                                 </span>
                             </Button>
                         )}
@@ -824,19 +875,22 @@ export default function SystemUpdateIndex({
 
                 {/* Alerte explicite si la connexion Internet ne passe pas */}
                 {!isOnline && (
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border border-red-300 bg-red-50/90 p-4 sm:p-5">
+                    <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-red-300 bg-red-50/90 p-4 sm:flex-row sm:items-center sm:p-5">
                         <div className="flex items-start gap-3.5">
                             <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-700">
                                 <WifiOff className="size-5" />
                             </div>
                             <div className="space-y-1">
-                                <h2 className="text-sm sm:text-base font-bold text-red-900">
-                                    La connexion Internet ne passe pas sur ce serveur
+                                <h2 className="text-sm font-bold text-red-900 sm:text-base">
+                                    La connexion Internet ne passe pas sur ce
+                                    serveur
                                 </h2>
-                                <p className="text-xs sm:text-sm text-red-800/90">
-                                    Impossible de joindre GitHub pour télécharger de nouvelles versions. Veuillez
-                                    connecter la machine à Internet (Wi-Fi, câble réseau ou partage 4G) puis
-                                    cliquez sur <strong>Rechercher une mise à jour</strong>.
+                                <p className="text-xs text-red-800/90 sm:text-sm">
+                                    Impossible de joindre GitHub pour
+                                    télécharger de nouvelles versions. Veuillez
+                                    connecter la machine à Internet (Wi-Fi,
+                                    câble réseau ou partage 4G) puis cliquez sur{' '}
+                                    <strong>Rechercher une mise à jour</strong>.
                                 </p>
                             </div>
                         </div>
@@ -846,9 +900,14 @@ export default function SystemUpdateIndex({
                             size="sm"
                             disabled={isChecking}
                             onClick={handleCheckUpdates}
-                            className="border-red-300 bg-white hover:bg-red-50 text-red-800 shrink-0 cursor-pointer"
+                            className="shrink-0 cursor-pointer border-red-300 bg-white text-red-800 hover:bg-red-50"
                         >
-                            <RefreshCw className={cn('size-3.5 mr-1.5', isChecking && 'animate-spin')} />
+                            <RefreshCw
+                                className={cn(
+                                    'mr-1.5 size-3.5',
+                                    isChecking && 'animate-spin',
+                                )}
+                            />
                             Tester à nouveau
                         </Button>
                     </div>
@@ -856,26 +915,30 @@ export default function SystemUpdateIndex({
 
                 {/* Bannière verte de fin de mise à jour invitant à actualiser la page */}
                 {completedVersion && (
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-5 shadow-sm">
+                    <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 p-5 shadow-sm sm:flex-row sm:items-center">
                         <div className="flex items-start gap-3.5">
                             <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
                                 <CheckCircle2 className="size-6" />
                             </div>
                             <div className="space-y-1">
-                                <h2 className="text-base sm:text-lg font-bold text-emerald-950">
-                                    Mise à jour vers {completedVersion} terminée avec succès !
+                                <h2 className="text-base font-bold text-emerald-950 sm:text-lg">
+                                    Mise à jour vers {completedVersion} terminée
+                                    avec succès !
                                 </h2>
-                                <p className="text-xs sm:text-sm text-emerald-900/90">
-                                    La base de données a été sauvegardée et migrée, et tous les caches du serveur
-                                    ont été optimisés. Cliquez sur le bouton ci-contre pour actualiser la page et
-                                    utiliser immédiatement les nouvelles fonctionnalités.
+                                <p className="text-xs text-emerald-900/90 sm:text-sm">
+                                    La base de données a été sauvegardée et
+                                    migrée, et tous les caches du serveur ont
+                                    été optimisés. Cliquez sur le bouton
+                                    ci-contre pour actualiser la page et
+                                    utiliser immédiatement les nouvelles
+                                    fonctionnalités.
                                 </p>
                             </div>
                         </div>
                         <Button
                             type="button"
                             onClick={() => window.location.reload()}
-                            className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shrink-0 cursor-pointer shadow-xs"
+                            className="shrink-0 cursor-pointer gap-2 bg-emerald-600 font-semibold text-white shadow-xs hover:bg-emerald-700"
                         >
                             <RefreshCw className="size-4" />
                             <span>Actualiser la page maintenant</span>
@@ -884,44 +947,52 @@ export default function SystemUpdateIndex({
                 )}
 
                 {/* Grille de cartes KPI résumant l'état technique actuel */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <Card className="border-slate-200/90 shadow-2xs">
                         <CardHeader className="pb-2">
-                            <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
+                            <CardDescription className="flex items-center justify-between text-xs font-semibold tracking-wider uppercase">
                                 <span>Version Installée</span>
                                 <Tag className="size-4 text-sky-600" />
                             </CardDescription>
-                            <CardTitle className="text-2xl font-extrabold font-mono text-foreground">
+                            <CardTitle className="text-foreground font-mono text-2xl font-extrabold">
                                 {versionInfo.version}
                             </CardTitle>
                         </CardHeader>
-                        <CardContent className="text-xs text-muted-foreground space-y-1">
+                        <CardContent className="text-muted-foreground space-y-1 text-xs">
                             <div className="flex items-center gap-1.5">
                                 <GitCommit className="size-3.5 shrink-0" />
-                                <span className="font-mono">#{versionInfo.commit_short}</span>
-                                <span>• {formatDate(versionInfo.commit_date)}</span>
+                                <span className="font-mono">
+                                    #{versionInfo.commit_short}
+                                </span>
+                                <span>
+                                    • {formatDate(versionInfo.commit_date)}
+                                </span>
                             </div>
-                            <p className="truncate" title={versionInfo.commit_message}>
-                                {versionInfo.commit_message || 'Version initiale SYGES'}
+                            <p
+                                className="truncate"
+                                title={versionInfo.commit_message}
+                            >
+                                {versionInfo.commit_message ||
+                                    'Version initiale SYGES'}
                             </p>
                         </CardContent>
                     </Card>
 
                     <Card className="border-slate-200/90 shadow-2xs">
                         <CardHeader className="pb-2">
-                            <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
+                            <CardDescription className="flex items-center justify-between text-xs font-semibold tracking-wider uppercase">
                                 <span>Politique de Versions</span>
                                 <Layers className="size-4 text-emerald-600" />
                             </CardDescription>
-                            <CardTitle className="text-lg font-bold text-foreground">
+                            <CardTitle className="text-foreground text-lg font-bold">
                                 Tags SemVer Validés
                             </CardTitle>
                         </CardHeader>
-                        <CardContent className="text-xs text-muted-foreground space-y-1">
+                        <CardContent className="text-muted-foreground space-y-1 text-xs">
                             <div className="flex items-center gap-1.5">
                                 <GitBranch className="size-3.5 shrink-0" />
                                 <span>Branche : </span>
-                                <code className="font-mono font-semibold text-foreground">
+                                <code className="text-foreground font-mono font-semibold">
                                     {versionInfo.branch}
                                 </code>
                             </div>
@@ -931,36 +1002,38 @@ export default function SystemUpdateIndex({
 
                     <Card className="border-slate-200/90 shadow-2xs">
                         <CardHeader className="pb-2">
-                            <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
+                            <CardDescription className="flex items-center justify-between text-xs font-semibold tracking-wider uppercase">
                                 <span>Sauvegardes SQL</span>
                                 <Database className="size-4 text-amber-600" />
                             </CardDescription>
-                            <CardTitle className="text-2xl font-extrabold text-foreground">
+                            <CardTitle className="text-foreground text-2xl font-extrabold">
                                 {backups.length}
                             </CardTitle>
                         </CardHeader>
-                        <CardContent className="text-xs text-muted-foreground space-y-1">
+                        <CardContent className="text-muted-foreground space-y-1 text-xs">
                             <p>
                                 {backups[0]
                                     ? `Dernière : ${formatDate(backups[0].created_date)} à ${backups[0].created_time}`
                                     : 'Sauvegarde auto avant chaque mise à jour'}
                             </p>
-                            <p className="truncate">Stockage : storage/app/backups</p>
+                            <p className="truncate">
+                                Stockage : storage/app/backups
+                            </p>
                         </CardContent>
                     </Card>
 
                     <Card className="border-slate-200/90 shadow-2xs">
                         <CardHeader className="pb-2">
-                            <CardDescription className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider">
+                            <CardDescription className="flex items-center justify-between text-xs font-semibold tracking-wider uppercase">
                                 <span>Copie Développeur</span>
                                 <Mail className="size-4 text-blue-600" />
                             </CardDescription>
-                            <CardTitle className="text-sm sm:text-base font-bold text-foreground truncate">
+                            <CardTitle className="text-foreground truncate text-sm font-bold sm:text-base">
                                 {developerEmail}
                             </CardTitle>
                         </CardHeader>
-                        <CardContent className="text-xs text-muted-foreground space-y-1">
-                            <div className="flex items-center gap-1.5 text-emerald-700 font-medium">
+                        <CardContent className="text-muted-foreground space-y-1 text-xs">
+                            <div className="flex items-center gap-1.5 font-medium text-emerald-700">
                                 <ShieldCheck className="size-3.5 shrink-0" />
                                 <span>Accès exclusif Super Admin</span>
                             </div>
@@ -970,103 +1043,138 @@ export default function SystemUpdateIndex({
                 </div>
 
                 {/* Carte détaillée lorsqu'une nouvelle version SemVer validée est détectée */}
-                {checkResult && checkResult.online && checkResult.has_update && checkResult.latest_version && (
-                    <Card className="border-2 border-sky-300 bg-sky-50/40 shadow-sm">
-                        <CardHeader className="pb-3">
-                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                                <div className="space-y-1">
-                                    <div className="flex flex-wrap items-center gap-2.5">
-                                        <Badge className="bg-sky-600 hover:bg-sky-600 text-white font-mono text-xs px-2.5 py-0.5">
-                                            {checkResult.current_version} → {checkResult.latest_version}
-                                        </Badge>
-                                        {checkResult.release_type && (
-                                            <ReleaseTypeBadge type={checkResult.release_type} />
-                                        )}
-                                        {checkResult.release_date && (
-                                            <span className="text-xs text-muted-foreground">
-                                                Publiée le {formatDate(checkResult.release_date)}
-                                            </span>
-                                        )}
-                                    </div>
-                                    <CardTitle className="text-lg sm:text-xl font-bold text-foreground pt-1">
-                                        {checkResult.release_subject ||
-                                            `Nouvelle version ${checkResult.latest_version} disponible`}
-                                    </CardTitle>
-                                </div>
-
-                                <Button
-                                    type="button"
-                                    disabled={isUpdating}
-                                    onClick={() =>
-                                        promptInstallTag(
-                                            checkResult.latest_version!,
-                                            checkResult.release_type ?? 'patch',
-                                        )
-                                    }
-                                    className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer shrink-0"
-                                >
-                                    <CloudDownload className="size-4" />
-                                    <span>Lancer la mise à jour vers {checkResult.latest_version}</span>
-                                </Button>
-                            </div>
-                        </CardHeader>
-                        <CardContent className="space-y-4">
-                            {checkResult.release_notes &&
-                                checkResult.release_notes !== checkResult.release_subject && (
-                                    <div className="rounded-xl border border-slate-200 bg-card p-3.5 text-xs sm:text-sm whitespace-pre-line text-foreground">
-                                        {checkResult.release_notes}
-                                    </div>
-                                )}
-
-                            {checkResult.changelog && checkResult.changelog.length > 0 && (
-                                <div className="space-y-2">
-                                    <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                                        Détail des correctifs et évolutions inclus ({checkResult.changelog.length})
-                                    </h3>
-                                    <div className="max-h-48 overflow-y-auto rounded-xl border border-slate-200 bg-card divide-y divide-border">
-                                        {checkResult.changelog.map((commit) => (
-                                            <div
-                                                key={commit.hash}
-                                                className="flex items-center justify-between gap-3 px-3.5 py-2 text-xs"
-                                            >
-                                                <div className="flex items-center gap-2.5 min-w-0">
-                                                    <code className="font-mono text-[11px] text-sky-700 shrink-0">
-                                                        {commit.hash}
-                                                    </code>
-                                                    <span className="truncate text-foreground">
-                                                        {commit.message}
-                                                    </span>
-                                                </div>
-                                                <span className="text-muted-foreground shrink-0">
-                                                    {formatDate(commit.date)}
+                {checkResult &&
+                    checkResult.online &&
+                    checkResult.has_update &&
+                    checkResult.latest_version && (
+                        <Card className="border-2 border-sky-300 bg-sky-50/40 shadow-sm">
+                            <CardHeader className="pb-3">
+                                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                    <div className="space-y-1">
+                                        <div className="flex flex-wrap items-center gap-2.5">
+                                            <Badge className="bg-sky-600 px-2.5 py-0.5 font-mono text-xs text-white hover:bg-sky-600">
+                                                {checkResult.current_version} →{' '}
+                                                {checkResult.latest_version}
+                                            </Badge>
+                                            {checkResult.release_type && (
+                                                <ReleaseTypeBadge
+                                                    type={
+                                                        checkResult.release_type
+                                                    }
+                                                />
+                                            )}
+                                            {checkResult.release_date && (
+                                                <span className="text-muted-foreground text-xs">
+                                                    Publiée le{' '}
+                                                    {formatDate(
+                                                        checkResult.release_date,
+                                                    )}
                                                 </span>
-                                            </div>
-                                        ))}
+                                            )}
+                                        </div>
+                                        <CardTitle className="text-foreground pt-1 text-lg font-bold sm:text-xl">
+                                            {checkResult.release_subject ||
+                                                `Nouvelle version ${checkResult.latest_version} disponible`}
+                                        </CardTitle>
                                     </div>
+
+                                    <Button
+                                        type="button"
+                                        disabled={isUpdating}
+                                        onClick={() =>
+                                            promptInstallTag(
+                                                checkResult.latest_version!,
+                                                checkResult.release_type ??
+                                                    'patch',
+                                            )
+                                        }
+                                        className="shrink-0 cursor-pointer gap-2 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
+                                    >
+                                        <CloudDownload className="size-4" />
+                                        <span>
+                                            Lancer la mise à jour vers{' '}
+                                            {checkResult.latest_version}
+                                        </span>
+                                    </Button>
                                 </div>
-                            )}
-                        </CardContent>
-                    </Card>
-                )}
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                {checkResult.release_notes &&
+                                    checkResult.release_notes !==
+                                        checkResult.release_subject && (
+                                        <div className="bg-card text-foreground rounded-xl border border-slate-200 p-3.5 text-xs whitespace-pre-line sm:text-sm">
+                                            {checkResult.release_notes}
+                                        </div>
+                                    )}
+
+                                {checkResult.changelog &&
+                                    checkResult.changelog.length > 0 && (
+                                        <div className="space-y-2">
+                                            <h3 className="text-muted-foreground text-xs font-bold tracking-wider uppercase">
+                                                Détail des correctifs et
+                                                évolutions inclus (
+                                                {checkResult.changelog.length})
+                                            </h3>
+                                            <div className="bg-card divide-border max-h-48 divide-y overflow-y-auto rounded-xl border border-slate-200">
+                                                {checkResult.changelog.map(
+                                                    (commit) => (
+                                                        <div
+                                                            key={commit.hash}
+                                                            className="flex items-center justify-between gap-3 px-3.5 py-2 text-xs"
+                                                        >
+                                                            <div className="flex min-w-0 items-center gap-2.5">
+                                                                <code className="shrink-0 font-mono text-[11px] text-sky-700">
+                                                                    {
+                                                                        commit.hash
+                                                                    }
+                                                                </code>
+                                                                <span className="text-foreground truncate">
+                                                                    {
+                                                                        commit.message
+                                                                    }
+                                                                </span>
+                                                            </div>
+                                                            <span className="text-muted-foreground shrink-0">
+                                                                {formatDate(
+                                                                    commit.date,
+                                                                )}
+                                                            </span>
+                                                        </div>
+                                                    ),
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+                            </CardContent>
+                        </Card>
+                    )}
 
                 {/* Bandeau de confirmation lorsque l'application est déjà à jour après vérification */}
-                {checkResult && checkResult.online && checkResult.is_up_to_date && !completedVersion && (
-                    <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs sm:text-sm text-emerald-900">
-                        <CheckCircle2 className="size-5 text-emerald-600 shrink-0" />
-                        <span>{checkResult.message}</span>
-                    </div>
-                )}
+                {checkResult &&
+                    checkResult.online &&
+                    checkResult.is_up_to_date &&
+                    !completedVersion && (
+                        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-900 sm:text-sm">
+                            <CheckCircle2 className="size-5 shrink-0 text-emerald-600" />
+                            <span>{checkResult.message}</span>
+                        </div>
+                    )}
 
                 {/* Bandeau d'erreur technique Git/SSH éventuel */}
                 {checkResult && checkResult.online && !checkResult.success && (
-                    <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs sm:text-sm text-amber-950">
-                        <AlertTriangle className="size-5 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 sm:text-sm">
+                        <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600" />
                         <div className="space-y-1">
-                            <p className="font-semibold">{checkResult.message}</p>
+                            <p className="font-semibold">
+                                {checkResult.message}
+                            </p>
                             <p className="text-xs text-amber-800/90">
                                 Consultez la documentation{' '}
-                                <code className="font-mono">docs/GUIDE_DEPLOYMENT_SERVEUR.md</code> pour la
-                                configuration de la clé SSH GitHub sans mot de passe.
+                                <code className="font-mono">
+                                    docs/GUIDE_DEPLOYMENT_SERVEUR.md
+                                </code>{' '}
+                                pour la configuration de la clé SSH GitHub sans
+                                mot de passe.
                             </p>
                         </div>
                     </div>
@@ -1080,12 +1188,13 @@ export default function SystemUpdateIndex({
                                 Progression des étapes de mise à jour du serveur
                             </CardTitle>
                             <CardDescription className="text-xs">
-                                Exécution séquentielle contrôlée (Sauvegarde SQL, Maintenance, Git Tag, Migrate,
-                                Optimize Clear & Optimize).
+                                Exécution séquentielle contrôlée (Sauvegarde
+                                SQL, Maintenance, Git Tag, Migrate, Optimize
+                                Clear & Optimize).
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                                 {pipelineSteps.map((step) => (
                                     <div
                                         key={step.key}
@@ -1100,17 +1209,21 @@ export default function SystemUpdateIndex({
                                         )}
                                     >
                                         {step.status === 'success' && (
-                                            <CheckCircle2 className="size-4 text-emerald-600 shrink-0 mt-0.5" />
+                                            <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
                                         )}
                                         {step.status === 'error' && (
-                                            <XCircle className="size-4 text-red-600 shrink-0 mt-0.5" />
+                                            <XCircle className="mt-0.5 size-4 shrink-0 text-red-600" />
                                         )}
                                         {step.status === 'pending' && (
-                                            <Loader2 className="size-4 text-sky-600 animate-spin shrink-0 mt-0.5" />
+                                            <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-sky-600" />
                                         )}
                                         <div className="min-w-0 space-y-0.5">
-                                            <p className="font-semibold text-foreground">{step.label}</p>
-                                            <p className="text-muted-foreground break-words">{step.detail}</p>
+                                            <p className="text-foreground font-semibold">
+                                                {step.label}
+                                            </p>
+                                            <p className="text-muted-foreground break-words">
+                                                {step.detail}
+                                            </p>
                                         </div>
                                     </div>
                                 ))}
@@ -1120,39 +1233,48 @@ export default function SystemUpdateIndex({
                 )}
 
                 {/* Légende pédagogique de la norme SemVer exigée */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-card p-3.5">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <div className="bg-card flex items-start gap-3 rounded-xl border border-slate-200/80 p-3.5">
                         <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
                             <Rocket className="size-4" />
                         </div>
-                        <div className="text-xs space-y-0.5">
-                            <p className="font-bold text-foreground">Version Majeure (vX.0.0)</p>
+                        <div className="space-y-0.5 text-xs">
+                            <p className="text-foreground font-bold">
+                                Version Majeure (vX.0.0)
+                            </p>
                             <p className="text-muted-foreground">
-                                Refontes globales et fonctionnalités lourdes structurantes du système.
+                                Refontes globales et fonctionnalités lourdes
+                                structurantes du système.
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-card p-3.5">
+                    <div className="bg-card flex items-start gap-3 rounded-xl border border-slate-200/80 p-3.5">
                         <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
                             <Layers className="size-4" />
                         </div>
-                        <div className="text-xs space-y-0.5">
-                            <p className="font-bold text-foreground">Version Mineure (v0.X.0)</p>
+                        <div className="space-y-0.5 text-xs">
+                            <p className="text-foreground font-bold">
+                                Version Mineure (v0.X.0)
+                            </p>
                             <p className="text-muted-foreground">
-                                Ajout de nouvelles fonctionnalités métier demandées par l'établissement.
+                                Ajout de nouvelles fonctionnalités métier
+                                demandées par l'établissement.
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex items-start gap-3 rounded-xl border border-slate-200/80 bg-card p-3.5">
+                    <div className="bg-card flex items-start gap-3 rounded-xl border border-slate-200/80 p-3.5">
                         <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
                             <Wrench className="size-4" />
                         </div>
-                        <div className="text-xs space-y-0.5">
-                            <p className="font-bold text-foreground">Patch Correctif (v0.0.X)</p>
+                        <div className="space-y-0.5 text-xs">
+                            <p className="text-foreground font-bold">
+                                Patch Correctif (v0.0.X)
+                            </p>
                             <p className="text-muted-foreground">
-                                Corrections rapides de bugs, sécurité et optimisations sans changement lourd.
+                                Corrections rapides de bugs, sécurité et
+                                optimisations sans changement lourd.
                             </p>
                         </div>
                     </div>
@@ -1161,18 +1283,33 @@ export default function SystemUpdateIndex({
                 {/* Onglets contenant les 3 tableaux de données TanStack Table */}
                 <Tabs defaultValue="versions" className="space-y-4">
                     <div className="overflow-x-auto pb-1">
-                        <TabsList className="h-auto p-1 gap-1">
-                            <TabsTrigger value="versions" className="gap-2 py-1.5 text-xs sm:text-sm cursor-pointer">
+                        <TabsList className="h-auto gap-1 p-1">
+                            <TabsTrigger
+                                value="versions"
+                                className="cursor-pointer gap-2 py-1.5 text-xs sm:text-sm"
+                            >
                                 <Tag className="size-4 text-sky-600" />
-                                <span>Catalogue des Versions ({tagsCatalog.length})</span>
+                                <span>
+                                    Catalogue des Versions ({tagsCatalog.length}
+                                    )
+                                </span>
                             </TabsTrigger>
-                            <TabsTrigger value="backups" className="gap-2 py-1.5 text-xs sm:text-sm cursor-pointer">
+                            <TabsTrigger
+                                value="backups"
+                                className="cursor-pointer gap-2 py-1.5 text-xs sm:text-sm"
+                            >
                                 <Database className="size-4 text-emerald-600" />
                                 <span>Sauvegardes SQL ({backups.length})</span>
                             </TabsTrigger>
-                            <TabsTrigger value="history" className="gap-2 py-1.5 text-xs sm:text-sm cursor-pointer">
+                            <TabsTrigger
+                                value="history"
+                                className="cursor-pointer gap-2 py-1.5 text-xs sm:text-sm"
+                            >
                                 <History className="size-4 text-amber-600" />
-                                <span>Historique des Mises à Jour ({history.length})</span>
+                                <span>
+                                    Historique des Mises à Jour (
+                                    {history.length})
+                                </span>
                             </TabsTrigger>
                         </TabsList>
                     </div>
@@ -1196,7 +1333,7 @@ export default function SystemUpdateIndex({
                                     size="sm"
                                     disabled={isBackingUp || isUpdating}
                                     onClick={handleManualBackup}
-                                    className="h-9 gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs cursor-pointer"
+                                    className="h-9 cursor-pointer gap-1.5 bg-emerald-600 text-xs text-white hover:bg-emerald-700"
                                 >
                                     {isBackingUp ? (
                                         <Loader2 className="size-3.5 animate-spin" />
@@ -1232,67 +1369,100 @@ export default function SystemUpdateIndex({
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2 text-lg">
                             <CloudDownload className="size-5 text-emerald-600" />
-                            <span>Confirmer la mise à jour vers {confirmTargetTag}</span>
+                            <span>
+                                Confirmer la mise à jour vers {confirmTargetTag}
+                            </span>
                         </DialogTitle>
                         <DialogDescription className="pt-1">
                             Vous êtes sur le point de mettre à niveau SYGES de{' '}
-                            <strong className="font-mono text-foreground">{versionInfo.version}</strong> vers{' '}
-                            <strong className="font-mono text-foreground">{confirmTargetTag}</strong>.
+                            <strong className="text-foreground font-mono">
+                                {versionInfo.version}
+                            </strong>{' '}
+                            vers{' '}
+                            <strong className="text-foreground font-mono">
+                                {confirmTargetTag}
+                            </strong>
+                            .
                         </DialogDescription>
                     </DialogHeader>
 
                     <div className="space-y-3 py-2 text-xs sm:text-sm">
                         <div className="flex items-center gap-2">
-                            <span className="text-muted-foreground">Type de version :</span>
+                            <span className="text-muted-foreground">
+                                Type de version :
+                            </span>
                             <ReleaseTypeBadge type={confirmReleaseType} />
                         </div>
 
-                        <div className="rounded-xl border border-slate-200 bg-muted/40 p-3.5 space-y-2">
-                            <p className="font-semibold text-foreground text-xs uppercase tracking-wider">
-                                Opérations automatiques exécutées par le serveur :
+                        <div className="bg-muted/40 space-y-2 rounded-xl border border-slate-200 p-3.5">
+                            <p className="text-foreground text-xs font-semibold tracking-wider uppercase">
+                                Opérations automatiques exécutées par le serveur
+                                :
                             </p>
-                            <ol className="list-decimal list-inside space-y-1.5 text-xs text-muted-foreground">
+                            <ol className="text-muted-foreground list-inside list-decimal space-y-1.5 text-xs">
                                 <li>
-                                    Sauvegarde intégrale de la base de données en fichier{' '}
-                                    <code className="font-mono text-foreground">.sql</code> + envoi par email à{' '}
-                                    <strong className="text-foreground">{developerEmail}</strong>.
+                                    Sauvegarde intégrale de la base de données
+                                    en fichier{' '}
+                                    <code className="text-foreground font-mono">
+                                        .sql
+                                    </code>{' '}
+                                    + envoi par email à{' '}
+                                    <strong className="text-foreground">
+                                        {developerEmail}
+                                    </strong>
+                                    .
                                 </li>
-                                <li>Activation temporaire du mode maintenance sécurisé.</li>
+                                <li>
+                                    Activation temporaire du mode maintenance
+                                    sécurisé.
+                                </li>
                                 <li>
                                     Téléchargement du tag validé{' '}
-                                    <code className="font-mono text-foreground">{confirmTargetTag}</code> depuis
-                                    GitHub (code + interface compilée).
+                                    <code className="text-foreground font-mono">
+                                        {confirmTargetTag}
+                                    </code>{' '}
+                                    depuis GitHub (code + interface compilée).
                                 </li>
                                 <li>
-                                    Création et migration automatique des nouvelles tables SQL (
-                                    <code className="font-mono">migrate --force</code>).
+                                    Création et migration automatique des
+                                    nouvelles tables SQL (
+                                    <code className="font-mono">
+                                        migrate --force
+                                    </code>
+                                    ).
                                 </li>
                                 <li>
                                     Vidage et reconstruction des caches (
-                                    <code className="font-mono">optimize:clear</code> puis{' '}
-                                    <code className="font-mono">optimize</code>).
+                                    <code className="font-mono">
+                                        optimize:clear
+                                    </code>{' '}
+                                    puis{' '}
+                                    <code className="font-mono">optimize</code>
+                                    ).
                                 </li>
                                 <li>Réouverture immédiate de l'application.</li>
                             </ol>
                         </div>
                     </div>
 
-                    <DialogFooter className="flex-col sm:flex-row gap-2 pt-2">
+                    <DialogFooter className="flex-col gap-2 pt-2 sm:flex-row">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={() => setConfirmTargetTag(null)}
-                            className="w-full sm:w-auto cursor-pointer"
+                            className="w-full cursor-pointer sm:w-auto"
                         >
                             Annuler
                         </Button>
                         <Button
                             type="button"
                             onClick={handleRunUpdate}
-                            className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer w-full sm:w-auto"
+                            className="w-full cursor-pointer gap-2 bg-emerald-600 font-semibold text-white hover:bg-emerald-700 sm:w-auto"
                         >
                             <CloudDownload className="size-4" />
-                            <span>Confirmer et installer {confirmTargetTag}</span>
+                            <span>
+                                Confirmer et installer {confirmTargetTag}
+                            </span>
                         </Button>
                     </DialogFooter>
                 </DialogContent>
@@ -1316,4 +1486,3 @@ SystemUpdateIndex.layout = {
         },
     ],
 };
-

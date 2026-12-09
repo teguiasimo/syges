@@ -29,8 +29,6 @@ class EtablissementScope implements Scope
     /**
      * Contexte d'établissement temporaire autorisé par un service métier vérifié
      * (ex. : consultation par un parent d'un enfant déjà authentifié sur un campus précis).
-     *
-     * @var int|null
      */
     protected static ?int $overrideEtablissementId = null;
 
@@ -39,8 +37,9 @@ class EtablissementScope implements Scope
      * Restaure systématiquement l'état précédent via `finally` pour préserver l'isolation Multi-Tenant.
      *
      * @template TResult
-     * @param int|null $etablissementId Identifiant du campus cible (si null, exécution standard sans forçage)
-     * @param callable(): TResult $callback Traitement à exécuter dans ce contexte borné
+     *
+     * @param  int|null  $etablissementId  Identifiant du campus cible (si null, exécution standard sans forçage)
+     * @param  callable(): TResult  $callback  Traitement à exécuter dans ce contexte borné
      * @return TResult
      */
     public static function withEtablissementOverride(?int $etablissementId, callable $callback): mixed
@@ -62,9 +61,8 @@ class EtablissementScope implements Scope
     /**
      * Applique la restriction d'établissement sur la requête Eloquent.
      *
-     * @param Builder $builder Le constructeur de requête Eloquent.
-     * @param Model $model L'instance du modèle Eloquent concerné.
-     * @return void
+     * @param  Builder  $builder  Le constructeur de requête Eloquent.
+     * @param  Model  $model  L'instance du modèle Eloquent concerné.
      */
     public function apply(Builder $builder, Model $model): void
     {

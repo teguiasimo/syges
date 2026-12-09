@@ -12,37 +12,41 @@ Système de Gestion scolaire / académique (SYGES) développé avec Laravel, Ine
 ## Installation
 
 1. **Cloner le projet :**
-   ```bash
-   git clone https://github.com/teguiasimo/syges.git
-   cd syges
-   ```
+
+    ```bash
+    git clone https://github.com/teguiasimo/syges.git
+    cd syges
+    ```
 
 2. **Installer les dépendances PHP et JavaScript :**
-   ```bash
-   composer install
-   npm install
-   ```
+
+    ```bash
+    composer install
+    npm install
+    ```
 
 3. **Configuration de l'environnement :**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
+
+    ```bash
+    cp .env.example .env
+    php artisan key:generate
+    ```
 
 4. **Configurer la base de données :**
    Mettre à jour les variables `DB_*` dans le fichier `.env`, puis lancer les migrations :
-   ```bash
-   php artisan migrate
-   ```
+
+    ```bash
+    php artisan migrate
+    ```
 
 5. **Lancer le serveur de développement :**
-   ```bash
-   # Terminal 1 : Backend Laravel
-   php artisan serve
+    ```bash
+    # Terminal 1 : Backend Laravel
+    php artisan serve
 
-   # Terminal 2 : Frontend Vite
-   npm run dev
-   ```
+    # Terminal 2 : Frontend Vite
+    npm run dev
+    ```
 
 ## Licence
 

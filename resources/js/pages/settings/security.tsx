@@ -82,7 +82,9 @@ export default function Security(props: Props) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">Nouveau mot de passe</Label>
+                                <Label htmlFor="password">
+                                    Nouveau mot de passe
+                                </Label>
 
                                 <PasswordInput
                                     id="password"
@@ -120,9 +122,11 @@ export default function Security(props: Props) {
                                 <Button
                                     disabled={processing}
                                     data-test="update-password-button"
-                                    className="bg-primary cursor-pointer w-full sm:w-auto h-auto py-2 whitespace-normal text-center"
+                                    className="bg-primary h-auto w-full cursor-pointer py-2 text-center whitespace-normal sm:w-auto"
                                 >
-                                    {processing ? 'Enregistrement...' : 'Enregistrer le nouveau mot de passe'}
+                                    {processing
+                                        ? 'Enregistrement...'
+                                        : 'Enregistrer le nouveau mot de passe'}
                                 </Button>
                             </div>
                         </>

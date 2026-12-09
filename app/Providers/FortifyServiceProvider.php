@@ -18,6 +18,7 @@ use Inertia\Inertia;
 use Laravel\Fortify\Contracts\LogoutResponse as LogoutResponseContract;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Symfony\Component\HttpFoundation\Response;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -56,8 +57,8 @@ class FortifyServiceProvider extends ServiceProvider
                 /**
                  * Génère la réponse de déconnexion adaptée au type de requête.
                  *
-                 * @param  \Illuminate\Http\Request  $request  Requête HTTP entrante.
-                 * @return \Symfony\Component\HttpFoundation\Response
+                 * @param  Request  $request  Requête HTTP entrante.
+                 * @return Response
                  */
                 public function toResponse($request)
                 {

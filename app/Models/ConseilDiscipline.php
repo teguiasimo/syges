@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToEtablissement;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant une session formelle de Conseil de Discipline (Phase 5).
@@ -17,7 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $etablissement_id
  * @property int $annee_scolaire_id
  * @property string $numero_session
- * @property \Illuminate\Support\Carbon $date_conseil
+ * @property Carbon $date_conseil
  * @property string $lieu
  * @property string $president_seance
  * @property string $rapporteur
@@ -25,15 +27,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $statut
  * @property string|null $observations_generales
  * @property int|null $created_by
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Etablissement $etablissement
- * @property-read \App\Models\AnneeScolaire $anneeScolaire
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\DossierConseilDiscipline> $dossiers
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Etablissement $etablissement
+ * @property-read AnneeScolaire $anneeScolaire
+ * @property-read Collection<int, DossierConseilDiscipline> $dossiers
  */
 class ConseilDiscipline extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Nom de la table associée.
@@ -72,8 +74,6 @@ class ConseilDiscipline extends Model
 
     /**
      * Relation vers l'établissement.
-     *
-     * @return BelongsTo
      */
     public function etablissement(): BelongsTo
     {
@@ -82,8 +82,6 @@ class ConseilDiscipline extends Model
 
     /**
      * Relation vers l'année scolaire.
-     *
-     * @return BelongsTo
      */
     public function anneeScolaire(): BelongsTo
     {
@@ -92,8 +90,6 @@ class ConseilDiscipline extends Model
 
     /**
      * Relation vers les dossiers d'élèves traduits lors de cette session.
-     *
-     * @return HasMany
      */
     public function dossiers(): HasMany
     {

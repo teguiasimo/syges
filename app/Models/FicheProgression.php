@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle FicheProgression - Cahier de Texte & Suivi de la Progression Pédagogique.
- * 
+ *
  * Conforme au Manuel Aurore (Section 5.1.8) et au Cahier des Charges Gesco V1.1.
  * Permet de consigner chaque séance de cours dispensée (date, semaine, chapitre, leçon,
  * heures prévues vs réalisées, devoirs et statut) et d'assurer le contrôle hiérarchique
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $annee_scolaire_id
  * @property int $attribution_id
  * @property int|null $periode_id
- * @property \Illuminate\Support\Carbon $date_seance
+ * @property Carbon $date_seance
  * @property int|null $semaine_numero
  * @property string $chapitre
  * @property string $titre_lecon
@@ -32,15 +33,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $statut (fait, en_cours, reporte)
  * @property string|null $motif_report
  * @property bool $visa_censeur
- * @property \Illuminate\Support\Carbon|null $date_visa
+ * @property Carbon|null $date_visa
  * @property int|null $vise_par_id
  * @property string|null $observations_censeur
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class FicheProgression extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Nom de la table associée.
@@ -91,8 +92,6 @@ class FicheProgression extends Model
 
     /**
      * Relation avec l'année scolaire de rattachement.
-     *
-     * @return BelongsTo
      */
     public function anneeScolaire(): BelongsTo
     {
@@ -101,8 +100,6 @@ class FicheProgression extends Model
 
     /**
      * Relation avec l'attribution pédagogique (Enseignant - Classe - Matière).
-     *
-     * @return BelongsTo
      */
     public function attribution(): BelongsTo
     {
@@ -111,8 +108,6 @@ class FicheProgression extends Model
 
     /**
      * Relation avec la période d'évaluation (Trimestre / Semestre).
-     *
-     * @return BelongsTo
      */
     public function periode(): BelongsTo
     {
@@ -121,8 +116,6 @@ class FicheProgression extends Model
 
     /**
      * Relation avec l'utilisateur ayant apposé son visa hiérarchique.
-     *
-     * @return BelongsTo
      */
     public function visePar(): BelongsTo
     {
@@ -131,10 +124,6 @@ class FicheProgression extends Model
 
     /**
      * Scope pour filtrer par attribution spécifique.
-     *
-     * @param Builder $query
-     * @param int $attributionId
-     * @return Builder
      */
     public function scopePourAttribution(Builder $query, int $attributionId): Builder
     {
@@ -143,9 +132,6 @@ class FicheProgression extends Model
 
     /**
      * Scope pour filtrer les séances visées par l'administration.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopeVisees(Builder $query): Builder
     {
@@ -154,9 +140,6 @@ class FicheProgression extends Model
 
     /**
      * Scope pour filtrer les séances en attente de visa.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopeEnAttenteVisa(Builder $query): Builder
     {

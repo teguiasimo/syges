@@ -74,13 +74,16 @@ export const en: Translations = {
         title: 'Administration',
         subtitle: 'Centralized control panel for system management.',
         no_modules: 'No accessible modules',
-        no_modules_desc: 'Your user profile currently has no administrative permissions.',
-        
+        no_modules_desc:
+            'Your user profile currently has no administrative permissions.',
+
         // Individual modules
         institution_title: 'Institution & Campus',
-        institution_desc: 'Subjects, levels, cycles, classes and establishments.',
+        institution_desc:
+            'Subjects, levels, cycles, classes and establishments.',
         login_appearance_title: 'Appearance & Branding',
-        login_appearance_desc: 'Login carousel photos, branding logo (login & sidebar), favicon and support contacts.',
+        login_appearance_desc:
+            'Login carousel photos, branding logo (login & sidebar), favicon and support contacts.',
 
         periodes_title: 'Academic Years & Terms',
         periodes_desc: 'Years, terms, sequences and assessment parameters.',
@@ -89,66 +92,81 @@ export const en: Translations = {
         matieres_desc: 'Course catalog, academic blocks and coefficient grid.',
 
         eleves_title: 'Students & Enrollments',
-        eleves_desc: 'Global student database, enrollments, re-enrollments and transfers.',
+        eleves_desc:
+            'Global student database, enrollments, re-enrollments and transfers.',
 
         users_title: 'User Management',
         users_desc: 'Manage accounts, staff and access status.',
 
         personnels_title: 'Staff & Human Resources',
-        personnels_desc: 'Manage employees, contracts, teachers and academic departments.',
+        personnels_desc:
+            'Manage employees, contracts, teachers and academic departments.',
 
         attributions_title: 'Class & Subject Allocation',
-        attributions_desc: 'Academic course allocation, teaching workload and head teachers.',
+        attributions_desc:
+            'Academic course allocation, teaching workload and head teachers.',
 
         notes_title: 'Grade Entry & Evaluations',
-        notes_desc: 'Sequential grade entry, attendance, CBA competencies and session locking.',
+        notes_desc:
+            'Sequential grade entry, attendance, CBA competencies and session locking.',
 
         releves_notes_title: 'Grade Sheets & Mark Registers',
-        releves_notes_desc: 'Generation and printing of blank or pre-filled grade sheets by class and subject.',
+        releves_notes_desc:
+            'Generation and printing of blank or pre-filled grade sheets by class and subject.',
 
         bulletins_title: 'Report Cards & Academic Results',
-        bulletins_desc: 'Term average calculations, class rankings, honors and official PDF generation.',
+        bulletins_desc:
+            'Term average calculations, class rankings, honors and official PDF generation.',
 
         progression_title: 'Curriculum Progress & Logbook',
-        progression_desc: 'Lesson tracking, hourly quota monitoring, homework assignment and censor official stamp.',
-
+        progression_desc:
+            'Lesson tracking, hourly quota monitoring, homework assignment and censor official stamp.',
 
         finances_title: 'Finance & Fee Structure',
-        finances_desc: 'Fee types, tuition schedule, discounts, scholarships and financial setup.',
+        finances_desc:
+            'Fee types, tuition schedule, discounts, scholarships and financial setup.',
 
         guichet_scolarites_title: 'Cashier & Tuition Desk',
-        guichet_scolarites_desc: 'Class tuition collection, student ledger accounts, tamper-proof receipts and solvency lock.',
+        guichet_scolarites_desc:
+            'Class tuition collection, student ledger accounts, tamper-proof receipts and solvency lock.',
 
         discipline_title: 'Absences, Lateness & Discipline',
-        discipline_desc: 'Attendance tracking, justifications, disciplinary sanctions and honor roll forfeiture checks.',
+        discipline_desc:
+            'Attendance tracking, justifications, disciplinary sanctions and honor roll forfeiture checks.',
 
         archivage_title: 'Administrative Archives & School Re-entry',
-        archivage_desc: 'Outgoing student & staff folders, numbering masks and 1-click annual replication assistant.',
-
+        archivage_desc:
+            'Outgoing student & staff folders, numbering masks and 1-click annual replication assistant.',
 
         emplois_du_temps_title: 'Timetables & Classrooms',
-        emplois_du_temps_desc: 'Weekly timetable, conflict detection, classroom assignment and HR substitute workload tracking.',
+        emplois_du_temps_desc:
+            'Weekly timetable, conflict detection, classroom assignment and HR substitute workload tracking.',
 
         communication_title: 'Communication & SMS Notifications',
-        communication_desc: 'Bulk SMS campaigns, automatic attendance/grade alerts and GSM 7-bit gateway management.',
+        communication_desc:
+            'Bulk SMS campaigns, automatic attendance/grade alerts and GSM 7-bit gateway management.',
 
         deliberations_title: 'Deliberations & Class Council',
-        deliberations_desc: 'Official minutes, honor roll calculation/forfeiture and human promotion validation.',
+        deliberations_desc:
+            'Official minutes, honor roll calculation/forfeiture and human promotion validation.',
 
         statistiques_title: 'Statistics & Official Reports',
-        statistiques_desc: 'Enrollment statistics, gender parity and MINESEC / MINEDUB regulatory exam sheets.',
+        statistiques_desc:
+            'Enrollment statistics, gender parity and MINESEC / MINEDUB regulatory exam sheets.',
 
         roles_title: 'Roles & Permissions',
         roles_desc: 'Define system access levels and permissions.',
 
         system_update_title: 'System Update & Versions',
-        system_update_desc: 'SemVer release manager (GitHub tags), SQL database backup and 1-click remote update.',
+        system_update_desc:
+            'SemVer release manager (GitHub tags), SQL database backup and 1-click remote update.',
     },
 
     // Module 9 : Attribution des Classes & Matières (Gesco 9)
     attributions: {
         title: 'Class & Subject Allocation',
-        subtitle: 'Course allocation per class, teacher workload monitoring, and head teacher assignment.',
+        subtitle:
+            'Course allocation per class, teacher workload monitoring, and head teacher assignment.',
         tab_classes: 'By Class View (Course Allocation)',
         tab_enseignants: 'By Teacher View (Workload)',
         new_attribution: 'Assign a course',
@@ -189,13 +207,15 @@ export const en: Translations = {
         non_pourvu: 'Unallocated',
         taux_pourvoi: 'Coverage rate',
         delete_confirm_title: 'Revoke this course allocation?',
-        delete_confirm_desc: 'The teacher will no longer be assigned to this course. Any existing entered grades will be preserved.',
+        delete_confirm_desc:
+            'The teacher will no longer be assigned to this course. Any existing entered grades will be preserved.',
     },
 
     // Module 8 : Personnel & Ressources Humaines (RH)
     personnel: {
         title: 'Staff & Human Resources',
-        subtitle: 'Integrated management of staff, contracts, teachers, and academic departments.',
+        subtitle:
+            'Integrated management of staff, contracts, teachers, and academic departments.',
         tab_personnels: 'Staff Directory',
         tab_departements: 'Academic Departments',
         new_personnel: 'New staff member',
@@ -266,9 +286,11 @@ export const en: Translations = {
         // Actions & Confirmations
         toggle_status: 'Change status',
         delete_confirm_title: 'Confirm archival',
-        delete_confirm_desc: 'Are you sure you want to archive this staff record? Historical data will be preserved.',
+        delete_confirm_desc:
+            'Are you sure you want to archive this staff record? Historical data will be preserved.',
         delete_dep_title: 'Delete this department?',
-        delete_dep_desc: 'Assigned teachers will be unlinked but kept in the system.',
+        delete_dep_desc:
+            'Assigned teachers will be unlinked but kept in the system.',
     },
 
     // Authentication and session management
@@ -287,17 +309,22 @@ export const en: Translations = {
         signing_in_button: 'Signing in...',
         school_edition: 'School Edition',
         feature_grades: 'Academic Tracking & Grades',
-        feature_grades_desc: 'Automated GPA calculations, report cards and academic statistics.',
+        feature_grades_desc:
+            'Automated GPA calculations, report cards and academic statistics.',
         feature_students: 'Student & Class Management',
-        feature_students_desc: 'Administrative records, student registrations and attendance monitoring.',
+        feature_students_desc:
+            'Administrative records, student registrations and attendance monitoring.',
         feature_security: 'Security & Access Control',
-        feature_security_desc: 'Granular role-based permissions, access control and audit tracking.',
+        feature_security_desc:
+            'Granular role-based permissions, access control and audit tracking.',
         error_credentials_title: 'Invalid credentials',
-        error_credentials_desc: 'Incorrect username or password. Please verify your login credentials.',
+        error_credentials_desc:
+            'Incorrect username or password. Please verify your login credentials.',
         cameroon_subsystem: 'Cameroonian Education System',
         mineduc_compliance: 'Compliant with MINESEC & MINEDUB standards',
         secure_portal: 'Secure Portal',
-        encryption_notice: '256-bit SSL/TLS encrypted session • Protected school data',
+        encryption_notice:
+            '256-bit SSL/TLS encrypted session • Protected school data',
         need_help: 'Need assistance?',
         contact_admin: 'Contact your school administration',
         server_operational: 'Platform operational',
@@ -315,13 +342,15 @@ export const en: Translations = {
     // Module 10 : Grade Entry & Evaluations
     notes: {
         title: 'Grade Entry & Evaluations',
-        subtitle: 'Fast sequential grade entry, attendance tracking, teacher remarks and CBA competencies.',
+        subtitle:
+            'Fast sequential grade entry, attendance tracking, teacher remarks and CBA competencies.',
         select_annee: 'Academic Year',
         select_periode: 'Term / Evaluation',
         select_classe: 'Class',
         select_matiere: 'Subject / Course',
         grille_title: 'Evaluation Grading Grid',
-        no_course_selected: 'Select a class, subject, and evaluation to display the grading sheet.',
+        no_course_selected:
+            'Select a class, subject, and evaluation to display the grading sheet.',
         col_matricule: 'Student ID',
         col_eleve: 'Student Name',
         col_note: 'Grade / 20',
@@ -348,7 +377,8 @@ export const en: Translations = {
     // Module 10 : Report Cards & Results
     bulletins: {
         title: 'Report Cards & Academic Results',
-        subtitle: 'Official computation engine for term averages, class rankings, honors and sealed PDF generation.',
+        subtitle:
+            'Official computation engine for term averages, class rankings, honors and sealed PDF generation.',
         select_classe: 'Select Class',
         select_periode: 'Select Term',
         mode_bulletin: 'Report Card Format',

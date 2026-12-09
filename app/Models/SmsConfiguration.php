@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Concerns\BelongsToEtablissement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Modèle représentant la Configuration de la Passerelle SMS (Gesco V1.1 - Module 14.1).
@@ -23,12 +22,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $solde_credits Solde actuel de SMS disponibles
  * @property int $seuil_alerte_solde Seuil déclenchant un avertissement de solde bas
  * @property bool $is_active Passerelle opérationnelle
- *
  * @property-read Etablissement $etablissement
  */
 class SmsConfiguration extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Table associée au modèle.
@@ -65,4 +63,3 @@ class SmsConfiguration extends Model
         'is_active' => 'boolean',
     ];
 }
-

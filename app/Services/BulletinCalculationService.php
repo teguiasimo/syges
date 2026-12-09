@@ -47,10 +47,11 @@ class BulletinCalculationService
         ?string $modeCalcul = null,
         ?string $modeBulletin = null
     ): array {
-        // Détermination du mode de calcul et de bulletin
+        // Détermination du mode de calcul, du gabarit et de la règle sur les absences non justifiées
         $etablissement = $classe->etablissement ?? $classe->niveau?->cycle?->section?->etablissement;
         $modeCalcul = $modeCalcul ?? $etablissement?->type_calcul_trimestre ?? 'arithmetique';
         $modeBulletin = $modeBulletin ?? $etablissement?->mode_bulletin_defaut ?? 'sans_competences';
+        $compterAnjZero = $etablissement?->compteAbsenceNonJustifieeCommeZero() ?? true;
 
         // 1. Récupération des inscriptions validées dans la classe
         $inscriptions = Inscription::with(['eleve'])
@@ -174,6 +175,7 @@ class BulletinCalculationService
                 $sommePonderations = 0.0;
                 $sommeArithmetique = 0.0;
                 $nbNotesPresentes = 0;
+                $nbNotesAnjZero = 0;
                 $derniereAppreciation = '';
 
                 $notesEleveMatiere = $toutesLesNotes->get($insc->id)?->get($attr->id) ?? collect();
@@ -182,6 +184,8 @@ class BulletinCalculationService
                     $noteObj = $notesEleveMatiere->firstWhere('evaluation_id', $eval->id);
                     $valNote = $noteObj ? $noteObj->valeur_note : null;
                     $statutPres = $noteObj ? $noteObj->statut_presence : 'non_evalue';
+                    $estPresentAvecNote = $valNote !== null && in_array($statutPres, ['present', 'P'], true);
+                    $estAnjCommeZero = ! $estDispense && $compterAnjZero && self::estAbsenceNonJustifiee($statutPres);
 
                     $notesParEvaluation[$eval->id] = [
                         'evaluation_id' => $eval->id,
@@ -189,6 +193,7 @@ class BulletinCalculationService
                         'nom' => $eval->nom,
                         'note' => $valNote !== null ? (float) $valNote : null,
                         'statut_presence' => $statutPres,
+                        'compte_comme_zero' => $estAnjCommeZero,
                         'appreciation' => $noteObj?->appreciation,
                         'competence' => $noteObj?->competence_evaluee,
                     ];
@@ -200,12 +205,16 @@ class BulletinCalculationService
                         $derniereAppreciation = $noteObj->appreciation;
                     }
 
-                    if ($valNote !== null && $statutPres === 'present') {
-                        $valFloat = (float) $valNote;
+                    // Une absence non justifiée compte comme 0/20 uniquement si l'établissement a activé cette règle
+                    if ($estPresentAvecNote || $estAnjCommeZero) {
+                        $valFloat = $estPresentAvecNote ? (float) $valNote : 0.0;
                         $sommeArithmetique += $valFloat;
                         $sommePondereeEval += $valFloat * ((float) $eval->ponderation);
                         $sommePonderations += (float) $eval->ponderation;
                         $nbNotesPresentes++;
+                        if ($estAnjCommeZero) {
+                            $nbNotesAnjZero++;
+                        }
                     }
                 }
 
@@ -249,9 +258,14 @@ class BulletinCalculationService
                     ? implode(' ; ', array_filter(array_unique($competencesEvaluees)))
                     : ($competencesOfficielles->get($attr->matiere_id)?->pluck('libelle_competence')->implode(' ; ') ?: '');
 
+                // Appréciation explicite si toutes les évaluations retenues de la matière proviennent d'ANJ à 0/20
+                $appreciationParDefaut = ($nbNotesPresentes > 0 && $nbNotesAnjZero === $nbNotesPresentes)
+                    ? 'Absent non justifié'
+                    : self::genererAppreciationParDefaut($moyenneMatiere);
+
                 $appreciationFinale = $estDispense
                     ? 'Dispensé(e) ('.ucfirst($dispenseEleve->type_dispense).')'
-                    : ($derniereAppreciation ?: self::genererAppreciationParDefaut($moyenneMatiere));
+                    : ($derniereAppreciation ?: $appreciationParDefaut);
 
                 $lignesMatieres[$attr->id] = [
                     'attribution_id' => $attr->id,
@@ -275,6 +289,11 @@ class BulletinCalculationService
                     'competences' => Str::limit($texteCompetence, 75, '...'),
                     'appreciation' => $appreciationFinale,
                     'rang_matiere' => null, // Rempli après calcul global
+                    'note_min' => null,
+                    'note_max' => null,
+                    'min_classe' => null,
+                    'max_classe' => null,
+                    'moyenne_classe' => null,
                 ];
             }
 
@@ -351,10 +370,14 @@ class BulletinCalculationService
             ];
         }
 
-        // 5. Calcul des rangs et extrêmes par matière
+        // 5. Calcul des rangs et extrêmes [Min - Max] + moyenne de classe par matière
+        //    Appliqué à l'ensemble des élèves (y compris absents/dispensés) avec clés harmonisées
+        //    (`note_min`/`note_max` et `min_classe`/`max_classe`) pour tous les gabarits Blade.
         foreach ($attributions as $attr) {
             $notesClasse = $matieresStats[$attr->id]['notes_classe'];
-            if (! empty($notesClasse)) {
+            $hasNotes = ! empty($notesClasse);
+
+            if ($hasNotes) {
                 $matieresStats[$attr->id]['min'] = min($notesClasse);
                 $matieresStats[$attr->id]['max'] = max($notesClasse);
                 $matieresStats[$attr->id]['moyenne'] = round(array_sum($notesClasse) / count($notesClasse), 2);
@@ -362,16 +385,25 @@ class BulletinCalculationService
                 // Calcul du rang avec ex-aequo
                 arsort($notesClasse);
                 $rangs = self::attribuerRangsAvecExAequo($notesClasse);
+            } else {
+                $rangs = [];
+            }
 
-                foreach ($notesClasse as $inscId => $noteVal) {
-                    if (isset($elevesData[$inscId]['lignes_matieres'][$attr->id])) {
-                        $elevesData[$inscId]['lignes_matieres'][$attr->id]['rang_matiere'] = $rangs[$inscId];
-                        $elevesData[$inscId]['lignes_matieres'][$attr->id]['min_classe'] = $matieresStats[$attr->id]['min'];
-                        $elevesData[$inscId]['lignes_matieres'][$attr->id]['max_classe'] = $matieresStats[$attr->id]['max'];
-                        $elevesData[$inscId]['lignes_matieres'][$attr->id]['moyenne_classe'] = $matieresStats[$attr->id]['moyenne'];
-                    }
+            $minVal = $hasNotes ? $matieresStats[$attr->id]['min'] : null;
+            $maxVal = $hasNotes ? $matieresStats[$attr->id]['max'] : null;
+            $moyVal = $hasNotes ? $matieresStats[$attr->id]['moyenne'] : null;
+
+            foreach ($elevesData as $inscId => &$el) {
+                if (isset($el['lignes_matieres'][$attr->id])) {
+                    $el['lignes_matieres'][$attr->id]['rang_matiere'] = $rangs[$inscId] ?? '-';
+                    $el['lignes_matieres'][$attr->id]['note_min'] = $minVal;
+                    $el['lignes_matieres'][$attr->id]['note_max'] = $maxVal;
+                    $el['lignes_matieres'][$attr->id]['min_classe'] = $minVal;
+                    $el['lignes_matieres'][$attr->id]['max_classe'] = $maxVal;
+                    $el['lignes_matieres'][$attr->id]['moyenne_classe'] = $moyVal;
                 }
             }
+            unset($el);
         }
 
         // 6. Calcul des rangs généraux et des distinctions honorifiques (seuls les élèves éligibles sont classés)
@@ -541,9 +573,23 @@ class BulletinCalculationService
             ],
             'mode_bulletin' => $modeBulletin,
             'mode_calcul' => $modeCalcul,
+            'absence_non_justifiee_zero' => $compterAnjZero,
             'stats_classe' => $statsClasse,
             'eleves' => array_values($elevesData),
         ];
+    }
+
+    /**
+     * Détermine si un statut de présence correspond à une absence non justifiée.
+     *
+     * Accepte la valeur canonique `absent_non_justifie` ainsi que l'alias historique `A`.
+     *
+     * @param  string|null  $statut  Statut issu de `notes.statut_presence`.
+     * @return bool True s'il s'agit d'une absence non justifiée.
+     */
+    public static function estAbsenceNonJustifiee(?string $statut): bool
+    {
+        return in_array($statut, ['absent_non_justifie', 'A'], true);
     }
 
     /**
@@ -681,6 +727,7 @@ class BulletinCalculationService
     ): array {
         $etablissement = $classe->etablissement ?? $classe->niveau?->cycle?->section?->etablissement;
         $modeBulletin = $modeBulletin ?? $etablissement?->mode_bulletin_defaut ?? 'sans_competences';
+        $compterAnjZero = $etablissement?->compteAbsenceNonJustifieeCommeZero() ?? true;
 
         $periode = $evaluation->periode;
         $anneeScolaire = $periode->anneeScolaire;
@@ -762,17 +809,38 @@ class BulletinCalculationService
                 $coeffRecord = $coefficients->get($attr->matiere_id);
                 $coef = $coeffRecord ? (float) $coeffRecord->coefficient : 1.0;
                 $groupe = $coeffRecord?->groupeMatiere;
-                $noteEliminatoireSeuil = $coeffRecord ? (float) $coeffRecord->note_eliminatoire : null;
+                $noteEliminatoireSeuil = $coeffRecord && $coeffRecord->note_eliminatoire !== null
+                    ? (float) $coeffRecord->note_eliminatoire
+                    : null;
                 $isComptabilisee = $coeffRecord ? (bool) $coeffRecord->is_comptabilisee : true;
 
+                // Vérification d'une dispense officielle active pour cette matière
+                $dispenseEleve = $dispenses->get($insc->id)?->firstWhere('matiere_id', $attr->matiere_id);
+                $estDispense = $dispenseEleve !== null;
+                if ($estDispense && $dispenseEleve->neutraliser_coefficient) {
+                    $coef = 0.0;
+                    $isComptabilisee = false;
+                    $noteEliminatoireSeuil = null;
+                }
+
                 $noteObj = $notesEleve->get($attr->id);
-                $valeurNote = $noteObj ? $noteObj->valeur_note : null;
                 $presence = $noteObj ? $noteObj->statut_presence : 'non_evalue';
-                $cote = $noteObj ? $noteObj->cote_apc : ($valeurNote !== null ? Note::determinerCoteAPC($valeurNote) : null);
+                $estPresent = in_array($presence, ['present', 'P', null, ''], true);
+                $estAnjCommeZero = ! $estDispense && $compterAnjZero && self::estAbsenceNonJustifiee($presence);
+                $valeurNote = (! $estDispense && $estPresent && $noteObj && $noteObj->valeur_note !== null)
+                    ? (float) $noteObj->valeur_note
+                    : ($estAnjCommeZero ? 0.0 : null);
+                $cote = (! $estDispense && $valeurNote !== null)
+                    ? ($estAnjCommeZero
+                        ? CoteConfiguration::determinerCote($valeurNote, $etablissement?->id)
+                        : ($noteObj?->cote_apc ?: CoteConfiguration::determinerCote($valeurNote, $etablissement?->id)))
+                    : null;
                 $competence = $noteObj ? $noteObj->competence_evaluee : '';
-                $appreciation = (! empty($noteObj?->appreciation))
-                    ? $noteObj->appreciation
-                    : self::genererAppreciationParDefaut($valeurNote);
+                $appreciation = $estDispense
+                    ? 'Dispensé(e) ('.ucfirst($dispenseEleve->type_dispense).')'
+                    : ((! empty($noteObj?->appreciation))
+                        ? $noteObj->appreciation
+                        : ($estAnjCommeZero ? 'Absent non justifié' : self::genererAppreciationParDefaut($valeurNote)));
 
                 $estEliminatoire = false;
                 if ($valeurNote !== null && $noteEliminatoireSeuil !== null && $valeurNote <= $noteEliminatoireSeuil) {
@@ -785,11 +853,11 @@ class BulletinCalculationService
                 }
 
                 $pointsMatiere = 0.0;
-                if ($valeurNote !== null && $isComptabilisee) {
+                if ($valeurNote !== null && $isComptabilisee && ! $estDispense) {
                     $pointsMatiere = round($valeurNote * $coef, 2);
                     $totalPoints += $pointsMatiere;
                     $totalCoefficients += $coef;
-                    $matieresStats[$attr->id]['notes_classe'][$insc->id] = (float) $valeurNote;
+                    $matieresStats[$attr->id]['notes_classe'][$insc->id] = $valeurNote;
                 }
 
                 $lignesMatieres[$attr->id] = [
@@ -805,6 +873,7 @@ class BulletinCalculationService
                     'coefficient' => $coef,
                     'note' => $valeurNote,
                     'statut_presence' => $presence,
+                    'compte_comme_zero' => $estAnjCommeZero,
                     'points' => $pointsMatiere,
                     'cote_apc' => $cote,
                     'competences' => Str::limit($competence, 75, '...'),
@@ -934,20 +1003,23 @@ class BulletinCalculationService
         }
         unset($data);
 
-        // Rangs par matière et statistiques
+        // Rangs par matière et statistiques [Min - Max] harmonisées (null si aucune note saisie dans la classe)
         foreach ($matieresStats as $attrId => $statsMatiere) {
             $notesClasse = $statsMatiere['notes_classe'];
+            $hasNotes = count($notesClasse) > 0;
             arsort($notesClasse);
-            $rangsMat = self::attribuerRangsAvecExAequo($notesClasse);
-            $min = count($notesClasse) > 0 ? min($notesClasse) : 0.0;
-            $max = count($notesClasse) > 0 ? max($notesClasse) : 0.0;
-            $moyClasse = count($notesClasse) > 0 ? round(array_sum($notesClasse) / count($notesClasse), 2) : 0.0;
+            $rangsMat = $hasNotes ? self::attribuerRangsAvecExAequo($notesClasse) : [];
+            $min = $hasNotes ? min($notesClasse) : null;
+            $max = $hasNotes ? max($notesClasse) : null;
+            $moyClasse = $hasNotes ? round(array_sum($notesClasse) / count($notesClasse), 2) : null;
 
             foreach ($elevesData as $inscId => &$el) {
                 if (isset($el['lignes_matieres'][$attrId])) {
                     $el['lignes_matieres'][$attrId]['rang_matiere'] = $rangsMat[$inscId] ?? '-';
                     $el['lignes_matieres'][$attrId]['note_min'] = $min;
                     $el['lignes_matieres'][$attrId]['note_max'] = $max;
+                    $el['lignes_matieres'][$attrId]['min_classe'] = $min;
+                    $el['lignes_matieres'][$attrId]['max_classe'] = $max;
                     $el['lignes_matieres'][$attrId]['moyenne_classe'] = $moyClasse;
                 }
             }
@@ -1070,6 +1142,7 @@ class BulletinCalculationService
                 'nom' => $anneeScolaire->nom,
             ],
             'mode_bulletin' => $modeBulletin,
+            'absence_non_justifiee_zero' => $compterAnjZero,
             'stats_classe' => $statsClasse,
             'eleves' => array_values($elevesData),
         ];
@@ -1090,6 +1163,7 @@ class BulletinCalculationService
     ): array {
         $etablissement = $classe->etablissement ?? $classe->niveau?->cycle?->section?->etablissement;
         $modeBulletin = $modeBulletin ?? $etablissement?->mode_bulletin_defaut ?? 'sans_competences';
+        $compterAnjZero = $etablissement?->compteAbsenceNonJustifieeCommeZero() ?? true;
 
         // 1. Récupération des périodes ordonnées de l'année scolaire (filtrées par établissement de la classe)
         $periodes = Periode::where('annee_scolaire_id', $annee->id)
@@ -1222,7 +1296,9 @@ class BulletinCalculationService
                 $coeffRecord = $coefficients->get($attr->matiere_id);
                 $coef = $coeffRecord ? (float) $coeffRecord->coefficient : 1.0;
                 $groupe = $coeffRecord?->groupeMatiere;
-                $noteEliminatoireSeuil = $coeffRecord ? (float) $coeffRecord->note_eliminatoire : null;
+                $noteEliminatoireSeuil = $coeffRecord && $coeffRecord->note_eliminatoire !== null
+                    ? (float) $coeffRecord->note_eliminatoire
+                    : null;
                 $isComptabilisee = $coeffRecord ? (bool) $coeffRecord->is_comptabilisee : true;
 
                 // Récupération des moyennes trimestrielles de cette matière pour cet élève
@@ -1390,20 +1466,23 @@ class BulletinCalculationService
         }
         unset($data);
 
-        // Rangs par matière et statistiques
+        // Rangs par matière et statistiques [Min - Max] harmonisées (null si aucune note saisie dans la classe)
         foreach ($matieresStats as $attrId => $statsMatiere) {
             $notesClasse = $statsMatiere['notes_classe'];
+            $hasNotes = count($notesClasse) > 0;
             arsort($notesClasse);
-            $rangsMat = self::attribuerRangsAvecExAequo($notesClasse);
-            $min = count($notesClasse) > 0 ? min($notesClasse) : 0.0;
-            $max = count($notesClasse) > 0 ? max($notesClasse) : 0.0;
-            $moyClasse = count($notesClasse) > 0 ? round(array_sum($notesClasse) / count($notesClasse), 2) : 0.0;
+            $rangsMat = $hasNotes ? self::attribuerRangsAvecExAequo($notesClasse) : [];
+            $min = $hasNotes ? min($notesClasse) : null;
+            $max = $hasNotes ? max($notesClasse) : null;
+            $moyClasse = $hasNotes ? round(array_sum($notesClasse) / count($notesClasse), 2) : null;
 
             foreach ($elevesData as $inscId => &$el) {
                 if (isset($el['lignes_matieres'][$attrId])) {
                     $el['lignes_matieres'][$attrId]['rang_matiere'] = $rangsMat[$inscId] ?? '-';
                     $el['lignes_matieres'][$attrId]['note_min'] = $min;
                     $el['lignes_matieres'][$attrId]['note_max'] = $max;
+                    $el['lignes_matieres'][$attrId]['min_classe'] = $min;
+                    $el['lignes_matieres'][$attrId]['max_classe'] = $max;
                     $el['lignes_matieres'][$attrId]['moyenne_classe'] = $moyClasse;
                 }
             }
@@ -1491,6 +1570,7 @@ class BulletinCalculationService
                 'nom' => $annee->nom,
             ],
             'mode_bulletin' => $modeBulletin,
+            'absence_non_justifiee_zero' => $compterAnjZero,
             'stats_classe' => $statsClasse,
             'eleves' => array_values($elevesData),
         ];

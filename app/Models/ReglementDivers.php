@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToEtablissement;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $etablissement_id Établissement
  * @property int $caisse_id Caisse d'encaissement
  * @property string $reference_recu Numéro de reçu unique (ex: REC-DIV-2026-0001)
- * @property \Carbon\Carbon $date_reglement Date et heure de l'encaissement
+ * @property Carbon $date_reglement Date et heure de l'encaissement
  * @property string $payeur_nom Nom de la personne ou entité payeuse
  * @property string|null $payeur_telephone Téléphone du payeur
  * @property string $categorie Nature de la recette ('uniformes', 'cantine_libre', 'macaron', 'location', 'don', 'autre')
@@ -36,7 +37,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class ReglementDivers extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Nom de la table.
@@ -78,7 +79,6 @@ class ReglementDivers extends Model
         'date_reglement' => 'datetime',
         'montant' => 'float',
     ];
-
 
     /**
      * Caisse d'encaissement.

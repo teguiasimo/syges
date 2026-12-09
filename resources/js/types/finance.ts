@@ -6,7 +6,11 @@
 import { Eleve, Inscription } from './eleve';
 import { Personnel } from './personnel';
 
-export type ModePaiement = 'especes' | 'cheque' | 'virement' | 'mobile_money_manuel';
+export type ModePaiement =
+    | 'especes'
+    | 'cheque'
+    | 'virement'
+    | 'mobile_money_manuel';
 
 export type StatutFinancier =
     | 'insolvable'
@@ -58,13 +62,17 @@ export function setPreferredReceiptFormat(format: FormatImpressionRecu): void {
  */
 export function buildReceiptPrintUrl(
     versementId: number,
-    format: FormatImpressionRecu = 'a4'
+    format: FormatImpressionRecu = 'a4',
 ): string {
     const base = `/administration/finances/versements/${versementId}/recu`;
     return format === 'ticket' ? `${base}?format=ticket` : base;
 }
 
-export type PeriodiciteFrais = 'annuel' | 'trimestriel' | 'mensuel' | 'ponctuel';
+export type PeriodiciteFrais =
+    | 'annuel'
+    | 'trimestriel'
+    | 'mensuel'
+    | 'ponctuel';
 
 /**
  * Assiette de calcul d'une bourse ou d'une remise en pourcentage.
@@ -79,7 +87,9 @@ export type BaseCalculRemise = 'total_scolarite' | 'tranche_ciblee';
  * @param {string | null | undefined} baseCalcul Code de l'assiette de calcul
  * @returns {string} Libellé explicite pour l'utilisateur
  */
-export function formatBaseCalculRemiseLabel(baseCalcul?: string | null): string {
+export function formatBaseCalculRemiseLabel(
+    baseCalcul?: string | null,
+): string {
     return baseCalcul === 'tranche_ciblee'
         ? 'Tranche ciblée uniquement'
         : 'Toute la scolarité';

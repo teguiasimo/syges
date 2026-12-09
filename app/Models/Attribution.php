@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Modèle représentant l'attribution d'un cours (Enseignant <-> Classe <-> Matière).
  * Conforme au Cahier des Charges Gesco V1.1 (Sections 9.1 et 9.2).
- * 
+ *
  * Clé de voûte de la répartition pédagogique assurée par le Censeur :
  * - Associe un enseignant à une classe et une discipline pour une année scolaire.
  * - Définit le volume horaire effectif hebdomadaire.
@@ -54,8 +56,6 @@ class Attribution extends Model
 
     /**
      * Année scolaire dans laquelle s'inscrit cette attribution pédagogique.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function anneeScolaire(): BelongsTo
     {
@@ -64,8 +64,6 @@ class Attribution extends Model
 
     /**
      * Enseignant affecté à la charge de ce cours.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function personnel(): BelongsTo
     {
@@ -74,8 +72,6 @@ class Attribution extends Model
 
     /**
      * Classe bénéficiaire de l'enseignement.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function classe(): BelongsTo
     {
@@ -84,8 +80,6 @@ class Attribution extends Model
 
     /**
      * Discipline / Matière enseignée.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function matiere(): BelongsTo
     {
@@ -95,9 +89,8 @@ class Attribution extends Model
     /**
      * Scope pour filtrer les attributions d'une année scolaire spécifique.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @param  int  $anneeId
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeForAnnee($query, int $anneeId)
     {
@@ -107,8 +100,8 @@ class Attribution extends Model
     /**
      * Scope pour filtrer uniquement les attributions actives.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeActive($query)
     {
@@ -117,12 +110,9 @@ class Attribution extends Model
 
     /**
      * Fiches de progression pédagogique (Cahier de texte) consignées pour cette attribution.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
-    public function fichesProgression(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function fichesProgression(): HasMany
     {
         return $this->hasMany(FicheProgression::class, 'attribution_id');
     }
 }
-

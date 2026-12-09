@@ -1,14 +1,14 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\Etablissement;
 use App\Models\Institution;
 use App\Models\Personnel;
 use App\Models\Salle;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
 
 /**
  * Tests de sécurité hermétique Multi-Tenant pour le rattachement d'établissement des utilisateurs.
@@ -20,9 +20,8 @@ use Spatie\Permission\Models\Role;
  *   accéder aux données d'autres établissements (EtablissementScope neutralise la requête).
  * - Garantit la synchronisation bidirectionnelle automatique entre Personnel et User.
  */
-
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
     Role::firstOrCreate(['name' => 'enseignant', 'guard_name' => 'web']);
     Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
@@ -61,7 +60,7 @@ beforeEach(function () {
 });
 
 test('la création d un personnel avec compte utilisateur renseigne obligatoirement etablissement_id sur le user', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $admin = User::factory()->create(['etablissement_id' => $this->etablissementA->id]);
     $admin->assignRole('super-admin');
     $this->actingAs($admin);
@@ -99,7 +98,7 @@ test('la création d un personnel avec compte utilisateur renseigne obligatoirem
 });
 
 test('la modification d une fiche personnel synchronise automatiquement le compte utilisateur associé', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $admin = User::factory()->create();
     $admin->assignRole('super-admin');
     $this->actingAs($admin);
@@ -132,7 +131,7 @@ test('la modification d une fiche personnel synchronise automatiquement le compt
 });
 
 test('un utilisateur non super-admin avec etablissement_id null ne peut voir aucune donnée grâce au EtablissementScope', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     // Création de données sur campus A et campus B
     $salleA = Salle::withoutGlobalScopes()->create([
         'etablissement_id' => $this->etablissementA->id,
@@ -168,7 +167,7 @@ test('un utilisateur non super-admin avec etablissement_id null ne peut voir auc
 });
 
 test('un enseignant assigné au campus A ne peut voir que les données du campus A', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $teacherUser = User::factory()->create([
         'login' => 'teacher.campus.a',
         'etablissement_id' => $this->etablissementA->id,

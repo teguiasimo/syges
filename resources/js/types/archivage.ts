@@ -103,7 +103,12 @@ export interface ArchivagePageProps {
     };
     stats: ArchiveStats;
     filters: ArchiveFilters;
-    elevesActifs: Array<{ id: number; matricule: string; nom: string; prenom?: string }>;
+    elevesActifs: Array<{
+        id: number;
+        matricule: string;
+        nom: string;
+        prenom?: string;
+    }>;
     personnelsActifs: Array<{
         id: number;
         matricule: string;
@@ -112,5 +117,11 @@ export interface ArchivagePageProps {
         fonction_principale: string;
     }>;
     configurationsNumerotation: ConfigurationNumerotation[];
-    annees: Array<{ id: number; nom: string; code: string; statut: string; is_current: boolean }>;
+    annees: Array<{
+        id: number;
+        nom: string;
+        code: string;
+        statut: string;
+        is_current: boolean;
+    }>;
 }

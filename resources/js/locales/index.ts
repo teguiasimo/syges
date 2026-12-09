@@ -18,7 +18,9 @@ export const translations: Record<Locale, Translations> = {
  * Type utilitaire récursif pour extraire les clés imbriquées sous la forme 'section.cle'.
  */
 type NestedKeyOf<ObjectType extends object> = {
-    [Key in keyof ObjectType & (string | number)]: ObjectType[Key] extends object
+    [
+        Key in keyof ObjectType & (string | number)
+    ]: ObjectType[Key] extends object
         ? `${Key}.${NestedKeyOf<ObjectType[Key]>}`
         : `${Key}`;
 }[keyof ObjectType & (string | number)];
@@ -40,10 +42,10 @@ export type TranslationKey = NestedKeyOf<Translations>;
 export function translate(
     locale: Locale,
     path: string,
-    params?: Record<string, string | number>
+    params?: Record<string, string | number>,
 ): string {
     const keys = path.split('.');
-    
+
     // 1. Tentative dans la langue courante
     let current: any = translations[locale];
     for (const key of keys) {

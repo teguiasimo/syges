@@ -7,10 +7,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle ArchiveAdministrative - Centre d'Archivage Administratif (Aurore §3.27.8 & §3.28.3).
- * 
+ *
  * Assure la traçabilité des départs d'élèves et de personnels (motif officiel, destination,
  * date d'effet, pièces justificatives) avec conservation intégrale des dossiers historiques
  * et possibilité de réintégration / restauration en cas d'erreur ou retour.
@@ -25,19 +26,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $nom_complet
  * @property string|null $derniere_classe_ou_fonction
  * @property string $motif
- * @property \Illuminate\Support\Carbon $date_archivage
+ * @property Carbon $date_archivage
  * @property string|null $destination
  * @property string|null $observations
  * @property string $statut (archive, restaure)
  * @property int|null $archive_par_id
- * @property \Illuminate\Support\Carbon|null $date_restauration
+ * @property Carbon|null $date_restauration
  * @property int|null $restaure_par_id
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class ArchiveAdministrative extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Nom de la table associée.
@@ -82,8 +83,6 @@ class ArchiveAdministrative extends Model
 
     /**
      * Relation avec l'élève concerné (si type_entite == eleve).
-     *
-     * @return BelongsTo
      */
     public function eleve(): BelongsTo
     {
@@ -92,8 +91,6 @@ class ArchiveAdministrative extends Model
 
     /**
      * Relation avec le personnel concerné (si type_entite == personnel).
-     *
-     * @return BelongsTo
      */
     public function personnel(): BelongsTo
     {
@@ -102,8 +99,6 @@ class ArchiveAdministrative extends Model
 
     /**
      * Relation avec l'année scolaire de l'archivage.
-     *
-     * @return BelongsTo
      */
     public function anneeScolaire(): BelongsTo
     {
@@ -112,8 +107,6 @@ class ArchiveAdministrative extends Model
 
     /**
      * Utilisateur ayant procédé à la mise en archive.
-     *
-     * @return BelongsTo
      */
     public function archivePar(): BelongsTo
     {
@@ -122,8 +115,6 @@ class ArchiveAdministrative extends Model
 
     /**
      * Utilisateur ayant procédé à la restauration.
-     *
-     * @return BelongsTo
      */
     public function restaurePar(): BelongsTo
     {
@@ -132,9 +123,6 @@ class ArchiveAdministrative extends Model
 
     /**
      * Scope pour filtrer les archives actives (non restaurées).
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopeActives(Builder $query): Builder
     {
@@ -143,9 +131,6 @@ class ArchiveAdministrative extends Model
 
     /**
      * Scope pour filtrer les archives d'élèves.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopeEleves(Builder $query): Builder
     {
@@ -154,9 +139,6 @@ class ArchiveAdministrative extends Model
 
     /**
      * Scope pour filtrer les archives de personnel.
-     *
-     * @param Builder $query
-     * @return Builder
      */
     public function scopePersonnels(Builder $query): Builder
     {
@@ -165,8 +147,6 @@ class ArchiveAdministrative extends Model
 
     /**
      * Libellé humain du motif d'archivage.
-     *
-     * @return string
      */
     public function getMotifLibelleAttribute(): string
     {

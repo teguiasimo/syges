@@ -8,13 +8,22 @@ export interface EtablissementRef {
     code: string;
     sigle?: string | null;
     nom: string;
-    nom_en?: string;
+    nom_en?: string | null;
     logo?: string | null;
     logo_url?: string | null;
     effective_logo?: string | null;
     telephone_1?: string | null;
     telephone_2?: string | null;
     adresse?: string | null;
+    ville?: string | null;
+    boite_postale?: string | null;
+    devise?: string | null;
+    ministere_tutelle?: string | null;
+    ministere_tutelle_en?: string | null;
+    delegation_regionale?: string | null;
+    delegation_regionale_en?: string | null;
+    delegation_departementale?: string | null;
+    delegation_departementale_en?: string | null;
     nom_chef_etablissement?: string | null;
     titre_chef?: string | null;
     titre_chef_en?: string | null;
@@ -22,6 +31,31 @@ export interface EtablissementRef {
     titre_responsable_classe_en?: string | null;
     logo_filigrane?: string | null;
     effective_filigrane?: string | null;
+    filigrane_url?: string | null;
+    // Configuration cachet officiel, signature & personnalisation des cartes scolaires
+    cachet_path?: string | null;
+    signature_chef_path?: string | null;
+    afficher_cachet_cartes?: boolean;
+    afficher_signature_cartes?: boolean;
+    afficher_cachet_etats?: boolean;
+    afficher_signature_etats?: boolean;
+    carte_cachet_opacite?: number;
+    carte_couleur_bandeau?: string | null;
+    carte_couleur_frise?: string | null;
+    institution?: {
+        id: number;
+        nom: string;
+        nom_en?: string | null;
+        devise?: string | null;
+        devise_en?: string | null;
+        ville?: string | null;
+        boite_postale?: string | null;
+        telephone_1?: string | null;
+        delegation_regionale?: string | null;
+        delegation_regionale_en?: string | null;
+        logo?: string | null;
+        logo_filigrane?: string | null;
+    } | null;
     sections?: SectionRef[];
 }
 
@@ -30,6 +64,7 @@ export interface SectionRef {
     etablissement_id: number;
     code: string;
     nom: string;
+    langue?: string | null;
     cycles?: CycleRef[];
 }
 
@@ -131,6 +166,8 @@ export interface Inscription {
     classe: ClasseRef;
     etablissement?: EtablissementRef | null;
     annee_scolaire?: AnneeScolaireRef | null;
+    /** Langue résolue automatiquement depuis la section ('fr' ou 'en') pour les cartes scolaires. */
+    langue_carte?: 'fr' | 'en';
 }
 
 export interface EleveStats {

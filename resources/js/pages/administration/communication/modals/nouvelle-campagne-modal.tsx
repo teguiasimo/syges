@@ -49,22 +49,29 @@ export default function NouvelleCampagneModal({
     sections,
     soldeCredits: _soldeCredits,
 }: NouvelleCampagneModalProps) {
-    const { data, setData, post, processing, reset, errors, transform } = useForm({
-        etablissement_id: etablissementId,
-        titre: '',
-        cible_type: 'tous' as TypeCible,
-        cible_id: '',
-        message: '',
-    });
+    const { data, setData, post, processing, reset, errors, transform } =
+        useForm({
+            etablissement_id: etablissementId,
+            titre: '',
+            cible_type: 'tous' as TypeCible,
+            cible_id: '',
+            message: '',
+        });
 
     // Estimation temps-réel GSM 7-bit
     const charCount = data.message.length;
-    const estimatedSegments = charCount === 0 ? 1 : charCount <= 160 ? 1 : Math.ceil(charCount / 153);
+    const estimatedSegments =
+        charCount === 0 ? 1 : charCount <= 160 ? 1 : Math.ceil(charCount / 153);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
-        if ((data.cible_type === 'classe' || data.cible_type === 'niveau' || data.cible_type === 'section') && !data.cible_id) {
+        if (
+            (data.cible_type === 'classe' ||
+                data.cible_type === 'niveau' ||
+                data.cible_type === 'section') &&
+            !data.cible_id
+        ) {
             toast.error('Veuillez sélectionner la cible de diffusion.', {
                 position: 'top-right',
             });
@@ -87,9 +94,15 @@ export default function NouvelleCampagneModal({
                 onOpenChange(false);
             },
             onError: (err) => {
-                toast.error(err.solde || err.cible_type || err.message || 'Erreur lors de l’envoi de la campagne.', {
-                    position: 'top-right',
-                });
+                toast.error(
+                    err.solde ||
+                        err.cible_type ||
+                        err.message ||
+                        'Erreur lors de l’envoi de la campagne.',
+                    {
+                        position: 'top-right',
+                    },
+                );
             },
         });
     };
@@ -98,35 +111,48 @@ export default function NouvelleCampagneModal({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-lg">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-slate-800">
-                        <Send className="w-5 h-5 text-teal-600 shrink-0" />
+                    <DialogTitle className="flex items-center gap-2 text-base font-bold text-slate-800 sm:text-lg">
+                        <Send className="h-5 w-5 shrink-0 text-teal-600" />
                         <span>Diffuser une Campagne SMS Groupée</span>
                     </DialogTitle>
                     <DialogDescription className="text-xs sm:text-sm">
-                        Envoi ciblé aux parents avec conversion automatique GSM 7-bit (sans surcoût d'accent).
+                        Envoi ciblé aux parents avec conversion automatique GSM
+                        7-bit (sans surcoût d'accent).
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-3.5 py-2">
                     <div className="space-y-1">
-                        <Label htmlFor="titre" className="text-xs font-semibold">
-                            Objet / Titre de la campagne <span className="text-rose-500">*</span>
+                        <Label
+                            htmlFor="titre"
+                            className="text-xs font-semibold"
+                        >
+                            Objet / Titre de la campagne{' '}
+                            <span className="text-rose-500">*</span>
                         </Label>
                         <Input
                             id="titre"
                             placeholder="Ex: Assemblée Générale des Parents d'Élèves"
                             value={data.titre}
                             onChange={(e) => setData('titre', e.target.value)}
-                            className="text-xs h-9"
+                            className="h-9 text-xs"
                             required
                         />
-                        {errors.titre && <p className="text-xs text-rose-500">{errors.titre}</p>}
+                        {errors.titre && (
+                            <p className="text-xs text-rose-500">
+                                {errors.titre}
+                            </p>
+                        )}
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className="space-y-1">
-                            <Label htmlFor="cible_type" className="text-xs font-semibold">
-                                Cible de diffusion <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="cible_type"
+                                className="text-xs font-semibold"
+                            >
+                                Cible de diffusion{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Select
                                 value={data.cible_type}
@@ -135,23 +161,40 @@ export default function NouvelleCampagneModal({
                                     setData('cible_id', '');
                                 }}
                             >
-                                <SelectTrigger id="cible_type" className="text-xs h-9 w-full">
+                                <SelectTrigger
+                                    id="cible_type"
+                                    className="h-9 w-full text-xs"
+                                >
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="tous">Tout l'établissement</SelectItem>
-                                    <SelectItem value="section">Par Section linguistique</SelectItem>
-                                    <SelectItem value="niveau">Par Niveau pédagogique</SelectItem>
-                                    <SelectItem value="classe">Par Classe spécifique</SelectItem>
-                                    <SelectItem value="insolvables">Parents Insolvables uniquement</SelectItem>
+                                    <SelectItem value="tous">
+                                        Tout l'établissement
+                                    </SelectItem>
+                                    <SelectItem value="section">
+                                        Par Section linguistique
+                                    </SelectItem>
+                                    <SelectItem value="niveau">
+                                        Par Niveau pédagogique
+                                    </SelectItem>
+                                    <SelectItem value="classe">
+                                        Par Classe spécifique
+                                    </SelectItem>
+                                    <SelectItem value="insolvables">
+                                        Parents Insolvables uniquement
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
 
                         {data.cible_type === 'classe' && (
-                            <div className="space-y-1 min-w-0">
-                                <Label htmlFor="cible_id" className="text-xs font-semibold">
-                                    Classe sélectionnée <span className="text-rose-500">*</span>
+                            <div className="min-w-0 space-y-1">
+                                <Label
+                                    htmlFor="cible_id"
+                                    className="text-xs font-semibold"
+                                >
+                                    Classe sélectionnée{' '}
+                                    <span className="text-rose-500">*</span>
                                 </Label>
                                 <SearchableSelect
                                     id="cible_id"
@@ -160,19 +203,25 @@ export default function NouvelleCampagneModal({
                                         label: c.nom,
                                     }))}
                                     value={data.cible_id}
-                                    onValueChange={(val) => setData('cible_id', val)}
+                                    onValueChange={(val) =>
+                                        setData('cible_id', val)
+                                    }
                                     placeholder="Choisir une classe..."
                                     searchPlaceholder="Rechercher une classe..."
                                     emptyMessage="Aucune classe trouvée."
-                                    className="text-xs h-9 font-normal"
+                                    className="h-9 text-xs font-normal"
                                 />
                             </div>
                         )}
 
                         {data.cible_type === 'niveau' && (
-                            <div className="space-y-1 min-w-0">
-                                <Label htmlFor="cible_id" className="text-xs font-semibold">
-                                    Niveau sélectionné <span className="text-rose-500">*</span>
+                            <div className="min-w-0 space-y-1">
+                                <Label
+                                    htmlFor="cible_id"
+                                    className="text-xs font-semibold"
+                                >
+                                    Niveau sélectionné{' '}
+                                    <span className="text-rose-500">*</span>
                                 </Label>
                                 <SearchableSelect
                                     id="cible_id"
@@ -181,30 +230,45 @@ export default function NouvelleCampagneModal({
                                         label: n.nom,
                                     }))}
                                     value={data.cible_id}
-                                    onValueChange={(val) => setData('cible_id', val)}
+                                    onValueChange={(val) =>
+                                        setData('cible_id', val)
+                                    }
                                     placeholder="Choisir un niveau..."
                                     searchPlaceholder="Rechercher un niveau..."
                                     emptyMessage="Aucun niveau trouvé."
-                                    className="text-xs h-9 font-normal"
+                                    className="h-9 text-xs font-normal"
                                 />
                             </div>
                         )}
 
                         {data.cible_type === 'section' && (
                             <div className="space-y-1">
-                                <Label htmlFor="cible_id" className="text-xs font-semibold">
-                                    Section sélectionnée <span className="text-rose-500">*</span>
+                                <Label
+                                    htmlFor="cible_id"
+                                    className="text-xs font-semibold"
+                                >
+                                    Section sélectionnée{' '}
+                                    <span className="text-rose-500">*</span>
                                 </Label>
                                 <Select
                                     value={data.cible_id}
-                                    onValueChange={(val) => setData('cible_id', val)}
+                                    onValueChange={(val) =>
+                                        setData('cible_id', val)
+                                    }
                                 >
-                                    <SelectTrigger id="cible_id" className="text-xs h-9 w-full">
+                                    <SelectTrigger
+                                        id="cible_id"
+                                        className="h-9 w-full text-xs"
+                                    >
                                         <SelectValue placeholder="Choisir une section..." />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {sections.map((s) => (
-                                            <SelectItem key={s.id} value={String(s.id)} className="text-xs">
+                                            <SelectItem
+                                                key={s.id}
+                                                value={String(s.id)}
+                                                className="text-xs"
+                                            >
                                                 {s.nom}
                                             </SelectItem>
                                         ))}
@@ -216,11 +280,17 @@ export default function NouvelleCampagneModal({
 
                     <div className="space-y-1">
                         <div className="flex items-center justify-between">
-                            <Label htmlFor="message" className="text-xs font-semibold">
-                                Message SMS <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="message"
+                                className="text-xs font-semibold"
+                            >
+                                Message SMS{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
-                            <span className="text-[11px] font-mono text-slate-500">
-                                {charCount} car. | <strong>{estimatedSegments} segment(s)</strong> / destinataire
+                            <span className="font-mono text-[11px] text-slate-500">
+                                {charCount} car. |{' '}
+                                <strong>{estimatedSegments} segment(s)</strong>{' '}
+                                / destinataire
                             </span>
                         </div>
                         <Textarea
@@ -231,16 +301,23 @@ export default function NouvelleCampagneModal({
                             onChange={(e) => setData('message', e.target.value)}
                             required
                         />
-                        {errors.message && <p className="text-xs text-rose-500">{errors.message}</p>}
-                        <div className="flex items-center gap-1.5 text-[10px] text-teal-700 bg-teal-50/80 p-2 rounded">
-                            <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-teal-600" />
+                        {errors.message && (
+                            <p className="text-xs text-rose-500">
+                                {errors.message}
+                            </p>
+                        )}
+                        <div className="flex items-center gap-1.5 rounded bg-teal-50/80 p-2 text-[10px] text-teal-700">
+                            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-teal-600" />
                             <span>
-                                <strong>Sanitisation GSM 7-bit active</strong> : les accents (é, è, à, ç) seront nettoyés avant émission pour garantir 160 car./SMS au lieu de 70.
+                                <strong>Sanitisation GSM 7-bit active</strong> :
+                                les accents (é, è, à, ç) seront nettoyés avant
+                                émission pour garantir 160 car./SMS au lieu de
+                                70.
                             </span>
                         </div>
                     </div>
 
-                    <DialogFooter className="flex-col sm:flex-row gap-2 pt-2">
+                    <DialogFooter className="flex-col gap-2 pt-2 sm:flex-row">
                         <Button
                             type="button"
                             variant="outline"
@@ -255,10 +332,12 @@ export default function NouvelleCampagneModal({
                         </Button>
                         <Button
                             type="submit"
-                            className="bg-teal-600 hover:bg-teal-700 text-white font-semibold w-full sm:w-auto"
+                            className="w-full bg-teal-600 font-semibold text-white hover:bg-teal-700 sm:w-auto"
                             disabled={processing}
                         >
-                            {processing ? 'Diffusion en cours...' : 'Diffuser la Campagne'}
+                            {processing
+                                ? 'Diffusion en cours...'
+                                : 'Diffuser la Campagne'}
                         </Button>
                     </DialogFooter>
                 </form>

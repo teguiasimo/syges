@@ -17,8 +17,6 @@ return new class extends Migration
 {
     /**
      * Applique les évolutions de schéma en base de données.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -60,8 +58,6 @@ return new class extends Migration
 
     /**
      * Annule les évolutions de schéma si un rollback est exécuté.
-     *
-     * @return void
      */
     public function down(): void
     {
@@ -91,4 +87,3 @@ return new class extends Migration
         });
     }
 };
-

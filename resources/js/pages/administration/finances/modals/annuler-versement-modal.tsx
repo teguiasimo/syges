@@ -58,7 +58,7 @@ export default function AnnulerVersementModal({
     const estModeLot = cibles.length > 1;
     const montantCumule = useMemo(
         () => cibles.reduce((acc, v) => acc + Number(v.montant_total || 0), 0),
-        [cibles]
+        [cibles],
     );
 
     /**
@@ -70,7 +70,9 @@ export default function AnnulerVersementModal({
 
         const motifNettoye = motifAnnulation.trim();
         if (motifNettoye.length < 5) {
-            setFieldError('Veuillez saisir un motif explicite (minimum 5 caractères).');
+            setFieldError(
+                'Veuillez saisir un motif explicite (minimum 5 caractères).',
+            );
             return;
         }
 
@@ -88,8 +90,9 @@ export default function AnnulerVersementModal({
                             'Le versement a été annulé avec succès. Le compte élève a été réajusté.',
                             {
                                 position: 'top-right',
-                                className: 'bg-emerald-600 text-white border-none',
-                            }
+                                className:
+                                    'bg-emerald-600 text-white border-none',
+                            },
                         );
                         setMotifAnnulation('');
                         onCancelledSuccess?.();
@@ -105,7 +108,7 @@ export default function AnnulerVersementModal({
                         toast.error(String(msg), { position: 'top-right' });
                     },
                     onFinish: () => setProcessing(false),
-                }
+                },
             );
             return;
         }
@@ -124,7 +127,7 @@ export default function AnnulerVersementModal({
                         {
                             position: 'top-right',
                             className: 'bg-emerald-600 text-white border-none',
-                        }
+                        },
                     );
                     setMotifAnnulation('');
                     onCancelledSuccess?.();
@@ -140,7 +143,7 @@ export default function AnnulerVersementModal({
                     toast.error(String(msg), { position: 'top-right' });
                 },
                 onFinish: () => setProcessing(false),
-            }
+            },
         );
     };
 
@@ -158,25 +161,28 @@ export default function AnnulerVersementModal({
             <DialogContent className="max-w-lg">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-lg font-bold text-red-600">
-                        <AlertTriangle className="w-5 h-5 shrink-0" />
+                        <AlertTriangle className="h-5 w-5 shrink-0" />
                         {estModeLot
                             ? `Annuler ${cibles.length} Versements Sélectionnés`
                             : 'Annuler un Versement de Caisse'}
                     </DialogTitle>
-                    <DialogDescription className="wrap-break-word text-xs">
+                    <DialogDescription className="text-xs wrap-break-word">
                         {estModeLot ? (
                             <>
                                 Vous allez annuler en une seule fois{' '}
-                                <strong>{cibles.length} reçus</strong> pour un montant cumulé de{' '}
-                                <strong className="tabular-nums text-slate-900">
+                                <strong>{cibles.length} reçus</strong> pour un
+                                montant cumulé de{' '}
+                                <strong className="text-slate-900 tabular-nums">
                                     {montantCumule.toLocaleString('fr-FR')} FCFA
                                 </strong>
                                 .
                             </>
                         ) : (
                             <>
-                                Reçu N° <strong>{cibles[0]?.reference_recu}</strong> pour un montant de{' '}
-                                <strong className="tabular-nums text-slate-900">
+                                Reçu N°{' '}
+                                <strong>{cibles[0]?.reference_recu}</strong>{' '}
+                                pour un montant de{' '}
+                                <strong className="text-slate-900 tabular-nums">
                                     {montantCumule.toLocaleString('fr-FR')} FCFA
                                 </strong>
                                 .
@@ -187,33 +193,44 @@ export default function AnnulerVersementModal({
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {estModeLot && (
-                        <div className="max-h-32 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50 p-2.5 space-y-1">
+                        <div className="max-h-32 space-y-1 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50 p-2.5">
                             {cibles.map((v) => (
                                 <div
                                     key={v.id}
                                     className="flex items-center justify-between gap-2 text-[11px]"
                                 >
-                                    <span className="font-mono font-semibold text-slate-700 truncate">
-                                        {v.reference_recu} — {v.compte_financier?.eleve?.nom}{' '}
+                                    <span className="truncate font-mono font-semibold text-slate-700">
+                                        {v.reference_recu} —{' '}
+                                        {v.compte_financier?.eleve?.nom}{' '}
                                         {v.compte_financier?.eleve?.prenom}
                                     </span>
-                                    <span className="font-bold text-slate-900 tabular-nums shrink-0">
-                                        {Number(v.montant_total).toLocaleString('fr-FR')} FCFA
+                                    <span className="shrink-0 font-bold text-slate-900 tabular-nums">
+                                        {Number(v.montant_total).toLocaleString(
+                                            'fr-FR',
+                                        )}{' '}
+                                        FCFA
                                     </span>
                                 </div>
                             ))}
                         </div>
                     )}
 
-                    <div className="p-3 bg-red-50 rounded-lg border border-red-200 text-xs text-red-700">
+                    <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
                         Attention : cette opération déduira immédiatement{' '}
-                        {estModeLot ? 'les montants versés' : 'le montant versé'} du dossier concerné et
-                        conservera la trace d'audit dans le journal comptable.
+                        {estModeLot
+                            ? 'les montants versés'
+                            : 'le montant versé'}{' '}
+                        du dossier concerné et conservera la trace d'audit dans
+                        le journal comptable.
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor="motif_annulation" className="text-xs font-semibold">
-                            Motif de l'annulation (Obligatoire) <span className="text-red-500">*</span>
+                        <Label
+                            htmlFor="motif_annulation"
+                            className="text-xs font-semibold"
+                        >
+                            Motif de l'annulation (Obligatoire){' '}
+                            <span className="text-red-500">*</span>
                         </Label>
                         <Textarea
                             id="motif_annulation"
@@ -224,14 +241,16 @@ export default function AnnulerVersementModal({
                             className="text-xs"
                             required
                         />
-                        {fieldError && <p className="text-xs text-red-500">{fieldError}</p>}
+                        {fieldError && (
+                            <p className="text-xs text-red-500">{fieldError}</p>
+                        )}
                     </div>
 
                     <DialogFooter className="gap-2">
                         <Button
                             type="button"
                             variant="outline"
-                            className="w-full sm:w-auto text-xs"
+                            className="w-full text-xs sm:w-auto"
                             onClick={() => onOpenChange(false)}
                             disabled={processing}
                         >
@@ -239,9 +258,11 @@ export default function AnnulerVersementModal({
                         </Button>
                         <Button
                             type="submit"
-                            disabled={processing || motifAnnulation.trim().length < 5}
+                            disabled={
+                                processing || motifAnnulation.trim().length < 5
+                            }
                             variant="destructive"
-                            className="w-full sm:w-auto text-xs font-semibold"
+                            className="w-full text-xs font-semibold sm:w-auto"
                         >
                             {processing
                                 ? 'Annulation en cours...'

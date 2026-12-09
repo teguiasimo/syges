@@ -28,7 +28,9 @@ use App\Models\User;
 use App\Models\VentilationVersement;
 use App\Models\VersementCaisse;
 use Carbon\Carbon;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -68,15 +70,22 @@ class FinanceService
             return $caisse;
         }
 
-        return Caisse::create([
-            'etablissement_id' => $etablissementId,
-            'code' => 'CAISSE-PRIN',
-            'nom' => 'Caisse Principale',
-            'solde_initial' => 0,
-            'is_principale' => true,
-            'is_active' => true,
-            'description' => "Caisse centrale d'encaissement de l'établissement",
-        ]);
+        try {
+            return Caisse::create([
+                'etablissement_id' => $etablissementId,
+                'code' => 'CAISSE-PRIN',
+                'nom' => 'Caisse Principale',
+                'solde_initial' => 0,
+                'is_principale' => true,
+                'is_active' => true,
+                'description' => "Caisse centrale d'encaissement de l'établissement",
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            // Une requête concurrente vient de créer la caisse principale : on la récupère proprement.
+            return Caisse::where('etablissement_id', $etablissementId)
+                ->where('code', 'CAISSE-PRIN')
+                ->firstOrFail();
+        }
     }
 
     /**
@@ -251,8 +260,31 @@ class FinanceService
     }
 
     /**
+     * Construit la requête des inscriptions actives d'un établissement encore dépourvues de compte financier.
+     *
+     * @param  int  $etablissementId  Identifiant de l'établissement
+     * @param  int  $anneeId  Identifiant de l'année scolaire
+     * @return Builder<Inscription> Requête Eloquent filtrée sans scopes globaux
+     */
+    private function requeteInscriptionsSansCompte(int $etablissementId, int $anneeId): Builder
+    {
+        return Inscription::withoutGlobalScopes()
+            ->where('annee_scolaire_id', $anneeId)
+            ->where(function ($q) use ($etablissementId) {
+                $q->where('etablissement_id', $etablissementId)
+                    ->orWhereHas('classe', fn ($cq) => $cq->where('etablissement_id', $etablissementId));
+            })
+            ->whereNotIn('statut', ['annulee', 'radie'])
+            ->whereDoesntHave('compteFinancier');
+    }
+
+    /**
      * Synchronise automatiquement les comptes financiers des élèves inscrits d'un établissement
      * avec un chemin rapide incrémental afin de ne pas recharger les 500+ comptes à chaque visite GET.
+     *
+     * Protégée par un verrou atomique par établissement/année (`Cache::lock`) pour éviter toute course
+     * critique lorsque deux requêtes arrivent simultanément (ex: préchargement Inertia `purpose: prefetch`
+     * suivi du clic utilisateur, ou ouverture parallèle par deux caissiers).
      *
      * Fonctionnement en 3 étapes optimisées :
      * 1. Initialise immédiatement toute inscription active encore dépourvue de `CompteFinancierEleve` (~2 ms si 0 manquant).
@@ -270,16 +302,76 @@ class FinanceService
             return;
         }
 
+        $aujourdhui = Carbon::today();
+        $dateCle = $aujourdhui->toDateString();
+        $cacheKey = "syges.finance_echeance_sync.{$etablissementId}.{$anneeId}";
+
+        // Chemin ultra-rapide sans verrou : si la synchro journalière est déjà faite, qu'aucune inscription
+        // ne manque de compte et qu'aucun recalcul de débit initial n'est nécessaire, on sort immédiatement.
+        $echeancesAJour = ! $force && Cache::get($cacheKey) === $dateCle;
+        if ($echeancesAJour && ! $this->requeteInscriptionsSansCompte($etablissementId, $anneeId)->exists()) {
+            $aDesTarifs = FraisScolaire::withoutGlobalScopes()
+                ->where('etablissement_id', $etablissementId)
+                ->where('annee_scolaire_id', $anneeId)
+                ->exists();
+
+            if (! $aDesTarifs || ! CompteFinancierEleve::withoutGlobalScopes()
+                ->where('etablissement_id', $etablissementId)
+                ->where('annee_scolaire_id', $anneeId)
+                ->where('debit_initial', '<=', 0)
+                ->exists()) {
+                return;
+            }
+        }
+
+        // Sérialise la synchronisation lourde par campus/année pour éviter les doublons d'insertions concurrentes.
+        $lock = Cache::lock("syges.finance_sync_lock.{$etablissementId}.{$anneeId}", 30);
+
+        try {
+            $lock->block(15, function () use ($etablissementId, $anneeId, $force, $cacheKey, $dateCle, $aujourdhui): void {
+                $this->executerSynchronisationComptesEtablissement(
+                    $etablissementId,
+                    $anneeId,
+                    $force,
+                    $cacheKey,
+                    $dateCle,
+                    $aujourdhui
+                );
+            });
+        } catch (LockTimeoutException) {
+            // Repli sûr : l'initialisation unitaire étant idempotente, on exécute sans bloquer la page.
+            $this->executerSynchronisationComptesEtablissement(
+                $etablissementId,
+                $anneeId,
+                $force,
+                $cacheKey,
+                $dateCle,
+                $aujourdhui
+            );
+        }
+    }
+
+    /**
+     * Exécute les 3 étapes de synchronisation des comptes financiers d'un établissement sous verrou.
+     *
+     * @param  int  $etablissementId  Identifiant de l'établissement
+     * @param  int  $anneeId  Identifiant de l'année scolaire active
+     * @param  bool  $force  Force la réévaluation complète des statuts d'échéance
+     * @param  string  $cacheKey  Clé de cache journalière d'échéance
+     * @param  string  $dateCle  Date du jour au format `YYYY-MM-DD`
+     * @param  Carbon  $aujourdhui  Date du jour utilisée pour l'évaluation des échéances
+     */
+    private function executerSynchronisationComptesEtablissement(
+        int $etablissementId,
+        int $anneeId,
+        bool $force,
+        string $cacheKey,
+        string $dateCle,
+        Carbon $aujourdhui
+    ): void {
         // Étape 1 (incrémentale) : initialiser uniquement les inscriptions actives sans compte financier
-        $inscriptionsSansCompte = Inscription::withoutGlobalScopes()
+        $inscriptionsSansCompte = $this->requeteInscriptionsSansCompte($etablissementId, $anneeId)
             ->with('classe')
-            ->where('annee_scolaire_id', $anneeId)
-            ->where(function ($q) use ($etablissementId) {
-                $q->where('etablissement_id', $etablissementId)
-                    ->orWhereHas('classe', fn ($cq) => $cq->where('etablissement_id', $etablissementId));
-            })
-            ->whereNotIn('statut', ['annulee', 'radie'])
-            ->whereDoesntHave('compteFinancier')
             ->get();
 
         foreach ($inscriptionsSansCompte as $inscription) {
@@ -287,17 +379,22 @@ class FinanceService
         }
 
         // Étape 2 (incrémentale) : actualiser uniquement les comptes restés à débit initial nul (créés avant la grille tarifaire)
-        $comptesDebitNul = CompteFinancierEleve::withoutGlobalScopes()
-            ->with('inscription.classe')
-            ->where('etablissement_id', $etablissementId)
-            ->where('annee_scolaire_id', $anneeId)
-            ->where('debit_initial', '<=', 0)
-            ->get();
-
         $tarifsParNiveauSerie = [];
         $debitParNiveauSerie = [];
 
-        if ($comptesDebitNul->isNotEmpty()) {
+        $aDesTarifs = FraisScolaire::withoutGlobalScopes()
+            ->where('etablissement_id', $etablissementId)
+            ->where('annee_scolaire_id', $anneeId)
+            ->exists();
+
+        if ($aDesTarifs) {
+            $comptesDebitNul = CompteFinancierEleve::withoutGlobalScopes()
+                ->with('inscription.classe')
+                ->where('etablissement_id', $etablissementId)
+                ->where('annee_scolaire_id', $anneeId)
+                ->where('debit_initial', '<=', 0)
+                ->get();
+
             foreach ($comptesDebitNul as $compte) {
                 $nivId = $compte->inscription?->classe?->niveau_id;
                 $ser = $compte->inscription?->classe?->serie ? mb_strtoupper(trim($compte->inscription->classe->serie)) : '';
@@ -323,10 +420,6 @@ class FinanceService
         }
 
         // Étape 3 (journalière via cache) : réévaluation complète des statuts selon les dates limites d'échéance
-        $aujourdhui = Carbon::today();
-        $dateCle = $aujourdhui->toDateString();
-        $cacheKey = "syges.finance_echeance_sync.{$etablissementId}.{$anneeId}";
-
         if (! $force && Cache::get($cacheKey) === $dateCle) {
             return;
         }
@@ -433,22 +526,44 @@ class FinanceService
 
         $debitInitial = (float) $tarifsApplicables->sum('montant');
 
-        // 2. Recherche ou création du compte financier
+        // 2. Recherche ou création idempotente du compte financier (protégée contre la concurrence
+        //    entre un préchargement Inertia `purpose: prefetch` et un clic immédiat ou deux caissiers simultanés).
+        $appliquerParametres = function (CompteFinancierEleve $target) use (
+            $inscription,
+            $etablissementId,
+            $anneeId,
+            $debitInitial,
+            $arrieresAnterieurs,
+            $remiseBourse
+        ): void {
+            $target->eleve_id = $inscription->eleve_id;
+            $target->etablissement_id = $etablissementId;
+            $target->annee_scolaire_id = $anneeId;
+            $target->debit_initial = $debitInitial;
+            if ($arrieresAnterieurs > 0) {
+                $target->arrieres_anterieurs = $arrieresAnterieurs;
+            }
+            if ($remiseBourse > 0) {
+                $target->remise_bourse = $remiseBourse;
+            }
+        };
+
         $compte = CompteFinancierEleve::withoutGlobalScopes()->firstOrNew([
             'inscription_id' => $inscription->id,
         ]);
+        $appliquerParametres($compte);
 
-        $compte->eleve_id = $inscription->eleve_id;
-        $compte->etablissement_id = $etablissementId;
-        $compte->annee_scolaire_id = $anneeId;
-        $compte->debit_initial = $debitInitial;
-        if ($arrieresAnterieurs > 0) {
-            $compte->arrieres_anterieurs = $arrieresAnterieurs;
+        try {
+            $compte->save();
+        } catch (UniqueConstraintViolationException) {
+            // Un processus concurrent vient d'insérer ce compte entre le SELECT et l'INSERT :
+            // on recharge la ligne existante et on réapplique la mise à jour sans erreur 500.
+            $compte = CompteFinancierEleve::withoutGlobalScopes()
+                ->where('inscription_id', $inscription->id)
+                ->firstOrFail();
+            $appliquerParametres($compte);
+            $compte->save();
         }
-        if ($remiseBourse > 0) {
-            $compte->remise_bourse = $remiseBourse;
-        }
-        $compte->save();
 
         // 3. Actualisation des soldes et des statuts
         $compte->actualiserSolde();

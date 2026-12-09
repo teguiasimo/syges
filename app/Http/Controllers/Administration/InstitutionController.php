@@ -417,6 +417,7 @@ class InstitutionController extends Controller implements HasMiddleware
         $validated['verrou_solvabilite_actif'] = false;
         $validated['bonus_paiement_anticipe_actif'] = false;
         $validated['montant_bonus_anticipe'] = 3000;
+        $validated['absence_non_justifiee_zero'] = true;
         $etablissement = Etablissement::create($validated);
 
         // Synchronisation initiale de la fiche personnel du Chef d'Établissement si renseigné à la création
@@ -535,12 +536,26 @@ class InstitutionController extends Controller implements HasMiddleware
             'logo_filigrane' => ['nullable', 'string', 'max:255'],
             'logo_filigrane_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
 
+            // Cachet officiel, Signature de direction & Personnalisation des Cartes Scolaires
+            'cachet_path' => ['nullable', 'string', 'max:255'],
+            'cachet_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'signature_chef_path' => ['nullable', 'string', 'max:255'],
+            'signature_chef_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'afficher_cachet_cartes' => ['sometimes', 'boolean'],
+            'afficher_signature_cartes' => ['sometimes', 'boolean'],
+            'afficher_cachet_etats' => ['sometimes', 'boolean'],
+            'afficher_signature_etats' => ['sometimes', 'boolean'],
+            'carte_cachet_opacite' => ['sometimes', 'integer', 'min:15', 'max:90'],
+            'carte_couleur_bandeau' => ['sometimes', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'carte_couleur_frise' => ['sometimes', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+
             // Paramètres Pédagogiques & Bulletins (Module 10)
             'mode_bulletin_defaut' => ['required', 'string', 'in:sans_competences,avec_competences'],
             'type_calcul_trimestre' => ['required', 'string', 'in:arithmetique,pondere'],
             'seuil_classement_actif' => ['sometimes', 'boolean'],
             'mode_seuil_classement' => ['sometimes', 'string', 'in:pourcentage,valeur_fixe'],
             'seuil_classement_valeur' => ['sometimes', 'numeric', 'min:0', 'max:1000'],
+            'absence_non_justifiee_zero' => ['sometimes', 'boolean'],
 
             // Discipline & Assiduité (Module 12)
             'seuil_absences_decheance_mentions' => ['required', 'integer', 'min:0', 'max:200'],
@@ -555,6 +570,26 @@ class InstitutionController extends Controller implements HasMiddleware
         // Traitement du téléversement du logo et du filigrane depuis les paramètres avancés
         $this->processImageUpload($request, $validated, 'logo', 'logo_file', 'logos/etablissements');
         $this->processImageUpload($request, $validated, 'logo_filigrane', 'logo_filigrane_file', 'logos/filigranes');
+
+        // Traitement sécurisé du cachet officiel et de la signature du chef avec suppression de l'ancien fichier
+        $oldCachet = $etablissement->cachet_path;
+        $oldSignature = $etablissement->signature_chef_path;
+        $this->processImageUpload($request, $validated, 'cachet_path', 'cachet_file', 'cachets');
+        $this->processImageUpload($request, $validated, 'signature_chef_path', 'signature_chef_file', 'signatures');
+
+        if (array_key_exists('cachet_path', $validated) && $validated['cachet_path'] !== $oldCachet) {
+            Etablissement::deleteStoredPublicAsset($oldCachet, 'cachets');
+        }
+        if (array_key_exists('signature_chef_path', $validated) && $validated['signature_chef_path'] !== $oldSignature) {
+            Etablissement::deleteStoredPublicAsset($oldSignature, 'signatures');
+        }
+
+        if (! empty($validated['carte_couleur_bandeau'])) {
+            $validated['carte_couleur_bandeau'] = strtoupper($validated['carte_couleur_bandeau']);
+        }
+        if (! empty($validated['carte_couleur_frise'])) {
+            $validated['carte_couleur_frise'] = strtoupper($validated['carte_couleur_frise']);
+        }
 
         $etablissement->update($validated);
 

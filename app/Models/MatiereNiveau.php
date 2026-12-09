@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant la configuration d'un Coefficient par Niveau et Série.
@@ -22,11 +23,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property float|null $note_eliminatoire
  * @property bool $is_facultative
  * @property bool $is_comptabilisee
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Niveau $niveau
- * @property-read \App\Models\Matiere $matiere
- * @property-read \App\Models\GroupeMatiere $groupeMatiere
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Niveau $niveau
+ * @property-read Matiere $matiere
+ * @property-read GroupeMatiere $groupeMatiere
  */
 class MatiereNiveau extends Model
 {
@@ -71,8 +72,6 @@ class MatiereNiveau extends Model
 
     /**
      * Relation plusieurs-à-un vers le Niveau académique.
-     *
-     * @return BelongsTo
      */
     public function niveau(): BelongsTo
     {
@@ -81,8 +80,6 @@ class MatiereNiveau extends Model
 
     /**
      * Relation plusieurs-à-un vers la Matière du catalogue.
-     *
-     * @return BelongsTo
      */
     public function matiere(): BelongsTo
     {
@@ -91,8 +88,6 @@ class MatiereNiveau extends Model
 
     /**
      * Relation plusieurs-à-un vers le Groupe de matières (Bloc).
-     *
-     * @return BelongsTo
      */
     public function groupeMatiere(): BelongsTo
     {

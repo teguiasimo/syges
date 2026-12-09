@@ -1,12 +1,13 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
 
 /**
  * Tests de fonctionnalités pour la gestion des Utilisateurs dans SYGES.
@@ -20,9 +21,8 @@ use Spatie\Permission\Models\Role;
  * - Les protections de sécurité (impossible de bloquer ou supprimer le Super Admin ou son propre compte).
  * - La connexion via email ou login, et le blocage effectif des comptes suspendus.
  */
-
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
     foreach (['users.view', 'users.create', 'users.edit', 'users.block'] as $perm) {
         Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
@@ -32,13 +32,13 @@ beforeEach(function () {
 });
 
 test('guests are redirected to login when visiting users page', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $response = $this->get(route('administration.users.index'));
     $response->assertRedirect(route('login'));
 });
 
 test('unauthorized users without users.view permission cannot access users page', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $regularUser = User::factory()->create();
     $this->actingAs($regularUser);
 
@@ -47,7 +47,7 @@ test('unauthorized users without users.view permission cannot access users page'
 });
 
 test('unauthorized users without users.create permission cannot create users', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $regularUser = User::factory()->create();
     $this->actingAs($regularUser);
 
@@ -62,7 +62,7 @@ test('unauthorized users without users.create permission cannot create users', f
 });
 
 test('unauthorized users without users.edit permission cannot update users', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $regularUser = User::factory()->create();
     $this->actingAs($regularUser);
 
@@ -77,7 +77,7 @@ test('unauthorized users without users.edit permission cannot update users', fun
 });
 
 test('unauthorized users without users.block permission cannot toggle user status', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $regularUser = User::factory()->create();
     $this->actingAs($regularUser);
 
@@ -88,7 +88,7 @@ test('unauthorized users without users.block permission cannot toggle user statu
 });
 
 test('authenticated admin can access the users management page with tanstack data', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->get(route('administration.users.index'));
@@ -106,7 +106,7 @@ test('authenticated admin can access the users management page with tanstack dat
 });
 
 test('cannot assign super-admin role when creating a new user', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->post(route('administration.users.store'), [
@@ -122,7 +122,7 @@ test('cannot assign super-admin role when creating a new user', function () {
 });
 
 test('can create a new user with login, email, password and roles', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $role = Role::firstOrCreate(['name' => 'enseignant', 'guard_name' => 'web']);
@@ -151,7 +151,7 @@ test('can create a new user with login, email, password and roles', function () 
 });
 
 test('cannot create a user with a duplicate login or email', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     User::create([
@@ -184,7 +184,7 @@ test('cannot create a user with a duplicate login or email', function () {
 });
 
 test('can update an existing user information and roles', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $role1 = Role::firstOrCreate(['name' => 'directeur-etudes', 'guard_name' => 'web']);
@@ -223,7 +223,7 @@ test('can update an existing user information and roles', function () {
 });
 
 test('updating user profile does not alter active or blocked status', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $blockedUser = User::create([
@@ -249,7 +249,7 @@ test('updating user profile does not alter active or blocked status', function (
 });
 
 test('can toggle user status between active and blocked', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $user = User::create([
@@ -272,7 +272,7 @@ test('can toggle user status between active and blocked', function () {
 });
 
 test('cannot block the primary super admin', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $superAdmin = User::firstOrCreate(
         ['email' => 'admin@gmail.com'],
         [
@@ -301,7 +301,7 @@ test('cannot block the primary super admin', function () {
 });
 
 test('cannot block oneself', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::create([
         'name' => 'Moi-même',
         'login' => 'self.test',
@@ -320,7 +320,7 @@ test('cannot block oneself', function () {
 });
 
 test('user deletion is disabled to preserve audit and operation traces', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $user = User::create([
@@ -338,7 +338,7 @@ test('user deletion is disabled to preserve audit and operation traces', functio
 });
 
 test('active users can authenticate using either login or email', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::create([
         'name' => 'Dual Login Test',
         'login' => 'monlogin',
@@ -367,7 +367,7 @@ test('active users can authenticate using either login or email', function () {
 });
 
 test('blocked users cannot authenticate even with correct credentials', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::create([
         'name' => 'Utilisateur Suspendu',
         'login' => 'bloque.user',

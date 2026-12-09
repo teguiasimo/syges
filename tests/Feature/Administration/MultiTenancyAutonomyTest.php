@@ -7,29 +7,20 @@ use App\Models\Attribution;
 use App\Models\BourseRemise;
 use App\Models\Caisse;
 use App\Models\Classe;
-use App\Models\ConfigurationNumerotation;
 use App\Models\Cycle;
-use App\Models\DeliberationConseil;
-use App\Models\Eleve;
 use App\Models\Etablissement;
 use App\Models\Evaluation;
-use App\Models\FraisScolaire;
-use App\Models\Inscription;
 use App\Models\Institution;
 use App\Models\Matiere;
 use App\Models\ModeleEcheance;
 use App\Models\Niveau;
-use App\Models\Note;
 use App\Models\Periode;
 use App\Models\Personnel;
 use App\Models\Salle;
 use App\Models\Section;
-use App\Models\TypeFrais;
 use App\Models\User;
-use App\Models\VersementCaisse;
 use App\Services\FinanceService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -46,13 +37,19 @@ class MultiTenancyAutonomyTest extends TestCase
     use RefreshDatabase;
 
     public ?Institution $institution = null;
+
     public ?Etablissement $etabA = null;
+
     public ?Etablissement $etabB = null;
+
     public ?Etablissement $etabC = null;
+
     public ?AnneeScolaire $annee = null;
 
     public ?User $adminA = null;
+
     public ?User $adminB = null;
+
     public ?User $superAdmin = null;
 
     protected function setUp(): void

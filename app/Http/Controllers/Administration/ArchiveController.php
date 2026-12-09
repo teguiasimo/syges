@@ -8,6 +8,7 @@ use App\Models\AnneeScolaire;
 use App\Models\ArchiveAdministrative;
 use App\Models\ConfigurationNumerotation;
 use App\Models\Eleve;
+use App\Models\Etablissement;
 use App\Models\Inscription;
 use App\Models\Personnel;
 use App\Services\ReconductionService;
@@ -21,7 +22,7 @@ use Inertia\Response as InertiaResponse;
 
 /**
  * Contrôleur du Centre d'Archivage Administratif et de la Reconduction Annuelle (Aurore §3.15, §3.16, §3.27.8, §3.28.3).
- * 
+ *
  * Permet l'archivage légal des élèves et personnels sortants avec motif et destination,
  * la gestion des masques de numérotation séquentiels (radicaux/souches),
  * et l'assistant de reconduction annuelle en 1 clic.
@@ -44,11 +45,9 @@ class ArchiveController extends Controller implements HasMiddleware
             new Middleware('can:archivage.dupliquer|etablissements.manage', only: ['dupliquerAnnee']),
         ];
     }
+
     /**
      * Affiche la vue principale du Centre d'Archivage et Paramètres de Numérotation.
-     *
-     * @param Request $request
-     * @return InertiaResponse
      */
     public function index(Request $request): InertiaResponse
     {
@@ -70,7 +69,7 @@ class ArchiveController extends Controller implements HasMiddleware
             'archivePar:id,name',
             'restaurePar:id,name',
         ])
-        ->where('etablissement_id', $etablissementId);
+            ->where('etablissement_id', $etablissementId);
 
         if ($typeEntite && in_array($typeEntite, ['eleve', 'personnel'])) {
             $query->where('type_entite', $typeEntite);
@@ -87,9 +86,9 @@ class ArchiveController extends Controller implements HasMiddleware
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('matricule', 'like', "%{$search}%")
-                  ->orWhere('nom_complet', 'like', "%{$search}%")
-                  ->orWhere('destination', 'like', "%{$search}%")
-                  ->orWhere('observations', 'like', "%{$search}%");
+                    ->orWhere('nom_complet', 'like', "%{$search}%")
+                    ->orWhere('destination', 'like', "%{$search}%")
+                    ->orWhere('observations', 'like', "%{$search}%");
             });
         }
 
@@ -131,7 +130,7 @@ class ArchiveController extends Controller implements HasMiddleware
         foreach ($typesDocs as $td) {
             if (! $configurationsNumerotation->firstWhere('type_document', $td)) {
                 $def = ConfigurationNumerotation::getDefaultsForType($td, $etablissementId);
-                if ($etablissementId > 0 && \App\Models\Etablissement::where('id', $etablissementId)->exists()) {
+                if ($etablissementId > 0 && Etablissement::where('id', $etablissementId)->exists()) {
                     $configurationsNumerotation->push(
                         ConfigurationNumerotation::create([
                             'etablissement_id' => $etablissementId,
@@ -188,9 +187,6 @@ class ArchiveController extends Controller implements HasMiddleware
 
     /**
      * Archive un élève ou un membre du personnel.
-     *
-     * @param Request $request
-     * @return RedirectResponse
      */
     public function store(Request $request): RedirectResponse
     {
@@ -291,9 +287,6 @@ class ArchiveController extends Controller implements HasMiddleware
 
     /**
      * Restaure un élève ou un membre du personnel depuis les archives.
-     *
-     * @param ArchiveAdministrative $archive
-     * @return RedirectResponse
      */
     public function restaurer(ArchiveAdministrative $archive): RedirectResponse
     {
@@ -324,10 +317,6 @@ class ArchiveController extends Controller implements HasMiddleware
 
     /**
      * Met à jour un masque ou préfixe de numérotation.
-     *
-     * @param Request $request
-     * @param ConfigurationNumerotation $configuration
-     * @return RedirectResponse
      */
     public function updateNumerotation(Request $request, ConfigurationNumerotation $configuration): RedirectResponse
     {
@@ -345,10 +334,6 @@ class ArchiveController extends Controller implements HasMiddleware
 
     /**
      * Exécute l'assistant de duplication / reconduction annuelle (Aurore §3.16).
-     *
-     * @param Request $request
-     * @param ReconductionService $service
-     * @return RedirectResponse
      */
     public function dupliquerAnnee(Request $request, ReconductionService $service): RedirectResponse
     {

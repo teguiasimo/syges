@@ -21,7 +21,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import type { CategorieFrais, NiveauFinanceRef, TypeFrais } from '@/types/finance';
+import type {
+    CategorieFrais,
+    NiveauFinanceRef,
+    TypeFrais,
+} from '@/types/finance';
 
 /**
  * Propriétés du panneau pleine largeur d'affectation des Frais du Catalogue aux Niveaux pédagogiques.
@@ -72,13 +76,19 @@ export default function PanneauAffectationNiveaux({
     onClosePanel,
 }: PanneauAffectationNiveauxProps) {
     const [searchFrais, setSearchFrais] = useState<string>('');
-    const [selectedCategorieFilter, setSelectedCategorieFilter] = useState<string>('all');
-    const [collapsedCategories, setCollapsedCategories] = useState<Record<string, boolean>>({});
+    const [selectedCategorieFilter, setSelectedCategorieFilter] =
+        useState<string>('all');
+    const [collapsedCategories, setCollapsedCategories] = useState<
+        Record<string, boolean>
+    >({});
 
     const [searchNiveau, setSearchNiveau] = useState<string>('');
-    const [selectedCycleFilter, setSelectedCycleFilter] = useState<string>('all');
+    const [selectedCycleFilter, setSelectedCycleFilter] =
+        useState<string>('all');
 
-    const [selectedTypeFraisIds, setSelectedTypeFraisIds] = useState<number[]>([]);
+    const [selectedTypeFraisIds, setSelectedTypeFraisIds] = useState<number[]>(
+        [],
+    );
     const [selectedNiveauIds, setSelectedNiveauIds] = useState<number[]>([]);
     const [showSerieInput, setShowSerieInput] = useState<boolean>(false);
     const [serie, setSerie] = useState<string>('');
@@ -91,9 +101,9 @@ export default function PanneauAffectationNiveaux({
     useEffect(() => {
         if (preselectedTypeFrais) {
             setSelectedTypeFraisIds([preselectedTypeFrais.id]);
-            const dejaRattaches = (preselectedTypeFrais.frais_scolaires ?? []).map((fs) =>
-                Number(fs.niveau_id)
-            );
+            const dejaRattaches = (
+                preselectedTypeFrais.frais_scolaires ?? []
+            ).map((fs) => Number(fs.niveau_id));
             setSelectedNiveauIds(Array.from(new Set(dejaRattaches)));
         }
     }, [preselectedTypeFrais]);
@@ -107,7 +117,8 @@ export default function PanneauAffectationNiveaux({
         return typesFrais.filter((tf) => {
             if (
                 selectedCategorieFilter !== 'all' &&
-                String(tf.categorie_frais_id ?? 'none') !== selectedCategorieFilter
+                String(tf.categorie_frais_id ?? 'none') !==
+                    selectedCategorieFilter
             ) {
                 return false;
             }
@@ -116,7 +127,11 @@ export default function PanneauAffectationNiveaux({
                 const libelle = tf.libelle.toLowerCase();
                 const catNom = (tf.categorie_frais?.nom ?? '').toLowerCase();
                 const desc = (tf.description ?? '').toLowerCase();
-                return libelle.includes(terme) || catNom.includes(terme) || desc.includes(terme);
+                return (
+                    libelle.includes(terme) ||
+                    catNom.includes(terme) ||
+                    desc.includes(terme)
+                );
             }
 
             return true;
@@ -140,11 +155,15 @@ export default function PanneauAffectationNiveaux({
         });
 
         filteredTypesFrais.forEach((tf) => {
-            const cle = tf.categorie_frais_id ? String(tf.categorie_frais_id) : 'none';
+            const cle = tf.categorie_frais_id
+                ? String(tf.categorie_frais_id)
+                : 'none';
             if (!map.has(cle)) {
                 map.set(cle, {
                     cle,
-                    nom: tf.categorie_frais?.nom ?? 'Autres Frais (Sans catégorie)',
+                    nom:
+                        tf.categorie_frais?.nom ??
+                        'Autres Frais (Sans catégorie)',
                     description: tf.categorie_frais?.description ?? null,
                     frais: [],
                     montantCumule: 0,
@@ -162,7 +181,10 @@ export default function PanneauAffectationNiveaux({
      * Regroupe l'ensemble des niveaux par Section & Cycle pédagogique.
      */
     const tousLesGroupesNiveaux = useMemo(() => {
-        const map = new Map<string, { titre: string; niveaux: NiveauFinanceRef[] }>();
+        const map = new Map<
+            string,
+            { titre: string; niveaux: NiveauFinanceRef[] }
+        >();
 
         niveaux.forEach((niv) => {
             const cycleNom = niv.cycle?.nom ?? 'Niveaux pédagogiques';
@@ -190,7 +212,11 @@ export default function PanneauAffectationNiveaux({
         const terme = searchNiveau.trim().toLowerCase();
 
         return tousLesGroupesNiveaux
-            .filter((g) => selectedCycleFilter === 'all' || g.cle === selectedCycleFilter)
+            .filter(
+                (g) =>
+                    selectedCycleFilter === 'all' ||
+                    g.cle === selectedCycleFilter,
+            )
             .map((g) => ({
                 ...g,
                 niveaux:
@@ -199,8 +225,10 @@ export default function PanneauAffectationNiveaux({
                         : g.niveaux.filter(
                               (n) =>
                                   n.nom.toLowerCase().includes(terme) ||
-                                  (n.code ?? '').toLowerCase().includes(terme) ||
-                                  g.titre.toLowerCase().includes(terme)
+                                  (n.code ?? '')
+                                      .toLowerCase()
+                                      .includes(terme) ||
+                                  g.titre.toLowerCase().includes(terme),
                           ),
             }))
             .filter((g) => g.niveaux.length > 0);
@@ -217,7 +245,9 @@ export default function PanneauAffectationNiveaux({
             .filter((tf) => selectedTypeFraisIds.includes(tf.id))
             .forEach((tf) => {
                 const niveauxUniquesFrais = new Set<number>(
-                    (tf.frais_scolaires ?? []).map((fs) => Number(fs.niveau_id))
+                    (tf.frais_scolaires ?? []).map((fs) =>
+                        Number(fs.niveau_id),
+                    ),
                 );
                 niveauxUniquesFrais.forEach((nivId) => {
                     map.set(nivId, (map.get(nivId) ?? 0) + 1);
@@ -251,7 +281,7 @@ export default function PanneauAffectationNiveaux({
      */
     const toggleTypeFrais = (id: number) => {
         setSelectedTypeFraisIds((prev) =>
-            prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+            prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
         );
     };
 
@@ -260,12 +290,18 @@ export default function PanneauAffectationNiveaux({
      */
     const toggleGroupeFrais = (liste: TypeFrais[]) => {
         const ids = liste.map((f) => f.id);
-        const tousCoches = ids.length > 0 && ids.every((id) => selectedTypeFraisIds.includes(id));
+        const tousCoches =
+            ids.length > 0 &&
+            ids.every((id) => selectedTypeFraisIds.includes(id));
 
         if (tousCoches) {
-            setSelectedTypeFraisIds((prev) => prev.filter((id) => !ids.includes(id)));
+            setSelectedTypeFraisIds((prev) =>
+                prev.filter((id) => !ids.includes(id)),
+            );
         } else {
-            setSelectedTypeFraisIds((prev) => Array.from(new Set([...prev, ...ids])));
+            setSelectedTypeFraisIds((prev) =>
+                Array.from(new Set([...prev, ...ids])),
+            );
         }
     };
 
@@ -274,7 +310,7 @@ export default function PanneauAffectationNiveaux({
      */
     const toggleNiveau = (id: number) => {
         setSelectedNiveauIds((prev) =>
-            prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+            prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
         );
     };
 
@@ -283,12 +319,17 @@ export default function PanneauAffectationNiveaux({
      */
     const toggleListeNiveaux = (liste: NiveauFinanceRef[]) => {
         const ids = liste.map((n) => n.id);
-        const tousCoches = ids.length > 0 && ids.every((id) => selectedNiveauIds.includes(id));
+        const tousCoches =
+            ids.length > 0 && ids.every((id) => selectedNiveauIds.includes(id));
 
         if (tousCoches) {
-            setSelectedNiveauIds((prev) => prev.filter((id) => !ids.includes(id)));
+            setSelectedNiveauIds((prev) =>
+                prev.filter((id) => !ids.includes(id)),
+            );
         } else {
-            setSelectedNiveauIds((prev) => Array.from(new Set([...prev, ...ids])));
+            setSelectedNiveauIds((prev) =>
+                Array.from(new Set([...prev, ...ids])),
+            );
         }
     };
 
@@ -298,10 +339,16 @@ export default function PanneauAffectationNiveaux({
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (selectedTypeFraisIds.length === 0 || selectedNiveauIds.length === 0) {
-            toast.error('Veuillez cocher au moins un frais à gauche et au moins un niveau à droite.', {
-                position: 'top-right',
-            });
+        if (
+            selectedTypeFraisIds.length === 0 ||
+            selectedNiveauIds.length === 0
+        ) {
+            toast.error(
+                'Veuillez cocher au moins un frais à gauche et au moins un niveau à droite.',
+                {
+                    position: 'top-right',
+                },
+            );
             return;
         }
 
@@ -313,7 +360,8 @@ export default function PanneauAffectationNiveaux({
                 etablissement_id: etablissementId,
                 type_frais_ids: selectedTypeFraisIds,
                 niveau_ids: selectedNiveauIds,
-                serie: showSerieInput && serie.trim() !== '' ? serie.trim() : null,
+                serie:
+                    showSerieInput && serie.trim() !== '' ? serie.trim() : null,
                 obligatoire: isObligatoire,
             },
             {
@@ -324,68 +372,74 @@ export default function PanneauAffectationNiveaux({
                         {
                             position: 'top-right',
                             className: 'bg-emerald-600 text-white border-none',
-                        }
+                        },
                     );
                     onClosePanel();
                 },
                 onError: (err) => {
                     const first = Object.values(err)[0] as string;
-                    toast.error(first || 'Erreur lors du rattachement aux niveaux.', {
-                        position: 'top-right',
-                    });
+                    toast.error(
+                        first || 'Erreur lors du rattachement aux niveaux.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
                 },
                 onFinish: () => setSubmitting(false),
-            }
+            },
         );
     };
 
-    const totalCombinaisons = selectedTypeFraisIds.length * selectedNiveauIds.length;
+    const totalCombinaisons =
+        selectedTypeFraisIds.length * selectedNiveauIds.length;
     const niveauxVisibles = useMemo(
         () => groupesNiveauxAffiches.flatMap((g) => g.niveaux),
-        [groupesNiveauxAffiches]
+        [groupesNiveauxAffiches],
     );
 
     return (
         <form onSubmit={handleSubmit} className="space-y-5">
             {/* Barre supérieure d'orientation et de retour */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border border-emerald-200 bg-white shadow-xs">
+            <div className="flex flex-col justify-between gap-3 rounded-xl border border-emerald-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center">
                 <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                        <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-black">
+                        <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-600 text-xs font-black text-white">
                             ⇄
                         </span>
-                        <h4 className="text-sm sm:text-base font-bold text-slate-900">
+                        <h4 className="text-sm font-bold text-slate-900 sm:text-base">
                             Espace d'Affectation Multi-Niveaux
                         </h4>
                     </div>
                     <p className="text-xs text-slate-500">
-                        Sélectionnez à gauche les frais configurés au Catalogue, puis cochez à droite les niveaux ou cycles entiers.
+                        Sélectionnez à gauche les frais configurés au Catalogue,
+                        puis cochez à droite les niveaux ou cycles entiers.
                     </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <Button
                         type="button"
                         variant="outline"
                         size="sm"
                         onClick={onOpenCreateTypeFrais}
-                        className="h-9 text-xs font-semibold border-emerald-300 text-emerald-700 hover:bg-emerald-50"
+                        className="h-9 border-emerald-300 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
                     >
-                        <Plus className="w-3.5 h-3.5 mr-1" /> Nouveau Frais au Catalogue
+                        <Plus className="mr-1 h-3.5 w-3.5" /> Nouveau Frais au
+                        Catalogue
                     </Button>
                 </div>
             </div>
 
             {/* Disposition Pleine Largeur en 2 Grandes Colonnes Côte à Côte */}
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
                 {/* ================================================================= */}
                 {/* COLONNE GAUCHE (7/12) : CATALOGUE DES FRAIS GROUPÉS PAR CATÉGORIE */}
                 {/* ================================================================= */}
-                <Card className="xl:col-span-7 border-slate-200 shadow-xs">
-                    <CardContent className="p-4 sm:p-5 space-y-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <Card className="border-slate-200 shadow-xs xl:col-span-7">
+                    <CardContent className="space-y-4 p-4 sm:p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                             <div className="flex items-center gap-2">
-                                <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold shrink-0">
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">
                                     1
                                 </span>
                                 <div>
@@ -393,7 +447,9 @@ export default function PanneauAffectationNiveaux({
                                         Choisir les Frais du Catalogue
                                     </h5>
                                     <p className="text-[11px] text-slate-500">
-                                        {selectedTypeFraisIds.length} frais coché(s) sur {typesFrais.length} disponibles
+                                        {selectedTypeFraisIds.length} frais
+                                        coché(s) sur {typesFrais.length}{' '}
+                                        disponibles
                                     </p>
                                 </div>
                             </div>
@@ -402,10 +458,16 @@ export default function PanneauAffectationNiveaux({
                                 {filteredTypesFrais.length > 0 && (
                                     <button
                                         type="button"
-                                        onClick={() => toggleGroupeFrais(filteredTypesFrais)}
-                                        className="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
+                                        onClick={() =>
+                                            toggleGroupeFrais(
+                                                filteredTypesFrais,
+                                            )
+                                        }
+                                        className="cursor-pointer text-xs font-semibold text-emerald-700 hover:underline"
                                     >
-                                        {filteredTypesFrais.every((f) => selectedTypeFraisIds.includes(f.id))
+                                        {filteredTypesFrais.every((f) =>
+                                            selectedTypeFraisIds.includes(f.id),
+                                        )
                                             ? 'Décocher les frais affichés'
                                             : `Tout cocher (${filteredTypesFrais.length})`}
                                     </button>
@@ -413,8 +475,10 @@ export default function PanneauAffectationNiveaux({
                                 {selectedTypeFraisIds.length > 0 && (
                                     <button
                                         type="button"
-                                        onClick={() => setSelectedTypeFraisIds([])}
-                                        className="text-xs text-slate-500 hover:text-red-600 cursor-pointer"
+                                        onClick={() =>
+                                            setSelectedTypeFraisIds([])
+                                        }
+                                        className="cursor-pointer text-xs text-slate-500 hover:text-red-600"
                                     >
                                         Réinitialiser
                                     </button>
@@ -424,22 +488,24 @@ export default function PanneauAffectationNiveaux({
 
                         {/* Barre de recherche & filtres rapides des frais */}
                         <div className="space-y-3">
-                            <div className="flex flex-col sm:flex-row gap-2.5">
+                            <div className="flex flex-col gap-2.5 sm:flex-row">
                                 <div className="relative flex-1">
-                                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
                                     <Input
                                         placeholder="Rechercher un frais (ex: Inscription, Tranche 1, CEPE, Bus...)"
                                         value={searchFrais}
-                                        onChange={(e) => setSearchFrais(e.target.value)}
-                                        className="pl-9 pr-8 h-9 text-xs"
+                                        onChange={(e) =>
+                                            setSearchFrais(e.target.value)
+                                        }
+                                        className="h-9 pr-8 pl-9 text-xs"
                                     />
                                     {searchFrais && (
                                         <button
                                             type="button"
                                             onClick={() => setSearchFrais('')}
-                                            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                                            className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
                                         >
-                                            <X className="w-3.5 h-3.5" />
+                                            <X className="h-3.5 w-3.5" />
                                         </button>
                                     )}
                                 </div>
@@ -450,34 +516,43 @@ export default function PanneauAffectationNiveaux({
                                 <div className="flex flex-wrap items-center gap-1.5">
                                     <button
                                         type="button"
-                                        onClick={() => setSelectedCategorieFilter('all')}
-                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                        onClick={() =>
+                                            setSelectedCategorieFilter('all')
+                                        }
+                                        className={`cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                                             selectedCategorieFilter === 'all'
-                                                ? 'bg-slate-900 text-white border-slate-900'
-                                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                                ? 'border-slate-900 bg-slate-900 text-white'
+                                                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                                         }`}
                                     >
-                                        Toutes les catégories ({typesFrais.length})
+                                        Toutes les catégories (
+                                        {typesFrais.length})
                                     </button>
                                     {categoriesFrais.map((cat) => {
                                         const count = typesFrais.filter(
-                                            (t) => Number(t.categorie_frais_id) === cat.id
+                                            (t) =>
+                                                Number(t.categorie_frais_id) ===
+                                                cat.id,
                                         ).length;
                                         if (count === 0) return null;
-                                        const isActive = selectedCategorieFilter === String(cat.id);
+                                        const isActive =
+                                            selectedCategorieFilter ===
+                                            String(cat.id);
                                         return (
                                             <button
                                                 key={cat.id}
                                                 type="button"
                                                 onClick={() =>
                                                     setSelectedCategorieFilter(
-                                                        isActive ? 'all' : String(cat.id)
+                                                        isActive
+                                                            ? 'all'
+                                                            : String(cat.id),
                                                     )
                                                 }
-                                                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                                className={`cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                                                     isActive
-                                                        ? 'bg-emerald-600 text-white border-emerald-600'
-                                                        : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300'
+                                                        ? 'border-emerald-600 bg-emerald-600 text-white'
+                                                        : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300'
                                                 }`}
                                             >
                                                 {cat.nom} ({count})
@@ -490,70 +565,88 @@ export default function PanneauAffectationNiveaux({
 
                         {/* Liste aérée des frais groupés par Catégorie */}
                         {groupesFraisParCategorie.length === 0 ? (
-                            <div className="p-6 rounded-xl border border-dashed border-slate-300 text-center space-y-2">
+                            <div className="space-y-2 rounded-xl border border-dashed border-slate-300 p-6 text-center">
                                 <p className="text-xs text-slate-500">
-                                    Aucun frais du catalogue ne correspond aux filtres sélectionnés.
+                                    Aucun frais du catalogue ne correspond aux
+                                    filtres sélectionnés.
                                 </p>
                                 <Button
                                     type="button"
                                     size="sm"
                                     onClick={onOpenCreateTypeFrais}
-                                    className="h-8 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
+                                    className="h-8 bg-emerald-600 text-xs text-white hover:bg-emerald-700"
                                 >
-                                    <Plus className="w-3.5 h-3.5 mr-1" /> Créer un nouveau frais
+                                    <Plus className="mr-1 h-3.5 w-3.5" /> Créer
+                                    un nouveau frais
                                 </Button>
                             </div>
                         ) : (
                             <div className="space-y-4">
                                 {groupesFraisParCategorie.map((groupe) => {
-                                    const isCollapsed = Boolean(collapsedCategories[groupe.cle]);
-                                    const nbCochesDansGroupe = groupe.frais.filter((f) =>
-                                        selectedTypeFraisIds.includes(f.id)
-                                    ).length;
+                                    const isCollapsed = Boolean(
+                                        collapsedCategories[groupe.cle],
+                                    );
+                                    const nbCochesDansGroupe =
+                                        groupe.frais.filter((f) =>
+                                            selectedTypeFraisIds.includes(f.id),
+                                        ).length;
                                     const toutGroupeCoche =
                                         groupe.frais.length > 0 &&
-                                        nbCochesDansGroupe === groupe.frais.length;
+                                        nbCochesDansGroupe ===
+                                            groupe.frais.length;
 
                                     return (
                                         <div
                                             key={groupe.cle}
-                                            className="rounded-xl border border-slate-200 overflow-hidden bg-white"
+                                            className="overflow-hidden rounded-xl border border-slate-200 bg-white"
                                         >
                                             {/* En-tête de la Catégorie */}
-                                            <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+                                            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50 px-4 py-2.5">
                                                 <button
                                                     type="button"
-                                                    onClick={() => toggleCollapseCategorie(groupe.cle)}
-                                                    className="flex items-center gap-2 text-left min-w-0 cursor-pointer"
+                                                    onClick={() =>
+                                                        toggleCollapseCategorie(
+                                                            groupe.cle,
+                                                        )
+                                                    }
+                                                    className="flex min-w-0 cursor-pointer items-center gap-2 text-left"
                                                 >
                                                     {isCollapsed ? (
-                                                        <ChevronRight className="w-4 h-4 text-slate-500 shrink-0" />
+                                                        <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" />
                                                     ) : (
-                                                        <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                                                        <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
                                                     )}
-                                                    <Tag className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                                                    <span className="text-xs sm:text-sm font-bold text-slate-900">
+                                                    <Tag className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                                                    <span className="text-xs font-bold text-slate-900 sm:text-sm">
                                                         {groupe.nom}
                                                     </span>
                                                     <Badge
                                                         variant="outline"
-                                                        className="text-[10px] font-semibold px-1.5 py-0"
+                                                        className="px-1.5 py-0 text-[10px] font-semibold"
                                                     >
-                                                        {nbCochesDansGroupe}/{groupe.frais.length}
+                                                        {nbCochesDansGroupe}/
+                                                        {groupe.frais.length}
                                                     </Badge>
                                                 </button>
 
                                                 <div className="flex items-center gap-3">
-                                                    <span className="text-[11px] font-semibold text-slate-500 tabular-nums hidden sm:inline">
+                                                    <span className="hidden text-[11px] font-semibold text-slate-500 tabular-nums sm:inline">
                                                         Cumul catégorie :{' '}
                                                         <strong className="text-slate-800">
-                                                            {groupe.montantCumule.toLocaleString('fr-FR')} FCFA
+                                                            {groupe.montantCumule.toLocaleString(
+                                                                'fr-FR',
+                                                            )}{' '}
+                                                            FCFA
                                                         </strong>
                                                     </span>
                                                     <button
                                                         type="button"
-                                                        onClick={() => toggleGroupeFrais(groupe.frais)}
-                                                        className="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer"
+                                                        onClick={() =>
+                                                            toggleGroupeFrais(
+                                                                groupe.frais,
+                                                            )
+                                                        }
+                                                        className="cursor-pointer text-[11px] font-bold text-emerald-700 hover:underline"
                                                     >
                                                         {toutGroupeCoche
                                                             ? 'Décocher la catégorie'
@@ -566,91 +659,123 @@ export default function PanneauAffectationNiveaux({
                                             {!isCollapsed && (
                                                 <div className="divide-y divide-slate-100">
                                                     {groupe.frais.map((tf) => {
-                                                        const checked = selectedTypeFraisIds.includes(
-                                                            tf.id
-                                                        );
-                                                        const nbNivDejaLies = new Set(
-                                                            (tf.frais_scolaires ?? []).map((fs) =>
-                                                                Number(fs.niveau_id)
-                                                            )
-                                                        ).size;
+                                                        const checked =
+                                                            selectedTypeFraisIds.includes(
+                                                                tf.id,
+                                                            );
+                                                        const nbNivDejaLies =
+                                                            new Set(
+                                                                (
+                                                                    tf.frais_scolaires ??
+                                                                    []
+                                                                ).map((fs) =>
+                                                                    Number(
+                                                                        fs.niveau_id,
+                                                                    ),
+                                                                ),
+                                                            ).size;
 
                                                         return (
                                                             <div
                                                                 key={tf.id}
-                                                                onClick={() => toggleTypeFrais(tf.id)}
+                                                                onClick={() =>
+                                                                    toggleTypeFrais(
+                                                                        tf.id,
+                                                                    )
+                                                                }
                                                                 role="button"
                                                                 tabIndex={0}
-                                                                onKeyDown={(e) => {
+                                                                onKeyDown={(
+                                                                    e,
+                                                                ) => {
                                                                     if (
-                                                                        e.key === 'Enter' ||
-                                                                        e.key === ' '
+                                                                        e.key ===
+                                                                            'Enter' ||
+                                                                        e.key ===
+                                                                            ' '
                                                                     ) {
                                                                         e.preventDefault();
-                                                                        toggleTypeFrais(tf.id);
+                                                                        toggleTypeFrais(
+                                                                            tf.id,
+                                                                        );
                                                                     }
                                                                 }}
-                                                                className={`px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition-colors cursor-pointer ${
+                                                                className={`flex cursor-pointer flex-col justify-between gap-2.5 px-4 py-3 transition-colors sm:flex-row sm:items-center ${
                                                                     checked
                                                                         ? 'bg-emerald-50/70'
                                                                         : 'hover:bg-slate-50/80'
                                                                 }`}
                                                             >
-                                                                <div className="flex items-start gap-3 min-w-0">
+                                                                <div className="flex min-w-0 items-start gap-3">
                                                                     {checked ? (
-                                                                        <CheckSquare className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                                                                        <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                                                                     ) : (
-                                                                        <Square className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                                                                        <Square className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
                                                                     )}
                                                                     <div className="min-w-0 space-y-0.5">
                                                                         <div className="flex flex-wrap items-center gap-1.5">
-                                                                            <span className="text-xs sm:text-sm font-bold text-slate-900">
-                                                                                {tf.libelle}
+                                                                            <span className="text-xs font-bold text-slate-900 sm:text-sm">
+                                                                                {
+                                                                                    tf.libelle
+                                                                                }
                                                                             </span>
                                                                             <Badge
                                                                                 variant="outline"
-                                                                                className="text-[10px] px-1.5 py-0 font-bold tabular-nums"
+                                                                                className="px-1.5 py-0 text-[10px] font-bold tabular-nums"
                                                                                 title="Ordre de priorité de prélèvement"
                                                                             >
-                                                                                Priorité #{tf.ordre_priorite ?? 10}
+                                                                                Priorité
+                                                                                #
+                                                                                {tf.ordre_priorite ??
+                                                                                    10}
                                                                             </Badge>
                                                                         </div>
 
                                                                         {(tf.description ||
                                                                             tf.date_limite_defaut) && (
-                                                                            <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                                                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
                                                                                 {tf.date_limite_defaut && (
                                                                                     <span className="inline-flex items-center gap-1 font-medium text-slate-600">
-                                                                                        <Calendar className="w-3 h-3 text-slate-400" />
-                                                                                        Échéance :{' '}
+                                                                                        <Calendar className="h-3 w-3 text-slate-400" />
+                                                                                        Échéance
+                                                                                        :{' '}
                                                                                         {formatDate(
-                                                                                            tf.date_limite_defaut
+                                                                                            tf.date_limite_defaut,
                                                                                         )}
                                                                                     </span>
                                                                                 )}
                                                                                 {tf.description && (
-                                                                                    <span>{tf.description}</span>
+                                                                                    <span>
+                                                                                        {
+                                                                                            tf.description
+                                                                                        }
+                                                                                    </span>
                                                                                 )}
                                                                             </div>
                                                                         )}
                                                                     </div>
                                                                 </div>
 
-                                                                <div className="flex sm:flex-col items-center sm:items-end justify-between sm:justify-center gap-1.5 pl-7 sm:pl-0 shrink-0">
-                                                                    <span className="text-xs sm:text-sm font-black text-emerald-700 tabular-nums">
+                                                                <div className="flex shrink-0 items-center justify-between gap-1.5 pl-7 sm:flex-col sm:items-end sm:justify-center sm:pl-0">
+                                                                    <span className="text-xs font-black text-emerald-700 tabular-nums sm:text-sm">
                                                                         {Number(
-                                                                            tf.montant_defaut || 0
-                                                                        ).toLocaleString('fr-FR')}{' '}
+                                                                            tf.montant_defaut ||
+                                                                                0,
+                                                                        ).toLocaleString(
+                                                                            'fr-FR',
+                                                                        )}{' '}
                                                                         FCFA
                                                                     </span>
                                                                     <span
-                                                                        className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${
-                                                                            nbNivDejaLies > 0
+                                                                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                                                            nbNivDejaLies >
+                                                                            0
                                                                                 ? 'bg-emerald-100/80 text-emerald-800'
                                                                                 : 'bg-slate-100 text-slate-500'
                                                                         }`}
                                                                     >
-                                                                        {nbNivDejaLies > 0
+                                                                        {nbNivDejaLies >
+                                                                        0
                                                                             ? `Déjà sur ${nbNivDejaLies} niv.`
                                                                             : 'Non rattaché'}
                                                                     </span>
@@ -671,11 +796,11 @@ export default function PanneauAffectationNiveaux({
                 {/* ================================================================= */}
                 {/* COLONNE DROITE (5/12) : ARBORESCENCE DES NIVEAUX & VALIDATION     */}
                 {/* ================================================================= */}
-                <Card className="xl:col-span-5 xl:sticky xl:top-4 border-slate-200 shadow-xs">
-                    <CardContent className="p-4 sm:p-5 space-y-4">
-                        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <Card className="border-slate-200 shadow-xs xl:sticky xl:top-4 xl:col-span-5">
+                    <CardContent className="space-y-4 p-4 sm:p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
                             <div className="flex items-center gap-2">
-                                <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs flex items-center justify-center font-bold shrink-0">
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">
                                     2
                                 </span>
                                 <div>
@@ -683,7 +808,8 @@ export default function PanneauAffectationNiveaux({
                                         Cocher les Niveaux Cibles
                                     </h5>
                                     <p className="text-[11px] text-slate-500">
-                                        {selectedNiveauIds.length} niveau(x) coché(s) sur {niveaux.length}
+                                        {selectedNiveauIds.length} niveau(x)
+                                        coché(s) sur {niveaux.length}
                                     </p>
                                 </div>
                             </div>
@@ -691,10 +817,14 @@ export default function PanneauAffectationNiveaux({
                             {niveauxVisibles.length > 0 && (
                                 <button
                                     type="button"
-                                    onClick={() => toggleListeNiveaux(niveauxVisibles)}
-                                    className="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
+                                    onClick={() =>
+                                        toggleListeNiveaux(niveauxVisibles)
+                                    }
+                                    className="cursor-pointer text-xs font-semibold text-emerald-700 hover:underline"
                                 >
-                                    {niveauxVisibles.every((n) => selectedNiveauIds.includes(n.id))
+                                    {niveauxVisibles.every((n) =>
+                                        selectedNiveauIds.includes(n.id),
+                                    )
                                         ? 'Tout décocher'
                                         : 'Tout cocher'}
                                 </button>
@@ -704,20 +834,22 @@ export default function PanneauAffectationNiveaux({
                         {/* Recherche rapide de niveau + filtre par Cycle */}
                         <div className="space-y-2.5">
                             <div className="relative">
-                                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
                                 <Input
                                     placeholder="Filtrer un niveau ou cycle (ex: SIL, CM2, Primaire, 6ème...)"
                                     value={searchNiveau}
-                                    onChange={(e) => setSearchNiveau(e.target.value)}
-                                    className="pl-9 pr-8 h-9 text-xs"
+                                    onChange={(e) =>
+                                        setSearchNiveau(e.target.value)
+                                    }
+                                    className="h-9 pr-8 pl-9 text-xs"
                                 />
                                 {searchNiveau && (
                                     <button
                                         type="button"
                                         onClick={() => setSearchNiveau('')}
-                                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                                        className="absolute top-1/2 right-2.5 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600"
                                     >
-                                        <X className="w-3.5 h-3.5" />
+                                        <X className="h-3.5 w-3.5" />
                                     </button>
                                 )}
                             </div>
@@ -726,31 +858,39 @@ export default function PanneauAffectationNiveaux({
                                 <div className="flex flex-wrap items-center gap-1.5">
                                     <button
                                         type="button"
-                                        onClick={() => setSelectedCycleFilter('all')}
-                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                        onClick={() =>
+                                            setSelectedCycleFilter('all')
+                                        }
+                                        className={`cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                                             selectedCycleFilter === 'all'
-                                                ? 'bg-slate-900 text-white border-slate-900'
-                                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                                ? 'border-slate-900 bg-slate-900 text-white'
+                                                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
                                         }`}
                                     >
                                         Tous les cycles ({niveaux.length})
                                     </button>
                                     {tousLesGroupesNiveaux.map((grp) => {
-                                        const isActif = selectedCycleFilter === grp.cle;
+                                        const isActif =
+                                            selectedCycleFilter === grp.cle;
                                         return (
                                             <button
                                                 key={grp.cle}
                                                 type="button"
                                                 onClick={() =>
-                                                    setSelectedCycleFilter(isActif ? 'all' : grp.cle)
+                                                    setSelectedCycleFilter(
+                                                        isActif
+                                                            ? 'all'
+                                                            : grp.cle,
+                                                    )
                                                 }
-                                                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                                                className={`cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                                                     isActif
-                                                        ? 'bg-emerald-600 text-white border-emerald-600'
-                                                        : 'bg-white text-slate-600 border-slate-200 hover:border-emerald-300'
+                                                        ? 'border-emerald-600 bg-emerald-600 text-white'
+                                                        : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300'
                                                 }`}
                                             >
-                                                {grp.titre} ({grp.niveaux.length})
+                                                {grp.titre} (
+                                                {grp.niveaux.length})
                                             </button>
                                         );
                                     })}
@@ -761,8 +901,8 @@ export default function PanneauAffectationNiveaux({
                         {/* Cartes spacieuses des Cycles & Tuiles de Niveaux */}
                         <div className="space-y-3.5">
                             {groupesNiveauxAffiches.map((groupe) => {
-                                const nbCochesCycle = groupe.niveaux.filter((n) =>
-                                    selectedNiveauIds.includes(n.id)
+                                const nbCochesCycle = groupe.niveaux.filter(
+                                    (n) => selectedNiveauIds.includes(n.id),
                                 ).length;
                                 const allCycleSelected =
                                     groupe.niveaux.length > 0 &&
@@ -771,26 +911,31 @@ export default function PanneauAffectationNiveaux({
                                 return (
                                     <div
                                         key={groupe.cle}
-                                        className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3"
+                                        className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-3.5"
                                     >
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div className="flex items-center gap-2">
-                                                <Layers className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                                <Layers className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
                                                 <span className="text-xs font-bold text-slate-800">
                                                     {groupe.titre}
                                                 </span>
                                                 <Badge
                                                     variant="outline"
-                                                    className="text-[10px] px-1.5 py-0 tabular-nums"
+                                                    className="px-1.5 py-0 text-[10px] tabular-nums"
                                                 >
-                                                    {nbCochesCycle}/{groupe.niveaux.length}
+                                                    {nbCochesCycle}/
+                                                    {groupe.niveaux.length}
                                                 </Badge>
                                             </div>
 
                                             <button
                                                 type="button"
-                                                onClick={() => toggleListeNiveaux(groupe.niveaux)}
-                                                className="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer"
+                                                onClick={() =>
+                                                    toggleListeNiveaux(
+                                                        groupe.niveaux,
+                                                    )
+                                                }
+                                                className="cursor-pointer text-[11px] font-bold text-emerald-700 hover:underline"
                                             >
                                                 {allCycleSelected
                                                     ? 'Décocher ce cycle'
@@ -798,41 +943,49 @@ export default function PanneauAffectationNiveaux({
                                             </button>
                                         </div>
 
-                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                                             {groupe.niveaux.map((niv) => {
-                                                const checked = selectedNiveauIds.includes(niv.id);
+                                                const checked =
+                                                    selectedNiveauIds.includes(
+                                                        niv.id,
+                                                    );
                                                 const nbDejaLies =
-                                                    compteurDejaLieParNiveau.get(niv.id) ?? 0;
+                                                    compteurDejaLieParNiveau.get(
+                                                        niv.id,
+                                                    ) ?? 0;
 
                                                 return (
                                                     <button
                                                         key={niv.id}
                                                         type="button"
-                                                        onClick={() => toggleNiveau(niv.id)}
-                                                        className={`p-2.5 rounded-lg text-left border transition-all flex items-start gap-2 cursor-pointer ${
+                                                        onClick={() =>
+                                                            toggleNiveau(niv.id)
+                                                        }
+                                                        className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-left transition-all ${
                                                             checked
-                                                                ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                                                                : 'bg-white text-slate-800 border-slate-200 hover:border-emerald-400'
+                                                                ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                                                                : 'border-slate-200 bg-white text-slate-800 hover:border-emerald-400'
                                                         }`}
                                                     >
                                                         {checked ? (
-                                                            <CheckSquare className="w-4 h-4 shrink-0 mt-0.5" />
+                                                            <CheckSquare className="mt-0.5 h-4 w-4 shrink-0" />
                                                         ) : (
-                                                            <Square className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                                                            <Square className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
                                                         )}
                                                         <div className="min-w-0 flex-1">
-                                                            <div className="text-xs font-bold leading-tight">
+                                                            <div className="text-xs leading-tight font-bold">
                                                                 {niv.nom}
                                                             </div>
                                                             {nbDejaLies > 0 && (
                                                                 <div
-                                                                    className={`text-[10px] mt-0.5 font-medium ${
+                                                                    className={`mt-0.5 text-[10px] font-medium ${
                                                                         checked
                                                                             ? 'text-emerald-100'
                                                                             : 'text-emerald-600'
                                                                     }`}
                                                                 >
-                                                                    {selectedTypeFraisIds.length === 1
+                                                                    {selectedTypeFraisIds.length ===
+                                                                    1
                                                                         ? 'Déjà appliqué'
                                                                         : `${nbDejaLies}/${selectedTypeFraisIds.length} déjà lié(s)`}
                                                                 </div>
@@ -848,13 +1001,15 @@ export default function PanneauAffectationNiveaux({
                         </div>
 
                         {/* Option avancée repliable : Série spécifique (Second Cycle) */}
-                        <div className="pt-2 border-t border-slate-200">
+                        <div className="border-t border-slate-200 pt-2">
                             <button
                                 type="button"
-                                onClick={() => setShowSerieInput((prev) => !prev)}
-                                className="text-xs font-semibold text-slate-600 hover:text-emerald-700 flex items-center gap-1.5 cursor-pointer"
+                                onClick={() =>
+                                    setShowSerieInput((prev) => !prev)
+                                }
+                                className="flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-emerald-700"
                             >
-                                <SlidersHorizontal className="w-3.5 h-3.5" />
+                                <SlidersHorizontal className="h-3.5 w-3.5" />
                                 <span>
                                     {showSerieInput
                                         ? 'Masquer la restriction par série'
@@ -865,12 +1020,15 @@ export default function PanneauAffectationNiveaux({
                             {showSerieInput && (
                                 <div className="mt-2 space-y-1">
                                     <Label className="text-[11px] text-slate-500">
-                                        Code série (laisser vide pour appliquer à toutes les séries du niveau)
+                                        Code série (laisser vide pour appliquer
+                                        à toutes les séries du niveau)
                                     </Label>
                                     <Input
                                         placeholder="Ex: C, D, A4"
                                         value={serie}
-                                        onChange={(e) => setSerie(e.target.value)}
+                                        onChange={(e) =>
+                                            setSerie(e.target.value)
+                                        }
                                         className="h-8 text-xs"
                                     />
                                 </div>
@@ -878,26 +1036,29 @@ export default function PanneauAffectationNiveaux({
                         </div>
 
                         {/* Bloc Récapitulatif en Direct & Bouton d'Application */}
-                        <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+                        <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
                             <div className="flex items-center justify-between gap-2 text-xs">
-                                <span className="text-slate-600 font-medium">
+                                <span className="font-medium text-slate-600">
                                     Cumul des frais cochés :
                                 </span>
                                 <span className="text-sm font-black text-emerald-700 tabular-nums">
-                                    {montantUnitaireSelectionne.toLocaleString('fr-FR')} FCFA / élève
+                                    {montantUnitaireSelectionne.toLocaleString(
+                                        'fr-FR',
+                                    )}{' '}
+                                    FCFA / élève
                                 </span>
                             </div>
 
                             {/* Caractère d'exigibilité pour ce rattachement */}
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-emerald-200/80 text-xs">
+                            <div className="flex flex-col justify-between gap-2 border-t border-emerald-200/80 pt-2 text-xs sm:flex-row sm:items-center">
                                 <span className="font-semibold text-slate-700">
                                     Caractère d'exigibilité :
                                 </span>
-                                <div className="inline-flex rounded-lg border border-slate-300 p-0.5 bg-white">
+                                <div className="inline-flex rounded-lg border border-slate-300 bg-white p-0.5">
                                     <button
                                         type="button"
                                         onClick={() => setIsObligatoire(true)}
-                                        className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                                        className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${
                                             isObligatoire
                                                 ? 'bg-emerald-600 text-white shadow-2xs'
                                                 : 'text-slate-600 hover:text-slate-900'
@@ -908,7 +1069,7 @@ export default function PanneauAffectationNiveaux({
                                     <button
                                         type="button"
                                         onClick={() => setIsObligatoire(false)}
-                                        className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                                        className={`cursor-pointer rounded-md px-2.5 py-1 text-[11px] font-bold transition-colors ${
                                             !isObligatoire
                                                 ? 'bg-sky-600 text-white shadow-2xs'
                                                 : 'text-slate-600 hover:text-slate-900'
@@ -924,14 +1085,16 @@ export default function PanneauAffectationNiveaux({
                                     <span>
                                         Opération prête :{' '}
                                         <strong className="text-slate-900">
-                                            {selectedTypeFraisIds.length} frais ×{' '}
-                                            {selectedNiveauIds.length} niveau(x) = {totalCombinaisons}{' '}
+                                            {selectedTypeFraisIds.length} frais
+                                            × {selectedNiveauIds.length}{' '}
+                                            niveau(x) = {totalCombinaisons}{' '}
                                             rattachement(s)
                                         </strong>
                                     </span>
                                 ) : (
                                     <span>
-                                        Cochez au moins 1 frais à gauche et 1 niveau à droite pour activer
+                                        Cochez au moins 1 frais à gauche et 1
+                                        niveau à droite pour activer
                                         l'enregistrement.
                                     </span>
                                 )}
@@ -940,9 +1103,9 @@ export default function PanneauAffectationNiveaux({
                             <Button
                                 type="submit"
                                 disabled={submitting || totalCombinaisons === 0}
-                                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-10 font-bold flex items-center justify-center gap-2 shadow-sm"
+                                className="flex h-10 w-full items-center justify-center gap-2 bg-emerald-600 text-xs font-bold text-white shadow-sm hover:bg-emerald-700"
                             >
-                                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                                <CheckCircle2 className="h-4 w-4 shrink-0" />
                                 {submitting
                                     ? 'Application et calcul des comptes en cours...'
                                     : totalCombinaisons > 0
@@ -956,4 +1119,3 @@ export default function PanneauAffectationNiveaux({
         </form>
     );
 }
-

@@ -22,7 +22,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $observations Observations éventuelles
  * @property Carbon $created_at
  * @property Carbon $updated_at
- *
  * @property-read CompteFinancierEleve $compteFinancier
  * @property-read FraisScolaire $fraisScolaire
  */
@@ -81,4 +80,3 @@ class SouscriptionFraisOptionnel extends Model
         return $this->belongsTo(FraisScolaire::class, 'frais_scolaire_id');
     }
 }
-

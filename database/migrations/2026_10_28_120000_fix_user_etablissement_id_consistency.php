@@ -18,8 +18,6 @@ return new class extends Migration
 {
     /**
      * Exécute les migrations pour synchroniser et corriger les identifiants d'établissement orphelins.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -67,8 +65,6 @@ return new class extends Migration
 
     /**
      * Annule les modifications apportées par la migration.
-     *
-     * @return void
      */
     public function down(): void
     {

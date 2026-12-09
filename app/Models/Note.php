@@ -57,8 +57,6 @@ class Note extends Model
 
     /**
      * Mutateur pour l'alias competence pointant sur competence_evaluee.
-     *
-     * @param  string|null  $value
      */
     public function setCompetenceAttribute(?string $value): void
     {

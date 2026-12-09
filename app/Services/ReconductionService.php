@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Service de Reconduction & Duplication Annuelle (Aurore §3.16 & Gesco V1.1).
- * 
+ *
  * Permet à l'administration de cloner en un clic la configuration pédagogique,
  * structurelle et financière d'une année scolaire précédente vers une nouvelle année scolaire.
  */
@@ -24,11 +24,12 @@ class ReconductionService
     /**
      * Exécute la duplication de la configuration d'une année scolaire source vers une année cible.
      *
-     * @param int $sourceAnneeId Identifiant de l'année scolaire d'origine
-     * @param int $cibleAnneeId Identifiant de la nouvelle année scolaire cible
-     * @param array $options Options sélectionnées (periodes, frais_scolaires, modeles_echeances, bourses, attributions)
-     * @param int $etablissementId Identifiant du campus / établissement
+     * @param  int  $sourceAnneeId  Identifiant de l'année scolaire d'origine
+     * @param  int  $cibleAnneeId  Identifiant de la nouvelle année scolaire cible
+     * @param  array  $options  Options sélectionnées (periodes, frais_scolaires, modeles_echeances, bourses, attributions)
+     * @param  int  $etablissementId  Identifiant du campus / établissement
      * @return array Résumé des éléments clonés
+     *
      * @throws Exception En cas d'erreur de transaction
      */
     public function dupliquerConfiguration(
@@ -51,7 +52,7 @@ class ReconductionService
             ];
 
             // 1. Duplication des Périodes & Séquences/Évaluations
-            if (!empty($options['periodes'])) {
+            if (! empty($options['periodes'])) {
                 $periodesSource = Periode::with('evaluations')
                     ->where('annee_scolaire_id', $source->id)
                     ->where(function ($q) use ($etablissementId) {
@@ -68,7 +69,7 @@ class ReconductionService
                         ->first();
 
                     $targetPeriode = $existing;
-                    if (!$existing) {
+                    if (! $existing) {
                         $targetPeriode = Periode::create([
                             'etablissement_id' => $perSource->etablissement_id,
                             'annee_scolaire_id' => $cible->id,
@@ -89,7 +90,7 @@ class ReconductionService
                             ->where('code', $evalSource->code)
                             ->first();
 
-                        if (!$existingEval) {
+                        if (! $existingEval) {
                             Evaluation::create([
                                 'periode_id' => $targetPeriode->id,
                                 'code' => $evalSource->code,
@@ -106,7 +107,7 @@ class ReconductionService
             }
 
             // 2. Duplication des Frais Scolaires (Tarifs par niveau et tranches)
-            if (!empty($options['frais_scolaires'])) {
+            if (! empty($options['frais_scolaires'])) {
                 $fraisSource = FraisScolaire::where('annee_scolaire_id', $source->id)
                     ->where('etablissement_id', $etablissementId)
                     ->get();
@@ -119,7 +120,7 @@ class ReconductionService
                         ->where('tranche_numero', $fs->tranche_numero)
                         ->exists();
 
-                    if (!$exists) {
+                    if (! $exists) {
                         FraisScolaire::create([
                             'annee_scolaire_id' => $cible->id,
                             'etablissement_id' => $etablissementId,
@@ -137,7 +138,7 @@ class ReconductionService
             }
 
             // 3. Duplication des Modèles d'Échéances & Tranches
-            if (!empty($options['modeles_echeances'])) {
+            if (! empty($options['modeles_echeances'])) {
                 $modelesSource = ModeleEcheance::with('tranches')
                     ->where('annee_scolaire_id', $source->id)
                     ->where('etablissement_id', $etablissementId)
@@ -149,7 +150,7 @@ class ReconductionService
                         ->where('code', $mod->code)
                         ->first();
 
-                    if (!$exists) {
+                    if (! $exists) {
                         $nouveauModele = ModeleEcheance::create([
                             'etablissement_id' => $etablissementId,
                             'annee_scolaire_id' => $cible->id,
@@ -177,7 +178,7 @@ class ReconductionService
             }
 
             // 4. Duplication des Modèles de Bourses & Remises
-            if (!empty($options['bourses_remises'])) {
+            if (! empty($options['bourses_remises'])) {
                 $boursesSource = BourseRemise::where('annee_scolaire_id', $source->id)
                     ->where('etablissement_id', $etablissementId)
                     ->get();
@@ -188,7 +189,7 @@ class ReconductionService
                         ->where('code', $br->code)
                         ->exists();
 
-                    if (!$exists) {
+                    if (! $exists) {
                         BourseRemise::create([
                             'etablissement_id' => $etablissementId,
                             'annee_scolaire_id' => $cible->id,
@@ -208,9 +209,9 @@ class ReconductionService
             }
 
             // 5. Duplication des Attributions (Affectations Enseignants -> Classes -> Matières)
-            if (!empty($options['attributions'])) {
+            if (! empty($options['attributions'])) {
                 $attributionsSource = Attribution::where('annee_scolaire_id', $source->id)
-                    ->whereHas('classe', fn($q) => $q->where('etablissement_id', $etablissementId))
+                    ->whereHas('classe', fn ($q) => $q->where('etablissement_id', $etablissementId))
                     ->where('is_active', true)
                     ->get();
 
@@ -220,7 +221,7 @@ class ReconductionService
                         ->where('matiere_id', $attr->matiere_id)
                         ->exists();
 
-                    if (!$exists) {
+                    if (! $exists) {
                         Attribution::create([
                             'annee_scolaire_id' => $cible->id,
                             'personnel_id' => $attr->personnel_id,

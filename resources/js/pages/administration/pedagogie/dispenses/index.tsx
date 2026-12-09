@@ -44,9 +44,18 @@ import {
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
 import { formatDate, formatDateForInput } from '@/lib/utils';
-import type { DispenseItem, DispenseStats, TypeDispense, StatutDispense } from '@/types/dispense';
+import type {
+    DispenseItem,
+    DispenseStats,
+    TypeDispense,
+    StatutDispense,
+} from '@/types/dispense';
 import type { MatiereRef, PeriodeRef } from '@/types/pedagogie';
-import type { Inscription, EtablissementRef, AnneeScolaireRef } from '@/types/eleve';
+import type {
+    Inscription,
+    EtablissementRef,
+    AnneeScolaireRef,
+} from '@/types/eleve';
 
 /**
  * Propriétés passées par le contrôleur DispenseEleveController.
@@ -94,17 +103,28 @@ export default function DispensesIndex({
 }: DispensesPageProps) {
     // États de filtrage
     const [selectedEtab, _setSelectedEtab] = useState<number>(selectedEtabId);
-    const [selectedAnnee, _setSelectedAnnee] = useState<number>(selectedAnneeId);
-    const [selectedClasse, setSelectedClasse] = useState<string>(filters.classe_id || '');
-    const [selectedMatiere, setSelectedMatiere] = useState<string>(filters.matiere_id || '');
-    const [selectedType, setSelectedType] = useState<string>(filters.type_dispense || '');
-    const [selectedStatut, setSelectedStatut] = useState<string>(filters.statut || '');
+    const [selectedAnnee, _setSelectedAnnee] =
+        useState<number>(selectedAnneeId);
+    const [selectedClasse, setSelectedClasse] = useState<string>(
+        filters.classe_id || '',
+    );
+    const [selectedMatiere, setSelectedMatiere] = useState<string>(
+        filters.matiere_id || '',
+    );
+    const [selectedType, setSelectedType] = useState<string>(
+        filters.type_dispense || '',
+    );
+    const [selectedStatut, setSelectedStatut] = useState<string>(
+        filters.statut || '',
+    );
     const [searchTerm, setSearchTerm] = useState<string>(filters.search || '');
 
     // États des dialogues
     const [isCreateOpen, setIsCreateOpen] = useState<boolean>(false);
     const [isEditOpen, setIsEditOpen] = useState<boolean>(false);
-    const [editingDispense, setEditingDispense] = useState<DispenseItem | null>(null);
+    const [editingDispense, setEditingDispense] = useState<DispenseItem | null>(
+        null,
+    );
 
     // Formulaire de création
     const [formData, setFormData] = useState({
@@ -137,7 +157,10 @@ export default function DispensesIndex({
 
     // Liste des classes de l'établissement sélectionné
     const currentEtab = useMemo(() => {
-        return etablissements.find((e) => e.id === selectedEtab) || etablissements[0];
+        return (
+            etablissements.find((e) => e.id === selectedEtab) ||
+            etablissements[0]
+        );
     }, [etablissements, selectedEtab]);
 
     const allClasses = useMemo(() => {
@@ -172,7 +195,7 @@ export default function DispensesIndex({
             {
                 preserveState: true,
                 preserveScroll: true,
-            }
+            },
         );
     };
 
@@ -182,11 +205,15 @@ export default function DispensesIndex({
     const handleCreateDispense = (e: React.FormEvent) => {
         e.preventDefault();
         if (!formData.inscription_id) {
-            toast.error('Veuillez sélectionner un élève concerné.', { position: 'top-right' });
+            toast.error('Veuillez sélectionner un élève concerné.', {
+                position: 'top-right',
+            });
             return;
         }
         if (!formData.matiere_id) {
-            toast.error('Veuillez sélectionner une matière.', { position: 'top-right' });
+            toast.error('Veuillez sélectionner une matière.', {
+                position: 'top-right',
+            });
             return;
         }
         router.post(
@@ -222,16 +249,23 @@ export default function DispensesIndex({
                         neutraliser_coefficient: true,
                         statut: 'validee',
                     });
-                    toast.success('Dispense officielle enregistrée avec succès.', {
-                        position: 'top-right',
-                    });
+                    toast.success(
+                        'Dispense officielle enregistrée avec succès.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
                 },
                 onError: (errs) => {
-                    toast.error(Object.values(errs)[0] || 'Erreur lors de l’enregistrement.', {
-                        position: 'top-right',
-                    });
+                    toast.error(
+                        Object.values(errs)[0] ||
+                            'Erreur lors de l’enregistrement.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
                 },
-            }
+            },
         );
     };
 
@@ -265,11 +299,15 @@ export default function DispensesIndex({
                     });
                 },
                 onError: (errs) => {
-                    toast.error(Object.values(errs)[0] || 'Erreur lors de la mise à jour.', {
-                        position: 'top-right',
-                    });
+                    toast.error(
+                        Object.values(errs)[0] ||
+                            'Erreur lors de la mise à jour.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
                 },
-            }
+            },
         );
     };
 
@@ -277,7 +315,12 @@ export default function DispensesIndex({
      * Supprime une dispense officielle.
      */
     const handleDeleteDispense = (disp: DispenseItem) => {
-        if (!confirm(`Supprimer la dispense pour ${disp.eleve.nom} ${disp.eleve.prenom} (${disp.matiere.nom}) ?`)) return;
+        if (
+            !confirm(
+                `Supprimer la dispense pour ${disp.eleve.nom} ${disp.eleve.prenom} (${disp.matiere.nom}) ?`,
+            )
+        )
+            return;
 
         router.delete(`/administration/pedagogie/dispenses/${disp.id}`, {
             onSuccess: () => {
@@ -291,16 +334,23 @@ export default function DispensesIndex({
     /**
      * Change rapidement le statut d'une dispense (valider, rejeter).
      */
-    const handleToggleStatut = (disp: DispenseItem, newStatut: StatutDispense) => {
-        router.patch(`/administration/pedagogie/dispenses/${disp.id}/statut`, {
-            statut: newStatut,
-        }, {
-            onSuccess: () => {
-                toast.success(`Statut mis à jour : ${newStatut}.`, {
-                    position: 'top-right',
-                });
+    const handleToggleStatut = (
+        disp: DispenseItem,
+        newStatut: StatutDispense,
+    ) => {
+        router.patch(
+            `/administration/pedagogie/dispenses/${disp.id}/statut`,
+            {
+                statut: newStatut,
             },
-        });
+            {
+                onSuccess: () => {
+                    toast.success(`Statut mis à jour : ${newStatut}.`, {
+                        position: 'top-right',
+                    });
+                },
+            },
+        );
     };
 
     // Configuration TanStack Table
@@ -313,14 +363,20 @@ export default function DispensesIndex({
                 header: 'Élève & Classe',
                 cell: ({ row }) => (
                     <div>
-                        <div className="font-semibold text-foreground text-sm">
+                        <div className="text-foreground text-sm font-semibold">
                             {row.original.eleve.nom} {row.original.eleve.prenom}
                         </div>
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-0.5">
-                            <span className="font-mono">{row.original.eleve.matricule}</span>
+                        <div className="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-xs">
+                            <span className="font-mono">
+                                {row.original.eleve.matricule}
+                            </span>
                             <span>•</span>
-                            <Badge variant="outline" className="text-[11px] h-4 px-1.5 border-indigo-200 bg-indigo-50/50 text-indigo-700">
-                                {row.original.inscription?.classe?.nom || 'Classe'}
+                            <Badge
+                                variant="outline"
+                                className="h-4 border-indigo-200 bg-indigo-50/50 px-1.5 text-[11px] text-indigo-700"
+                            >
+                                {row.original.inscription?.classe?.nom ||
+                                    'Classe'}
                             </Badge>
                         </div>
                     </div>
@@ -331,10 +387,14 @@ export default function DispensesIndex({
                 header: 'Matière Dispensée',
                 cell: ({ row }) => (
                     <div>
-                        <span className="font-semibold text-sm text-foreground">{row.original.matiere?.nom}</span>
-                        <span className="ml-1 text-xs text-muted-foreground font-mono">({row.original.matiere?.code})</span>
+                        <span className="text-foreground text-sm font-semibold">
+                            {row.original.matiere?.nom}
+                        </span>
+                        <span className="text-muted-foreground ml-1 font-mono text-xs">
+                            ({row.original.matiere?.code})
+                        </span>
                         {row.original.neutraliser_coefficient && (
-                            <div className="text-[11px] font-semibold text-emerald-600 mt-0.5">
+                            <div className="mt-0.5 text-[11px] font-semibold text-emerald-600">
                                 Coef. Neutralisé (0)
                             </div>
                         )}
@@ -350,13 +410,15 @@ export default function DispensesIndex({
                             variant="secondary"
                             className={
                                 row.original.type_dispense === 'medicale'
-                                    ? 'bg-sky-100 text-sky-800 border-sky-300'
-                                    : 'bg-amber-100 text-amber-800 border-amber-300'
+                                    ? 'border-sky-300 bg-sky-100 text-sky-800'
+                                    : 'border-amber-300 bg-amber-100 text-amber-800'
                             }
                         >
-                            {row.original.type_dispense === 'medicale' ? 'Médicale / EPS' : ucfirst(row.original.type_dispense)}
+                            {row.original.type_dispense === 'medicale'
+                                ? 'Médicale / EPS'
+                                : ucfirst(row.original.type_dispense)}
                         </Badge>
-                        <p className="text-xs text-foreground mt-1 line-clamp-2 leading-relaxed">
+                        <p className="text-foreground mt-1 line-clamp-2 text-xs leading-relaxed">
                             {row.original.motif}
                         </p>
                     </div>
@@ -367,11 +429,12 @@ export default function DispensesIndex({
                 header: 'Certificat / Médecin',
                 cell: ({ row }) => (
                     <div className="text-xs">
-                        <div className="font-mono font-medium text-foreground">
-                            {row.original.reference_certificat || 'Sans référence'}
+                        <div className="text-foreground font-mono font-medium">
+                            {row.original.reference_certificat ||
+                                'Sans référence'}
                         </div>
                         {row.original.medecin_ou_autorite && (
-                            <div className="text-muted-foreground text-[11px] mt-0.5">
+                            <div className="text-muted-foreground mt-0.5 text-[11px]">
                                 {row.original.medecin_ou_autorite}
                             </div>
                         )}
@@ -383,12 +446,15 @@ export default function DispensesIndex({
                 header: 'Validité',
                 cell: ({ row }) => (
                     <div className="text-xs">
-                        <div className="font-medium text-foreground">
-                            {row.original.periode?.nom || 'Toute l\'année'}
+                        <div className="text-foreground font-medium">
+                            {row.original.periode?.nom || "Toute l'année"}
                         </div>
                         {row.original.date_debut && (
-                            <div className="text-[11px] text-muted-foreground mt-0.5">
-                                Du {formatDate(row.original.date_debut)} {row.original.date_fin ? `au ${formatDate(row.original.date_fin)}` : ''}
+                            <div className="text-muted-foreground mt-0.5 text-[11px]">
+                                Du {formatDate(row.original.date_debut)}{' '}
+                                {row.original.date_fin
+                                    ? `au ${formatDate(row.original.date_fin)}`
+                                    : ''}
                             </div>
                         )}
                     </div>
@@ -401,30 +467,30 @@ export default function DispensesIndex({
                     const st = row.original.statut;
                     if (st === 'validee') {
                         return (
-                            <Badge className="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs">
-                                <CheckCircle2 className="size-3 mr-1" />
+                            <Badge className="border border-emerald-300 bg-emerald-100 text-xs text-emerald-800">
+                                <CheckCircle2 className="mr-1 size-3" />
                                 Validée
                             </Badge>
                         );
                     }
                     if (st === 'en_attente') {
                         return (
-                            <Badge className="bg-amber-100 text-amber-800 border border-amber-300 text-xs">
-                                <Clock className="size-3 mr-1" />
+                            <Badge className="border border-amber-300 bg-amber-100 text-xs text-amber-800">
+                                <Clock className="mr-1 size-3" />
                                 En attente
                             </Badge>
                         );
                     }
                     if (st === 'rejetee') {
                         return (
-                            <Badge className="bg-rose-100 text-rose-800 border border-rose-300 text-xs">
-                                <XCircle className="size-3 mr-1" />
+                            <Badge className="border border-rose-300 bg-rose-100 text-xs text-rose-800">
+                                <XCircle className="mr-1 size-3" />
                                 Rejetée
                             </Badge>
                         );
                     }
                     return (
-                        <Badge className="bg-gray-100 text-gray-700 text-xs">
+                        <Badge className="bg-gray-100 text-xs text-gray-700">
                             Expirée
                         </Badge>
                     );
@@ -439,8 +505,10 @@ export default function DispensesIndex({
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                className="size-7 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
-                                onClick={() => handleToggleStatut(row.original, 'validee')}
+                                className="size-7 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
+                                onClick={() =>
+                                    handleToggleStatut(row.original, 'validee')
+                                }
                                 title="Valider la dispense"
                             >
                                 <Check className="size-3.5" />
@@ -449,19 +517,28 @@ export default function DispensesIndex({
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="size-7 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            className="size-7 text-blue-600 hover:bg-blue-50 hover:text-blue-700"
                             onClick={() => {
                                 setEditingDispense(row.original);
                                 setEditFormData({
                                     matiere_id: String(row.original.matiere_id),
-                                    periode_id: row.original.periode_id ? String(row.original.periode_id) : '',
+                                    periode_id: row.original.periode_id
+                                        ? String(row.original.periode_id)
+                                        : '',
                                     type_dispense: row.original.type_dispense,
                                     motif: row.original.motif,
-                                    reference_certificat: row.original.reference_certificat || '',
-                                    medecin_ou_autorite: row.original.medecin_ou_autorite || '',
-                                    date_debut: formatDateForInput(row.original.date_debut),
-                                    date_fin: formatDateForInput(row.original.date_fin),
-                                    neutraliser_coefficient: row.original.neutraliser_coefficient,
+                                    reference_certificat:
+                                        row.original.reference_certificat || '',
+                                    medecin_ou_autorite:
+                                        row.original.medecin_ou_autorite || '',
+                                    date_debut: formatDateForInput(
+                                        row.original.date_debut,
+                                    ),
+                                    date_fin: formatDateForInput(
+                                        row.original.date_fin,
+                                    ),
+                                    neutraliser_coefficient:
+                                        row.original.neutraliser_coefficient,
                                     statut: row.original.statut,
                                 });
                                 setIsEditOpen(true);
@@ -473,7 +550,7 @@ export default function DispensesIndex({
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="size-7 text-rose-600 hover:text-rose-700 hover:bg-rose-50"
+                            className="size-7 text-rose-600 hover:bg-rose-50 hover:text-rose-700"
                             onClick={() => handleDeleteDispense(row.original)}
                             title="Supprimer"
                         >
@@ -483,7 +560,7 @@ export default function DispensesIndex({
                 ),
             },
         ],
-        []
+        [],
     );
 
     const table = useReactTable({
@@ -520,49 +597,68 @@ export default function DispensesIndex({
             <Head title="Dérogations & Dispenses Officielles (EPS & Médicales)" />
 
             {/* Conteneur principal responsive sans débordement horizontal */}
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8 min-w-0 w-full">
+            <div className="flex h-full w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 {/* En-tête de page & navigation */}
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                            <Button variant="ghost" size="sm" asChild className="h-8 px-2 gap-1.5 text-xs text-muted-foreground hover:text-foreground">
+                        <div className="mb-1 flex items-center gap-2">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                asChild
+                                className="text-muted-foreground hover:text-foreground h-8 gap-1.5 px-2 text-xs"
+                            >
                                 <Link href="/administration/notes">
                                     <ArrowLeft className="size-3.5 shrink-0" />
                                     Retour aux Évaluations & Bulletins
                                 </Link>
                             </Button>
                         </div>
-                        <div className="flex items-start sm:items-center gap-2.5">
-                            <div className="p-2.5 shrink-0 rounded-xl bg-linear-to-br from-teal-600 to-emerald-700 text-white shadow-md shadow-teal-500/20">
+                        <div className="flex items-start gap-2.5 sm:items-center">
+                            <div className="shrink-0 rounded-xl bg-linear-to-br from-teal-600 to-emerald-700 p-2.5 text-white shadow-md shadow-teal-500/20">
                                 <HeartPulse className="size-6" />
                             </div>
                             <div className="min-w-0">
-                                <h1 className="text-xl sm:text-3xl font-bold tracking-tight text-foreground">
+                                <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-3xl">
                                     Dérogations & Dispenses Officielles
                                 </h1>
-                                <p className="text-xs sm:text-sm text-muted-foreground">
-                                    Dispenses d'Éducation Physique et Sportive (EPS), inaptitudes médicales et neutralisation automatique des coefficients.
+                                <p className="text-muted-foreground text-xs sm:text-sm">
+                                    Dispenses d'Éducation Physique et Sportive
+                                    (EPS), inaptitudes médicales et
+                                    neutralisation automatique des coefficients.
                                 </p>
                             </div>
                         </div>
                     </div>
 
                     {/* Actions principales */}
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex flex-wrap items-center gap-2">
                         <Button
                             variant="outline"
                             onClick={handlePrintPv}
-                            className="gap-2 h-9 text-xs font-semibold border-teal-300 text-teal-700 hover:bg-teal-50"
+                            className="h-9 gap-2 border-teal-300 text-xs font-semibold text-teal-700 hover:bg-teal-50"
                         >
                             <Printer className="size-3.5 shrink-0" />
                             Imprimer PV Officiel (PDF)
                         </Button>
                         <Button
                             onClick={() => {
-                                const firstEps = matieres.find((m) => m.code.includes('EPS') || m.nom.toLowerCase().includes('physique'));
+                                const firstEps = matieres.find(
+                                    (m) =>
+                                        m.code.includes('EPS') ||
+                                        m.nom
+                                            .toLowerCase()
+                                            .includes('physique'),
+                                );
                                 setFormData({
-                                    inscription_id: inscriptions[0]?.id ? String(inscriptions[0].id) : '',
-                                    matiere_id: firstEps?.id ? String(firstEps.id) : (matieres[0]?.id ? String(matieres[0].id) : ''),
+                                    inscription_id: inscriptions[0]?.id
+                                        ? String(inscriptions[0].id)
+                                        : '',
+                                    matiere_id: firstEps?.id
+                                        ? String(firstEps.id)
+                                        : matieres[0]?.id
+                                          ? String(matieres[0].id)
+                                          : '',
                                     periode_id: '',
                                     type_dispense: 'medicale',
                                     motif: 'Inaptitude physique temporaire certifiée par médecin',
@@ -575,7 +671,7 @@ export default function DispensesIndex({
                                 });
                                 setIsCreateOpen(true);
                             }}
-                            className="gap-2 h-9 text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white shadow-sm"
+                            className="h-9 gap-2 bg-teal-600 text-xs font-semibold text-white shadow-sm hover:bg-teal-700"
                         >
                             <Plus className="size-4 shrink-0" />
                             Enregistrer une Dispense
@@ -584,50 +680,66 @@ export default function DispensesIndex({
                 </div>
 
                 {/* Cartes KPI adaptatives (1 col sur 320px, 2 cols dès 420px, 4 cols sur laptop) */}
-                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-4">
                     <Card className="border-border/60 shadow-sm">
-                        <CardContent className="p-4 flex items-center justify-between gap-2">
+                        <CardContent className="flex items-center justify-between gap-2 p-4">
                             <div className="min-w-0">
-                                <p className="text-xs font-medium text-muted-foreground truncate">Total Dispenses</p>
-                                <h3 className="text-2xl font-bold tracking-tight text-foreground mt-0.5 tabular-nums">{stats.total_dispenses}</h3>
+                                <p className="text-muted-foreground truncate text-xs font-medium">
+                                    Total Dispenses
+                                </p>
+                                <h3 className="text-foreground mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
+                                    {stats.total_dispenses}
+                                </h3>
                             </div>
-                            <div className="p-2.5 shrink-0 rounded-lg bg-teal-100 text-teal-700">
+                            <div className="shrink-0 rounded-lg bg-teal-100 p-2.5 text-teal-700">
                                 <FileText className="size-5" />
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-border/60 shadow-sm">
-                        <CardContent className="p-4 flex items-center justify-between gap-2">
+                        <CardContent className="flex items-center justify-between gap-2 p-4">
                             <div className="min-w-0">
-                                <p className="text-xs font-medium text-muted-foreground truncate">Dispenses EPS (Sport)</p>
-                                <h3 className="text-2xl font-bold tracking-tight text-foreground mt-0.5 tabular-nums">{stats.total_eps}</h3>
+                                <p className="text-muted-foreground truncate text-xs font-medium">
+                                    Dispenses EPS (Sport)
+                                </p>
+                                <h3 className="text-foreground mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
+                                    {stats.total_eps}
+                                </h3>
                             </div>
-                            <div className="p-2.5 shrink-0 rounded-lg bg-sky-100 text-sky-700">
+                            <div className="shrink-0 rounded-lg bg-sky-100 p-2.5 text-sky-700">
                                 <Activity className="size-5" />
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-border/60 shadow-sm">
-                        <CardContent className="p-4 flex items-center justify-between gap-2">
+                        <CardContent className="flex items-center justify-between gap-2 p-4">
                             <div className="min-w-0">
-                                <p className="text-xs font-medium text-muted-foreground truncate">Dispenses Validées</p>
-                                <h3 className="text-2xl font-bold tracking-tight text-foreground mt-0.5 tabular-nums">{stats.total_validees}</h3>
+                                <p className="text-muted-foreground truncate text-xs font-medium">
+                                    Dispenses Validées
+                                </p>
+                                <h3 className="text-foreground mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
+                                    {stats.total_validees}
+                                </h3>
                             </div>
-                            <div className="p-2.5 shrink-0 rounded-lg bg-emerald-100 text-emerald-700">
+                            <div className="shrink-0 rounded-lg bg-emerald-100 p-2.5 text-emerald-700">
                                 <CheckCircle2 className="size-5" />
                             </div>
                         </CardContent>
                     </Card>
 
                     <Card className="border-border/60 shadow-sm">
-                        <CardContent className="p-4 flex items-center justify-between gap-2">
+                        <CardContent className="flex items-center justify-between gap-2 p-4">
                             <div className="min-w-0">
-                                <p className="text-xs font-medium text-muted-foreground truncate">En Attente de Visa</p>
-                                <h3 className="text-2xl font-bold tracking-tight text-foreground mt-0.5 tabular-nums">{stats.total_en_attente}</h3>
+                                <p className="text-muted-foreground truncate text-xs font-medium">
+                                    En Attente de Visa
+                                </p>
+                                <h3 className="text-foreground mt-0.5 text-2xl font-bold tracking-tight tabular-nums">
+                                    {stats.total_en_attente}
+                                </h3>
                             </div>
-                            <div className="p-2.5 shrink-0 rounded-lg bg-amber-100 text-amber-700">
+                            <div className="shrink-0 rounded-lg bg-amber-100 p-2.5 text-amber-700">
                                 <Clock className="size-5" />
                             </div>
                         </CardContent>
@@ -637,13 +749,18 @@ export default function DispensesIndex({
                 {/* Filtres de recherche */}
                 <Card className="border-border/60 shadow-sm">
                     <CardContent className="p-4 sm:p-5">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
                             {/* Classe */}
                             <div className="min-w-0">
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Classe</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Classe
+                                </label>
                                 <SearchableSelect
                                     options={[
-                                        { value: '', label: 'Toutes les classes' },
+                                        {
+                                            value: '',
+                                            label: 'Toutes les classes',
+                                        },
                                         ...allClasses.map((c) => ({
                                             value: String(c.id),
                                             label: c.nom,
@@ -663,10 +780,15 @@ export default function DispensesIndex({
 
                             {/* Matière */}
                             <div className="min-w-0">
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Matière</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Matière
+                                </label>
                                 <SearchableSelect
                                     options={[
-                                        { value: '', label: 'Toutes les matières' },
+                                        {
+                                            value: '',
+                                            label: 'Toutes les matières',
+                                        },
                                         ...matieres.map((m) => ({
                                             value: String(m.id),
                                             label: m.nom,
@@ -687,37 +809,55 @@ export default function DispensesIndex({
 
                             {/* Type */}
                             <div className="min-w-0">
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Type de dispense</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Type de dispense
+                                </label>
                                 <select
                                     value={selectedType}
                                     onChange={(e) => {
                                         setSelectedType(e.target.value);
-                                        handleFilterChange({ type_dispense: e.target.value });
+                                        handleFilterChange({
+                                            type_dispense: e.target.value,
+                                        });
                                     }}
-                                    className="w-full h-9 px-3 rounded-md border border-input bg-background text-xs focus:ring-1 focus:ring-ring"
+                                    className="border-input bg-background focus:ring-ring h-9 w-full rounded-md border px-3 text-xs focus:ring-1"
                                 >
                                     <option value="">Tous les types</option>
-                                    <option value="medicale">Médicale (Inaptitude EPS)</option>
-                                    <option value="administrative">Administrative</option>
-                                    <option value="handicap">Handicap permanent</option>
-                                    <option value="derogation_special">Dérogation spéciale</option>
+                                    <option value="medicale">
+                                        Médicale (Inaptitude EPS)
+                                    </option>
+                                    <option value="administrative">
+                                        Administrative
+                                    </option>
+                                    <option value="handicap">
+                                        Handicap permanent
+                                    </option>
+                                    <option value="derogation_special">
+                                        Dérogation spéciale
+                                    </option>
                                 </select>
                             </div>
 
                             {/* Statut */}
                             <div className="min-w-0">
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Statut</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Statut
+                                </label>
                                 <select
                                     value={selectedStatut}
                                     onChange={(e) => {
                                         setSelectedStatut(e.target.value);
-                                        handleFilterChange({ statut: e.target.value });
+                                        handleFilterChange({
+                                            statut: e.target.value,
+                                        });
                                     }}
-                                    className="w-full h-9 px-3 rounded-md border border-input bg-background text-xs focus:ring-1 focus:ring-ring"
+                                    className="border-input bg-background focus:ring-ring h-9 w-full rounded-md border px-3 text-xs focus:ring-1"
                                 >
                                     <option value="">Tous les statuts</option>
                                     <option value="validee">Validée</option>
-                                    <option value="en_attente">En attente</option>
+                                    <option value="en_attente">
+                                        En attente
+                                    </option>
                                     <option value="rejetee">Rejetée</option>
                                     <option value="expiree">Expirée</option>
                                 </select>
@@ -725,19 +865,25 @@ export default function DispensesIndex({
 
                             {/* Recherche textuelle */}
                             <div className="min-w-0">
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Recherche</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Recherche
+                                </label>
                                 <div className="relative">
-                                    <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+                                    <Search className="text-muted-foreground absolute top-2.5 left-2.5 size-4" />
                                     <Input
                                         placeholder="Élève, matricule, certificat..."
                                         value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
+                                        onChange={(e) =>
+                                            setSearchTerm(e.target.value)
+                                        }
                                         onKeyDown={(e) => {
                                             if (e.key === 'Enter') {
-                                                handleFilterChange({ search: searchTerm });
+                                                handleFilterChange({
+                                                    search: searchTerm,
+                                                });
                                             }
                                         }}
-                                        className="pl-8 h-9 text-xs"
+                                        className="h-9 pl-8 text-xs"
                                     />
                                 </div>
                             </div>
@@ -746,40 +892,74 @@ export default function DispensesIndex({
                 </Card>
 
                 {/* Tableau TanStack Table avec défilement horizontal sécurisé sur mobile */}
-                <Card className="border-border/60 shadow-sm overflow-hidden min-w-0">
+                <Card className="border-border/60 min-w-0 overflow-hidden shadow-sm">
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-205 text-left border-collapse text-sm">
+                        <table className="w-full min-w-205 border-collapse text-left text-sm">
                             <thead>
                                 {table.getHeaderGroups().map((headerGroup) => (
-                                    <tr key={headerGroup.id} className="border-b bg-muted/40 text-muted-foreground text-xs font-semibold">
+                                    <tr
+                                        key={headerGroup.id}
+                                        className="bg-muted/40 text-muted-foreground border-b text-xs font-semibold"
+                                    >
                                         {headerGroup.headers.map((header) => (
-                                            <th key={header.id} className="p-3.5">
+                                            <th
+                                                key={header.id}
+                                                className="p-3.5"
+                                            >
                                                 {header.isPlaceholder
                                                     ? null
-                                                    : flexRender(header.column.columnDef.header, header.getContext())}
+                                                    : flexRender(
+                                                          header.column
+                                                              .columnDef.header,
+                                                          header.getContext(),
+                                                      )}
                                             </th>
                                         ))}
                                     </tr>
                                 ))}
                             </thead>
-                            <tbody className="divide-y divide-border/50">
+                            <tbody className="divide-border/50 divide-y">
                                 {table.getRowModel().rows.length > 0 ? (
                                     table.getRowModel().rows.map((row) => (
-                                        <tr key={row.id} className="hover:bg-muted/30 transition-colors">
-                                            {row.getVisibleCells().map((cell) => (
-                                                <td key={cell.id} className="p-3.5">
-                                                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                                                </td>
-                                            ))}
+                                        <tr
+                                            key={row.id}
+                                            className="hover:bg-muted/30 transition-colors"
+                                        >
+                                            {row
+                                                .getVisibleCells()
+                                                .map((cell) => (
+                                                    <td
+                                                        key={cell.id}
+                                                        className="p-3.5"
+                                                    >
+                                                        {flexRender(
+                                                            cell.column
+                                                                .columnDef.cell,
+                                                            cell.getContext(),
+                                                        )}
+                                                    </td>
+                                                ))}
                                         </tr>
                                     ))
                                 ) : (
                                     <tr>
-                                        <td colSpan={columns.length} className="text-center py-12 text-muted-foreground">
+                                        <td
+                                            colSpan={columns.length}
+                                            className="text-muted-foreground py-12 text-center"
+                                        >
                                             <div className="flex flex-col items-center justify-center gap-2">
-                                                <HeartPulse className="size-8 text-muted-foreground/40" />
-                                                <p className="text-sm font-medium">Aucune dispense officielle enregistrée pour cette sélection.</p>
-                                                <p className="text-xs">Cliquez sur « Enregistrer une Dispense » pour ajouter une inaptitude médicale ou dérogation.</p>
+                                                <HeartPulse className="text-muted-foreground/40 size-8" />
+                                                <p className="text-sm font-medium">
+                                                    Aucune dispense officielle
+                                                    enregistrée pour cette
+                                                    sélection.
+                                                </p>
+                                                <p className="text-xs">
+                                                    Cliquez sur « Enregistrer
+                                                    une Dispense » pour ajouter
+                                                    une inaptitude médicale ou
+                                                    dérogation.
+                                                </p>
                                             </div>
                                         </td>
                                     </tr>
@@ -790,9 +970,11 @@ export default function DispensesIndex({
 
                     {/* Pagination TanStack Table responsive */}
                     {table.getPageCount() > 1 && (
-                        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 p-4 border-t text-xs text-muted-foreground">
+                        <div className="text-muted-foreground flex flex-col items-center justify-between gap-2 border-t p-4 text-xs sm:flex-row">
                             <span>
-                                Page {table.getState().pagination.pageIndex + 1} sur {table.getPageCount()} ({dispenses.length} au total)
+                                Page {table.getState().pagination.pageIndex + 1}{' '}
+                                sur {table.getPageCount()} ({dispenses.length}{' '}
+                                au total)
                             </span>
                             <div className="flex items-center gap-1">
                                 <Button
@@ -826,7 +1008,11 @@ export default function DispensesIndex({
                                     variant="outline"
                                     size="icon"
                                     className="size-7"
-                                    onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+                                    onClick={() =>
+                                        table.setPageIndex(
+                                            table.getPageCount() - 1,
+                                        )
+                                    }
                                     disabled={!table.getCanNextPage()}
                                 >
                                     <ChevronsRight className="size-3.5" />
@@ -841,18 +1027,24 @@ export default function DispensesIndex({
             <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold flex items-center gap-2">
+                        <DialogTitle className="flex items-center gap-2 text-base font-bold">
                             <HeartPulse className="size-4 text-teal-600" />
                             Enregistrer une Dispense / Dérogation Officielle
                         </DialogTitle>
                         <DialogDescription className="text-xs">
-                            Enregistre une inaptitude médicale physique (EPS) ou dérogation de matière.
+                            Enregistre une inaptitude médicale physique (EPS) ou
+                            dérogation de matière.
                         </DialogDescription>
                     </DialogHeader>
 
-                    <form onSubmit={handleCreateDispense} className="space-y-3.5 py-2">
+                    <form
+                        onSubmit={handleCreateDispense}
+                        className="space-y-3.5 py-2"
+                    >
                         <div className="min-w-0">
-                            <label className="text-xs font-semibold text-foreground mb-1 block">Élève concerné *</label>
+                            <label className="text-foreground mb-1 block text-xs font-semibold">
+                                Élève concerné *
+                            </label>
                             <SearchableSelect
                                 options={inscriptions.map((i) => ({
                                     value: String(i.id),
@@ -861,16 +1053,23 @@ export default function DispensesIndex({
                                     group: i.classe?.nom || 'Autres',
                                 }))}
                                 value={formData.inscription_id}
-                                onValueChange={(v) => setFormData({ ...formData, inscription_id: v })}
+                                onValueChange={(v) =>
+                                    setFormData({
+                                        ...formData,
+                                        inscription_id: v,
+                                    })
+                                }
                                 placeholder="Sélectionner un élève..."
                                 searchPlaceholder="Rechercher un élève (nom, matricule, classe)..."
                                 emptyMessage="Aucun élève trouvé."
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="min-w-0">
-                                <label className="text-xs font-semibold text-foreground mb-1 block">Matière *</label>
+                                <label className="text-foreground mb-1 block text-xs font-semibold">
+                                    Matière *
+                                </label>
                                 <SearchableSelect
                                     options={matieres.map((m) => ({
                                         value: String(m.id),
@@ -878,7 +1077,12 @@ export default function DispensesIndex({
                                         description: m.code,
                                     }))}
                                     value={formData.matiere_id}
-                                    onValueChange={(v) => setFormData({ ...formData, matiere_id: v })}
+                                    onValueChange={(v) =>
+                                        setFormData({
+                                            ...formData,
+                                            matiere_id: v,
+                                        })
+                                    }
                                     placeholder="Sélectionner la matière..."
                                     searchPlaceholder="Rechercher une matière..."
                                     emptyMessage="Aucune matière trouvée."
@@ -886,29 +1090,54 @@ export default function DispensesIndex({
                             </div>
 
                             <div className="min-w-0">
-                                <label className="text-xs font-semibold text-foreground mb-1 block">Type de dispense *</label>
+                                <label className="text-foreground mb-1 block text-xs font-semibold">
+                                    Type de dispense *
+                                </label>
                                 <select
                                     value={formData.type_dispense}
-                                    onChange={(e) => setFormData({ ...formData, type_dispense: e.target.value as TypeDispense })}
-                                    className="w-full h-9 px-3 rounded-md border border-input bg-background text-xs"
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            type_dispense: e.target
+                                                .value as TypeDispense,
+                                        })
+                                    }
+                                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-xs"
                                 >
-                                    <option value="medicale">Médicale (Inaptitude EPS)</option>
-                                    <option value="administrative">Administrative</option>
-                                    <option value="handicap">Handicap permanent</option>
-                                    <option value="derogation_special">Dérogation spéciale</option>
+                                    <option value="medicale">
+                                        Médicale (Inaptitude EPS)
+                                    </option>
+                                    <option value="administrative">
+                                        Administrative
+                                    </option>
+                                    <option value="handicap">
+                                        Handicap permanent
+                                    </option>
+                                    <option value="derogation_special">
+                                        Dérogation spéciale
+                                    </option>
                                 </select>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="min-w-0">
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Période concernée</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Période concernée
+                                </label>
                                 <select
                                     value={formData.periode_id}
-                                    onChange={(e) => setFormData({ ...formData, periode_id: e.target.value })}
-                                    className="w-full h-9 px-3 rounded-md border border-input bg-background text-xs"
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            periode_id: e.target.value,
+                                        })
+                                    }
+                                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-xs"
                                 >
-                                    <option value="">Toute l'année scolaire</option>
+                                    <option value="">
+                                        Toute l'année scolaire
+                                    </option>
                                     {periodes.map((p) => (
                                         <option key={p.id} value={p.id}>
                                             {p.nom}
@@ -918,91 +1147,153 @@ export default function DispensesIndex({
                             </div>
 
                             <div className="min-w-0">
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Statut</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Statut
+                                </label>
                                 <select
                                     value={formData.statut}
-                                    onChange={(e) => setFormData({ ...formData, statut: e.target.value as StatutDispense })}
-                                    className="w-full h-9 px-3 rounded-md border border-input bg-background text-xs"
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            statut: e.target
+                                                .value as StatutDispense,
+                                        })
+                                    }
+                                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-xs"
                                 >
                                     <option value="validee">Validée</option>
-                                    <option value="en_attente">En attente de visa</option>
+                                    <option value="en_attente">
+                                        En attente de visa
+                                    </option>
                                 </select>
                             </div>
                         </div>
 
                         <div>
-                            <label className="text-xs font-semibold text-foreground mb-1 block">
+                            <label className="text-foreground mb-1 block text-xs font-semibold">
                                 Motif circonstancié ou diagnostic médical *
                             </label>
                             <Input
                                 required
                                 placeholder="Ex: Fracture plâtrée du poignet droit, asthme d'effort certifié..."
                                 value={formData.motif}
-                                onChange={(e) => setFormData({ ...formData, motif: e.target.value })}
+                                onChange={(e) =>
+                                    setFormData({
+                                        ...formData,
+                                        motif: e.target.value,
+                                    })
+                                }
                                 className="h-9 text-xs"
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Réf. Certificat Médical</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Réf. Certificat Médical
+                                </label>
                                 <Input
                                     placeholder="Ex: CM-2026/0412"
                                     value={formData.reference_certificat}
-                                    onChange={(e) => setFormData({ ...formData, reference_certificat: e.target.value })}
-                                    className="h-9 text-xs font-mono"
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            reference_certificat:
+                                                e.target.value,
+                                        })
+                                    }
+                                    className="h-9 font-mono text-xs"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Médecin / Hôpital</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Médecin / Hôpital
+                                </label>
                                 <Input
                                     placeholder="Ex: Dr. TCHATCHOUANG (CHU Yaoundé)"
                                     value={formData.medecin_ou_autorite}
-                                    onChange={(e) => setFormData({ ...formData, medecin_ou_autorite: e.target.value })}
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            medecin_ou_autorite: e.target.value,
+                                        })
+                                    }
                                     className="h-9 text-xs"
                                 />
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Date début</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Date début
+                                </label>
                                 <Input
                                     type="date"
                                     value={formData.date_debut}
-                                    onChange={(e) => setFormData({ ...formData, date_debut: e.target.value })}
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            date_debut: e.target.value,
+                                        })
+                                    }
                                     className="h-9 text-xs"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Date fin (optionnelle)</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Date fin (optionnelle)
+                                </label>
                                 <Input
                                     type="date"
                                     value={formData.date_fin}
-                                    onChange={(e) => setFormData({ ...formData, date_fin: e.target.value })}
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            date_fin: e.target.value,
+                                        })
+                                    }
                                     className="h-9 text-xs"
                                 />
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-2 p-2.5 rounded-md bg-emerald-50 border border-emerald-200">
+                        <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-2.5">
                             <Checkbox
                                 id="neutraliser"
                                 checked={formData.neutraliser_coefficient}
-                                onCheckedChange={(c) => setFormData({ ...formData, neutraliser_coefficient: !!c })}
+                                onCheckedChange={(c) =>
+                                    setFormData({
+                                        ...formData,
+                                        neutraliser_coefficient: !!c,
+                                    })
+                                }
                             />
-                            <label htmlFor="neutraliser" className="text-xs text-emerald-900 cursor-pointer font-medium">
-                                Neutraliser le coefficient de la matière sur le bulletin (Recommandé MINESEC)
+                            <label
+                                htmlFor="neutraliser"
+                                className="cursor-pointer text-xs font-medium text-emerald-900"
+                            >
+                                Neutraliser le coefficient de la matière sur le
+                                bulletin (Recommandé MINESEC)
                             </label>
                         </div>
 
                         <DialogFooter className="pt-2">
-                            <Button type="button" variant="outline" size="sm" onClick={() => setIsCreateOpen(false)}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsCreateOpen(false)}
+                            >
                                 Annuler
                             </Button>
-                            <Button type="submit" size="sm" className="bg-teal-600 hover:bg-teal-700 text-white">
+                            <Button
+                                type="submit"
+                                size="sm"
+                                className="bg-teal-600 text-white hover:bg-teal-700"
+                            >
                                 Valider la Dispense
                             </Button>
                         </DialogFooter>
@@ -1014,16 +1305,21 @@ export default function DispensesIndex({
             <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold flex items-center gap-2">
+                        <DialogTitle className="flex items-center gap-2 text-base font-bold">
                             <Edit2 className="size-4 text-blue-600" />
                             Modifier la Dispense
                         </DialogTitle>
                     </DialogHeader>
 
-                    <form onSubmit={handleUpdateDispense} className="space-y-3.5 py-2">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <form
+                        onSubmit={handleUpdateDispense}
+                        className="space-y-3.5 py-2"
+                    >
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="min-w-0">
-                                <label className="text-xs font-semibold text-foreground mb-1 block">Matière *</label>
+                                <label className="text-foreground mb-1 block text-xs font-semibold">
+                                    Matière *
+                                </label>
                                 <SearchableSelect
                                     options={matieres.map((m) => ({
                                         value: String(m.id),
@@ -1031,7 +1327,12 @@ export default function DispensesIndex({
                                         description: m.code,
                                     }))}
                                     value={editFormData.matiere_id}
-                                    onValueChange={(v) => setEditFormData({ ...editFormData, matiere_id: v })}
+                                    onValueChange={(v) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            matiere_id: v,
+                                        })
+                                    }
                                     placeholder="Sélectionner la matière..."
                                     searchPlaceholder="Rechercher une matière..."
                                     emptyMessage="Aucune matière trouvée."
@@ -1039,14 +1340,24 @@ export default function DispensesIndex({
                             </div>
 
                             <div className="min-w-0">
-                                <label className="text-xs font-semibold text-foreground mb-1 block">Statut *</label>
+                                <label className="text-foreground mb-1 block text-xs font-semibold">
+                                    Statut *
+                                </label>
                                 <select
                                     value={editFormData.statut}
-                                    onChange={(e) => setEditFormData({ ...editFormData, statut: e.target.value as StatutDispense })}
-                                    className="w-full h-9 px-3 rounded-md border border-input bg-background text-xs font-medium"
+                                    onChange={(e) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            statut: e.target
+                                                .value as StatutDispense,
+                                        })
+                                    }
+                                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-xs font-medium"
                                 >
                                     <option value="validee">Validée</option>
-                                    <option value="en_attente">En attente</option>
+                                    <option value="en_attente">
+                                        En attente
+                                    </option>
                                     <option value="rejetee">Rejetée</option>
                                     <option value="expiree">Expirée</option>
                                 </select>
@@ -1054,73 +1365,127 @@ export default function DispensesIndex({
                         </div>
 
                         <div>
-                            <label className="text-xs font-semibold text-foreground mb-1 block">Motif circonstancié *</label>
+                            <label className="text-foreground mb-1 block text-xs font-semibold">
+                                Motif circonstancié *
+                            </label>
                             <Input
                                 required
                                 value={editFormData.motif}
-                                onChange={(e) => setEditFormData({ ...editFormData, motif: e.target.value })}
+                                onChange={(e) =>
+                                    setEditFormData({
+                                        ...editFormData,
+                                        motif: e.target.value,
+                                    })
+                                }
                                 className="h-9 text-xs"
                             />
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Réf. Certificat Médical</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Réf. Certificat Médical
+                                </label>
                                 <Input
                                     value={editFormData.reference_certificat}
-                                    onChange={(e) => setEditFormData({ ...editFormData, reference_certificat: e.target.value })}
-                                    className="h-9 text-xs font-mono"
+                                    onChange={(e) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            reference_certificat:
+                                                e.target.value,
+                                        })
+                                    }
+                                    className="h-9 font-mono text-xs"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Médecin / Hôpital</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Médecin / Hôpital
+                                </label>
                                 <Input
                                     value={editFormData.medecin_ou_autorite}
-                                    onChange={(e) => setEditFormData({ ...editFormData, medecin_ou_autorite: e.target.value })}
+                                    onChange={(e) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            medecin_ou_autorite: e.target.value,
+                                        })
+                                    }
                                     className="h-9 text-xs"
                                 />
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Date début</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Date début
+                                </label>
                                 <Input
                                     type="date"
                                     value={editFormData.date_debut}
-                                    onChange={(e) => setEditFormData({ ...editFormData, date_debut: e.target.value })}
+                                    onChange={(e) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            date_debut: e.target.value,
+                                        })
+                                    }
                                     className="h-9 text-xs"
                                 />
                             </div>
 
                             <div>
-                                <label className="text-xs font-medium text-muted-foreground mb-1 block">Date fin</label>
+                                <label className="text-muted-foreground mb-1 block text-xs font-medium">
+                                    Date fin
+                                </label>
                                 <Input
                                     type="date"
                                     value={editFormData.date_fin}
-                                    onChange={(e) => setEditFormData({ ...editFormData, date_fin: e.target.value })}
+                                    onChange={(e) =>
+                                        setEditFormData({
+                                            ...editFormData,
+                                            date_fin: e.target.value,
+                                        })
+                                    }
                                     className="h-9 text-xs"
                                 />
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-2 p-2.5 rounded-md bg-emerald-50 border border-emerald-200">
+                        <div className="flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 p-2.5">
                             <Checkbox
                                 id="neutraliser_edit"
                                 checked={editFormData.neutraliser_coefficient}
-                                onCheckedChange={(c) => setEditFormData({ ...editFormData, neutraliser_coefficient: !!c })}
+                                onCheckedChange={(c) =>
+                                    setEditFormData({
+                                        ...editFormData,
+                                        neutraliser_coefficient: !!c,
+                                    })
+                                }
                             />
-                            <label htmlFor="neutraliser_edit" className="text-xs text-emerald-900 cursor-pointer font-medium">
-                                Neutraliser le coefficient de la matière sur le bulletin
+                            <label
+                                htmlFor="neutraliser_edit"
+                                className="cursor-pointer text-xs font-medium text-emerald-900"
+                            >
+                                Neutraliser le coefficient de la matière sur le
+                                bulletin
                             </label>
                         </div>
 
                         <DialogFooter className="pt-2">
-                            <Button type="button" variant="outline" size="sm" onClick={() => setIsEditOpen(false)}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setIsEditOpen(false)}
+                            >
                                 Annuler
                             </Button>
-                            <Button type="submit" size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
+                            <Button
+                                type="submit"
+                                size="sm"
+                                className="bg-blue-600 text-white hover:bg-blue-700"
+                            >
                                 Sauvegarder
                             </Button>
                         </DialogFooter>

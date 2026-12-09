@@ -1,14 +1,16 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\Departement;
 use App\Models\Etablissement;
 use App\Models\Institution;
 use App\Models\Personnel;
 use App\Models\User;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
 
 /**
  * Tests de fonctionnalités pour le Module 8 : Personnel & Ressources Humaines (RH).
@@ -25,9 +27,8 @@ use Spatie\Permission\Models\Role;
  * - L'archivage (soft-delete) d'un personnel et la libération automatique des responsabilités de chef de département.
  * - Le CRUD complet des départements pédagogiques et la dissociation sécurisée des enseignants rattachés.
  */
-
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     // Initialisation des rôles de base
     Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
     Role::firstOrCreate(['name' => 'enseignant', 'guard_name' => 'web']);
@@ -76,13 +77,13 @@ beforeEach(function () {
 });
 
 test('les invités non authentifiés sont redirigés vers la page de connexion', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $response = $this->get(route('administration.personnels.index'));
     $response->assertRedirect(route('login'));
 });
 
 test('les utilisateurs sans permission personnels.view ne peuvent pas accéder au module', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create();
     $this->actingAs($user);
 
@@ -91,7 +92,7 @@ test('les utilisateurs sans permission personnels.view ne peuvent pas accéder a
 });
 
 test('un administrateur avec personnels.view peut afficher la liste du personnel et départements', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->get(route('administration.personnels.index'));
@@ -107,7 +108,7 @@ test('un administrateur avec personnels.view peut afficher la liste du personnel
 });
 
 test('un utilisateur sans permission personnels.manage ne peut pas enregistrer de personnel', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create();
     $this->actingAs($user);
 
@@ -127,7 +128,7 @@ test('un utilisateur sans permission personnels.manage ne peut pas enregistrer d
 });
 
 test('un administrateur peut enregistrer un personnel avec matricule séquentiel auto-généré', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->post(route('administration.personnels.store'), [
@@ -164,12 +165,12 @@ test('un administrateur peut enregistrer un personnel avec matricule séquentiel
     expect($personnel)->not->toBeNull();
     // Le matricule doit suivre le format officiel multi-tenant {ANNEE_2_CHIFFRES}P{SIGLE_ETABLISSEMENT}{NUMERO_4_CHIFFRES}
     $yearShort = substr((string) date('Y'), -2);
-    $cleanCode = \Illuminate\Support\Str::upper(preg_replace('/[^A-Za-z0-9]/', '', $this->etablissement->code));
+    $cleanCode = Str::upper(preg_replace('/[^A-Za-z0-9]/', '', $this->etablissement->code));
     expect($personnel->matricule)->toStartWith("{$yearShort}P{$cleanCode}");
 });
 
 test('enregistrement simultané d un personnel et de son compte utilisateur SYGES', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->post(route('administration.personnels.store'), [
@@ -214,7 +215,7 @@ test('enregistrement simultané d un personnel et de son compte utilisateur SYGE
 });
 
 test('un personnel peut être modifié avec succès', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $personnel = Personnel::create([
@@ -254,7 +255,7 @@ test('un personnel peut être modifié avec succès', function () {
 });
 
 test('le statut d un personnel peut être basculé rapidement', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $personnel = Personnel::create([
@@ -282,7 +283,7 @@ test('le statut d un personnel peut être basculé rapidement', function () {
 });
 
 test('un personnel peut être archivé par soft delete', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $personnel = Personnel::create([
@@ -308,7 +309,7 @@ test('un personnel peut être archivé par soft delete', function () {
 });
 
 test('gestion complète des départements pédagogiques et attribution de chef', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     // 1. Création d'un enseignant
@@ -362,7 +363,7 @@ test('gestion complète des départements pédagogiques et attribution de chef',
 });
 
 test('la page dédiée de création de personnel est accessible aux gestionnaires', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->get(route('administration.personnels.create'));
@@ -377,7 +378,7 @@ test('la page dédiée de création de personnel est accessible aux gestionnaire
 });
 
 test('l\'enregistrement d\'un personnel avec option create_another redirige vers le formulaire de création', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->post(route('administration.personnels.store'), [
@@ -402,7 +403,7 @@ test('l\'enregistrement d\'un personnel avec option create_another redirige vers
 });
 
 test('l\'enregistrement standard d\'un personnel redirige vers l\'index du personnel', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->post(route('administration.personnels.store'), [
@@ -425,4 +426,3 @@ test('l\'enregistrement standard d\'un personnel redirige vers l\'index du perso
         'prenom' => 'Aya',
     ]);
 });
-

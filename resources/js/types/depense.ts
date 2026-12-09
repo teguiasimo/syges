@@ -2,7 +2,12 @@
  * Types TypeScript pour la Gestion des Dépenses, Charges & Fiches de Décharge (Phase 1).
  */
 
-export type ModeReglement = 'especes' | 'virement' | 'cheque' | 'orange_money' | 'mtn_momo';
+export type ModeReglement =
+    | 'especes'
+    | 'virement'
+    | 'cheque'
+    | 'orange_money'
+    | 'mtn_momo';
 export type StatutDepense = 'validee' | 'en_attente' | 'annulee';
 
 export interface CategorieDepenseItem {

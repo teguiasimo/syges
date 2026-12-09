@@ -6,7 +6,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v=syges3">
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=syges3">
     <meta charset="UTF-8">
-    <title>État de Remplissage des Notes & Babillard - {{ $classe->nom }} - {{ $titrePeriode }}</title>
+    <title>{{ $documentTitle ?? 'État de Remplissage des Notes & Babillard' }} - {{ $classe->nom }} - {{ $titrePeriode }}</title>
     <style>
         @page {
             size: A4 landscape;
@@ -191,6 +191,11 @@
             color: #94a3b8;
             font-weight: bold;
         }
+        .note-partial-mark {
+            color: #d97706;
+            font-weight: bold;
+            font-size: 5.5pt;
+        }
         .cell-total {
             text-align: right;
             font-weight: bold;
@@ -321,10 +326,10 @@
     <!-- Bannière Officielle du Grand Babillard / État de Remplissage -->
     <div class="banner-box">
         <div class="banner-title">
-            État de Remplissage des Notes & Babillard de Classe &bull; {{ $classe->nom }}
+            {{ $documentTitle ?? 'État de Remplissage des Notes & Babillard de Classe' }} &bull; {{ $classe->nom }}
         </div>
         <div class="banner-meta">
-            Session : <strong>{{ $titrePeriode }}</strong> &bull; Année Scolaire : <strong>{{ $sessionAnnee ?? ($anneeScolaire->session ?? ($anneeScolaire->code ?? $anneeScolaire->nom)) }}</strong> &bull; Édition : {{ $dateGeneration }}
+            Session : <strong>{{ $titrePeriode }}</strong>@if(!empty($stats['is_multi_evaluation']) && !empty($evaluationsLabel)) (Moy. {{ $evaluationsLabel }})@endif &bull; Année Scolaire : <strong>{{ $sessionAnnee ?? ($anneeScolaire->session ?? ($anneeScolaire->code ?? $anneeScolaire->nom)) }}</strong> &bull; Édition : {{ $dateGeneration }}
         </div>
     </div>
 
@@ -346,7 +351,7 @@
                 </div>
             </td>
             <td>
-                <div class="stats-label">Notes Saisies / Attendues</div>
+                <div class="stats-label">Notes Saisies / Attendues @if(!empty($stats['is_multi_evaluation'])) ({{ $stats['nb_evaluations'] }} éval.)@endif</div>
                 <div class="stats-val">{{ $stats['notes_saisies'] }} / {{ $stats['notes_attendues'] }}</div>
             </td>
             <td>
@@ -409,20 +414,31 @@
                             $noteData = $el['notes'][$attr->id] ?? null;
                         @endphp
                         <td class="cell-note">
-                            @if($noteData && $noteData['valeur'] !== null)
-                                @if($noteData['presence'] === 'P')
-                                    <span class="{{ $noteData['valeur'] >= 10 ? 'note-ok' : 'note-fail' }}">
-                                        {{ number_format($noteData['valeur'], 1, ',', '') }}
-                                    </span>
+                            @php
+                                $presence = $noteData['presence'] ?? 'missing';
+                                $isPartielle = !empty($noteData['partielle']);
+                            @endphp
+                            @if($noteData && $noteData['valeur'] !== null && in_array($presence, ['present', 'P'], true))
+                                <span class="{{ $noteData['valeur'] >= 10 ? 'note-ok' : 'note-fail' }}">
+                                    {{ number_format($noteData['valeur'], 1, ',', '') }}
+                                </span>@if($isPartielle)<sup class="note-partial-mark">*</sup>@endif
+                            @elseif($presence === 'absent_justifie')
+                                <span class="note-abs">ABS J</span>@if($isPartielle)<sup class="note-partial-mark">*</sup>@endif
+                            @elseif(in_array($presence, ['absent_non_justifie', 'A'], true))
+                                {{-- Empile 0,0 et ABS sur 2 lignes compactes si l'absence non justifiée vaut 0/20 --}}
+                                @if(!empty($noteData['compte_comme_zero']))
+                                    <span class="note-abs" style="display: inline-block; line-height: 1.0;">0,0<br><span style="font-size: 4.8pt;">ABS</span></span>@if($isPartielle)<sup class="note-partial-mark">*</sup>@endif
                                 @else
-                                    <span class="note-abs">ABS</span>
+                                    <span class="note-abs">ABS</span>@if($isPartielle)<sup class="note-partial-mark">*</sup>@endif
                                 @endif
+                            @elseif($presence === 'non_evalue')
+                                <span class="note-missing">N.E.</span>
                             @else
                                 <span class="note-missing">—</span>
                             @endif
                         </td>
                     @endforeach
-                    <td class="cell-total">{{ $el['total_points'] > 0 ? number_format($el['total_points'], 1, ',', ' ') : '-' }}</td>
+                    <td class="cell-total">{{ ($el['total_coeff'] ?? 0) > 0 ? number_format($el['total_points'], 1, ',', ' ') : '-' }}</td>
                     <td class="cell-moy">
                         @if($el['moyenne'] !== null)
                             <span class="{{ $el['moyenne'] >= 10 ? 'note-ok' : 'note-fail' }}">
@@ -470,8 +486,9 @@
                         @php
                             $rateMat = $stats['matieres_stats'][$attr->id]['taux'] ?? 0;
                             $countSaisiesMat = $stats['matieres_stats'][$attr->id]['saisies'] ?? 0;
+                            $attenduesMat = $stats['matieres_stats'][$attr->id]['attendues'] ?? $stats['nb_eleves'];
                         @endphp
-                        <td class="cell-note" style="color: {{ $rateMat >= 100 ? '#15803d' : ($rateMat >= 80 ? '#d97706' : '#dc2626') }}; font-weight: bold;" title="{{ $countSaisiesMat }}/{{ $stats['nb_eleves'] }} élèves">
+                        <td class="cell-note" style="color: {{ $rateMat >= 100 ? '#15803d' : ($rateMat >= 80 ? '#d97706' : '#dc2626') }}; font-weight: bold;" title="{{ $countSaisiesMat }}/{{ $attenduesMat }} saisies">
                             {{ $rateMat }}%
                         </td>
                     @endforeach
@@ -486,6 +503,9 @@
     <!-- Note d'affichage pour élèves et professeurs -->
     <div class="notice-box">
         <strong>Avis d'affichage public :</strong> Ce tableau récapitulatif est affiché pour permettre à chaque élève de contrôler contradictoirement ses notes avant la génération définitive des bulletins scolaires. Tout élève observant une divergence, une omission ou une anomalie doit immédiatement la signaler au Professeur de la matière ou au Censeur/Directeur des Études dans un délai de 48 heures.
+        @if(!empty($stats['is_multi_evaluation']))
+            <br><strong>Mode récapitulatif ({{ $evaluationsLabel }}) :</strong> chaque note représente la moyenne des évaluations saisies. Le marqueur <strong style="color: #d97706;">(*)</strong> signale une note calculée sur une saisie incomplète (au moins une évaluation manquante) ; pour contrôler les notes brutes séquence par séquence, éditez l'État de Remplissage pour chaque évaluation séparément.
+        @endif
     </div>
 
     <!-- Signatures Officielles -->

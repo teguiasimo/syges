@@ -17,7 +17,9 @@ const NAVIGATION_SPINNER_DELAY_MS = 200;
  * @param {number} [delayMs=200] Délai minimal avant activation de l'état de chargement visible.
  * @returns {boolean} `true` lorsqu'une navigation de page est en cours depuis plus de `delayMs`.
  */
-export function useInertiaNavigationLoading(delayMs: number = NAVIGATION_SPINNER_DELAY_MS): boolean {
+export function useInertiaNavigationLoading(
+    delayMs: number = NAVIGATION_SPINNER_DELAY_MS,
+): boolean {
     const [isLoading, setIsLoading] = useState(false);
     const timerRef = useRef<number | null>(null);
     const activeVisitsRef = useRef<number>(0);
@@ -32,14 +34,19 @@ export function useInertiaNavigationLoading(delayMs: number = NAVIGATION_SPINNER
 
         const isIgnoredVisit = (event: unknown): boolean => {
             const visit = (event as CustomEvent)?.detail?.visit as
-                | { prefetch?: boolean; only?: string[]; method?: string; async?: boolean }
+                | {
+                      prefetch?: boolean;
+                      only?: string[];
+                      method?: string;
+                      async?: boolean;
+                  }
                 | undefined;
 
             // Ignore les préchargements silencieux, requêtes asynchrones en arrière-plan et props différées
             return Boolean(
                 visit?.prefetch ||
-                    visit?.async ||
-                    (Array.isArray(visit?.only) && visit.only.length > 0),
+                visit?.async ||
+                (Array.isArray(visit?.only) && visit.only.length > 0),
             );
         };
 
@@ -78,7 +85,10 @@ export function useInertiaNavigationLoading(delayMs: number = NAVIGATION_SPINNER
 
         const removeFinish = router.on('finish', (event) => stopLoading(event));
         const removeCancel = router.on('cancel', forceResetLoading);
-        const removeHttpException = router.on('httpException', forceResetLoading);
+        const removeHttpException = router.on(
+            'httpException',
+            forceResetLoading,
+        );
         const removeNetworkError = router.on('networkError', forceResetLoading);
 
         return () => {
@@ -115,9 +125,9 @@ export function NavigationProgressIndicator() {
             role="status"
             aria-live="polite"
             aria-label="Chargement de la page en cours"
-            className="pointer-events-none fixed top-3 right-4 z-50 flex items-center gap-2 rounded-full border border-emerald-200 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 shadow-lg backdrop-blur-sm animate-in fade-in slide-in-from-top-1 duration-150"
+            className="animate-in fade-in slide-in-from-top-1 pointer-events-none fixed top-3 right-4 z-50 flex items-center gap-2 rounded-full border border-emerald-200 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-emerald-800 shadow-lg backdrop-blur-sm duration-150"
         >
-            <Loader2 className="size-3.5 animate-spin text-emerald-600 shrink-0" />
+            <Loader2 className="size-3.5 shrink-0 animate-spin text-emerald-600" />
             <span>Chargement en cours...</span>
         </div>
     );

@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Concerns\BelongsToEtablissement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
@@ -26,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class PenaliteConfiguration extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Nom de la table.
@@ -59,7 +58,6 @@ class PenaliteConfiguration extends Model
         'jours_grace' => 'integer',
         'is_active' => 'boolean',
     ];
-
 
     /**
      * Pénalités effectives appliquées aux élèves avec cette règle.

@@ -7,15 +7,22 @@ import {
     Edit3,
     FileSpreadsheet,
     GraduationCap,
+    Info,
     Printer,
     School,
     Users,
 } from 'lucide-react';
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { DataTable } from '@/components/ui/data-table';
 import { SearchableSelect } from '@/components/ui/searchable-select';
 import {
@@ -101,12 +108,16 @@ interface EleveReleveLigne {
     nom_complet: string;
     sexe: string;
     date_naissance?: string | null;
-    notes: Record<number, {
-        valeur_note: number | null;
-        statut_presence: string;
-        appreciation?: string | null;
-        is_verrouillee?: boolean;
-    } | undefined>;
+    notes: Record<
+        number,
+        | {
+              valeur_note: number | null;
+              statut_presence: string;
+              appreciation?: string | null;
+              is_verrouillee?: boolean;
+          }
+        | undefined
+    >;
     moyenne: number | null;
 }
 
@@ -116,7 +127,14 @@ interface EleveReleveLigne {
 interface RelevesProps {
     etablissements: Array<{ id: number; nom: string; code: string }>;
     currentEtablissement: { id: number; nom: string; code: string } | null;
-    annees: Array<{ id: number; nom: string; code?: string; session?: string; is_active?: boolean; is_current?: boolean }>;
+    annees: Array<{
+        id: number;
+        nom: string;
+        code?: string;
+        session?: string;
+        is_active?: boolean;
+        is_current?: boolean;
+    }>;
     anneeActiveId: number;
     periodes: PeriodeItem[];
     classes: ClasseItem[];
@@ -126,6 +144,7 @@ interface RelevesProps {
     selectedEvaluations: EvaluationItem[];
     eleves: EleveReleveLigne[];
     isGestionnaire: boolean;
+    absenceNonJustifieeZero?: boolean;
     filters: {
         annee_id: number;
         classe_id: number;
@@ -177,8 +196,29 @@ export default function RelevesNotesIndex({
     selectedEvaluations,
     eleves,
     isGestionnaire,
+    absenceNonJustifieeZero = true,
     filters,
 }: RelevesProps) {
+    // Période courante et évaluation ciblée (permet d'adapter dynamiquement les libellés État de Remplissage vs Babillard)
+    const currentPeriode = periodes.find(
+        (p) => p.id === Number(filters.periode_id),
+    );
+    const selectedEvaluation =
+        Number(filters.evaluation_id) > 0
+            ? ((currentPeriode?.evaluations ?? []).find(
+                  (ev) => ev.id === Number(filters.evaluation_id),
+              ) ??
+              selectedEvaluations.find(
+                  (ev) => ev.id === Number(filters.evaluation_id),
+              ) ??
+              null)
+            : null;
+    const etatButtonLabel = selectedEvaluation
+        ? `État de Remplissage — ${selectedEvaluation.nom} (PDF)`
+        : currentPeriode
+          ? `Babillard Récapitulatif — ${currentPeriode.nom} (PDF)`
+          : 'Babillard Récapitulatif Annuel (PDF)';
+
     /**
      * Met à jour les filtres d'affichage et recharge les données via Inertia.
      *
@@ -197,9 +237,10 @@ export default function RelevesNotesIndex({
             nextFilters.mode = 'vierge';
         }
 
-        // Si on sélectionne la fiche vierge polyvalente (attribution_id = 0), basculer en mode vierge
-        if (key === 'attribution_id' && Number(value) === 0) {
-            nextFilters.mode = 'vierge';
+        // Bascule automatiquement sur « Notes Remplies » dès qu'une matière précise est choisie,
+        // et revient sur « Fiche Vierge » lorsque la fiche polyvalente (0) est sélectionnée.
+        if (key === 'attribution_id') {
+            nextFilters.mode = Number(value) === 0 ? 'vierge' : 'rempli';
         }
 
         // Réinitialiser l'évaluation si on change de période
@@ -207,23 +248,22 @@ export default function RelevesNotesIndex({
             nextFilters.evaluation_id = 0;
         }
 
-        router.get(
-            '/administration/notes/releves',
-            nextFilters,
-            {
-                preserveState: true,
-                preserveScroll: true,
-            }
-        );
+        router.get('/administration/notes/releves', nextFilters, {
+            preserveState: true,
+            preserveScroll: true,
+        });
     };
 
     /**
-     * Génère et ouvre le document PDF officiel de l'État de Remplissage de la Classe (Grand Babillard Multidisciplinaire).
+     * Génère et ouvre le document PDF officiel de l'État de Remplissage de la Classe (séquentiel)
+     * ou du Babillard Récapitulatif (trimestriel / multi-évaluations).
      * Présente la grille croisée complète de la classe avec toutes les matières en colonnes et les élèves en lignes.
      */
     const handlePrintEtatRemplissage = () => {
         if (!selectedClasse) {
-            toast.error('Veuillez d\'abord sélectionner une classe.', { position: 'top-right' });
+            toast.error("Veuillez d'abord sélectionner une classe.", {
+                position: 'top-right',
+            });
             return;
         }
 
@@ -237,9 +277,14 @@ export default function RelevesNotesIndex({
         const url = `/administration/notes/releves/etat-remplissage?${queryParams.toString()}`;
         window.open(url, '_blank');
 
-        toast.success('Génération du babillard / état de remplissage de la classe en cours...', {
-            position: 'top-right',
-        });
+        toast.success(
+            selectedEvaluation
+                ? `Génération de l'état de remplissage (${selectedEvaluation.nom}) en cours...`
+                : `Génération du babillard récapitulatif (${currentPeriode?.nom ?? 'Année complète'}) en cours...`,
+            {
+                position: 'top-right',
+            },
+        );
     };
 
     /**
@@ -249,7 +294,9 @@ export default function RelevesNotesIndex({
      */
     const handlePrintPdf = (forceMode?: 'rempli' | 'vierge') => {
         if (!selectedClasse) {
-            toast.error('Veuillez d\'abord sélectionner une classe.', { position: 'top-right' });
+            toast.error("Veuillez d'abord sélectionner une classe.", {
+                position: 'top-right',
+            });
             return;
         }
 
@@ -257,7 +304,10 @@ export default function RelevesNotesIndex({
 
         // Si on tente d'imprimer en mode rempli sans matière sélectionnée
         if (modeToUse === 'rempli' && !selectedAttribution) {
-            toast.error('Veuillez sélectionner une matière spécifique pour imprimer les notes saisies.', { position: 'top-right' });
+            toast.error(
+                'Veuillez sélectionner une matière spécifique pour imprimer les notes saisies.',
+                { position: 'top-right' },
+            );
             return;
         }
 
@@ -275,11 +325,11 @@ export default function RelevesNotesIndex({
 
         toast.success(
             modeToUse === 'vierge'
-                ? (!selectedAttribution
+                ? !selectedAttribution
                     ? 'Génération de la fiche de notation vierge polyvalente (à photocopier)...'
-                    : 'Génération de la fiche de notation vierge en cours...')
+                    : 'Génération de la fiche de notation vierge en cours...'
                 : 'Génération du relevé de notes officiel en cours...',
-            { position: 'top-right' }
+            { position: 'top-right' },
         );
     };
 
@@ -292,7 +342,7 @@ export default function RelevesNotesIndex({
                 accessorKey: 'numero',
                 header: 'N°',
                 cell: ({ row }) => (
-                    <span className="font-semibold text-xs text-muted-foreground">
+                    <span className="text-muted-foreground text-xs font-semibold">
                         {row.original.numero}
                     </span>
                 ),
@@ -301,22 +351,23 @@ export default function RelevesNotesIndex({
                 accessorKey: 'matricule',
                 header: 'Matricule',
                 cell: ({ row }) => (
-                    <span className="font-mono text-xs font-semibold text-foreground">
+                    <span className="text-foreground font-mono text-xs font-semibold">
                         {row.original.matricule}
                     </span>
                 ),
             },
             {
                 accessorKey: 'nom_complet',
-                header: 'Nom & Prénom de l\'élève',
+                header: "Nom & Prénom de l'élève",
                 cell: ({ row }) => (
                     <div className="flex flex-col">
-                        <span className="font-medium text-sm text-foreground">
+                        <span className="text-foreground text-sm font-medium">
                             {row.original.nom_complet}
                         </span>
                         {row.original.date_naissance && (
-                            <span className="text-[11px] text-muted-foreground">
-                                Né(e) le {formatDate(row.original.date_naissance)}
+                            <span className="text-muted-foreground text-[11px]">
+                                Né(e) le{' '}
+                                {formatDate(row.original.date_naissance)}
                             </span>
                         )}
                     </div>
@@ -326,7 +377,12 @@ export default function RelevesNotesIndex({
                 accessorKey: 'sexe',
                 header: 'Sexe',
                 cell: ({ row }) => (
-                    <Badge variant={row.original.sexe === 'F' ? 'secondary' : 'outline'} className="text-[11px]">
+                    <Badge
+                        variant={
+                            row.original.sexe === 'F' ? 'secondary' : 'outline'
+                        }
+                        className="text-[11px]"
+                    >
                         {row.original.sexe}
                     </Badge>
                 ),
@@ -340,23 +396,90 @@ export default function RelevesNotesIndex({
                 header: () => (
                     <div className="text-center">
                         <div>{evalItem.nom}</div>
-                        <div className="text-[10px] font-normal text-muted-foreground">/ 20</div>
+                        <div className="text-muted-foreground text-[10px] font-normal">
+                            / 20
+                        </div>
                     </div>
                 ),
                 cell: ({ row }) => {
                     const noteInfo = row.original.notes?.[evalItem.id];
 
                     if (filters.mode === 'vierge' || !selectedAttribution) {
-                        return <span className="text-muted-foreground/30 text-xs italic">—</span>;
+                        return (
+                            <span className="text-muted-foreground/30 text-xs italic">
+                                —
+                            </span>
+                        );
                     }
 
-                    if (!noteInfo || noteInfo.valeur_note === null || noteInfo.valeur_note === undefined) {
-                        return <span className="text-muted-foreground/50 text-xs italic">Non saisie</span>;
+                    if (!noteInfo) {
+                        return (
+                            <span className="text-muted-foreground/50 text-xs italic">
+                                Non saisie
+                            </span>
+                        );
+                    }
+
+                    // Affiche explicitement les absences et statuts « Non évalué » enregistrés sans note chiffrée
+                    if (noteInfo.statut_presence === 'absent_justifie') {
+                        return (
+                            <div className="text-center">
+                                <Badge
+                                    variant="outline"
+                                    className="border-amber-300 bg-amber-50 text-[10px] font-semibold text-amber-700"
+                                >
+                                    ABS J
+                                </Badge>
+                            </div>
+                        );
+                    }
+
+                    if (
+                        noteInfo.statut_presence === 'absent_non_justifie' ||
+                        noteInfo.statut_presence === 'A'
+                    ) {
+                        return (
+                            <div className="text-center">
+                                <Badge
+                                    variant="outline"
+                                    className="border-rose-300 bg-rose-50 text-[10px] font-semibold text-rose-700"
+                                >
+                                    {absenceNonJustifieeZero
+                                        ? 'ABS (0)'
+                                        : 'ABS'}
+                                </Badge>
+                            </div>
+                        );
+                    }
+
+                    if (noteInfo.statut_presence === 'non_evalue') {
+                        return (
+                            <div className="text-center">
+                                <span className="text-muted-foreground text-xs font-medium">
+                                    N.E.
+                                </span>
+                            </div>
+                        );
+                    }
+
+                    if (
+                        noteInfo.valeur_note === null ||
+                        noteInfo.valeur_note === undefined
+                    ) {
+                        return (
+                            <span className="text-muted-foreground/50 text-xs italic">
+                                Non saisie
+                            </span>
+                        );
                     }
 
                     const numVal = Number(noteInfo.valeur_note);
                     if (isNaN(numVal)) {
-                        return <span className="text-muted-foreground/50 text-xs italic">—</span>;
+                        return (
+                            <span className="text-muted-foreground/50 text-xs italic">
+                                —
+                            </span>
+                        );
                     }
 
                     return (
@@ -377,29 +500,45 @@ export default function RelevesNotesIndex({
         });
 
         // Colonne moyenne si plusieurs évaluations et si une matière spécifique est sélectionnée en mode rempli
-        if (selectedEvaluations.length > 1 && filters.mode === 'rempli' && selectedAttribution) {
+        if (
+            selectedEvaluations.length > 1 &&
+            filters.mode === 'rempli' &&
+            selectedAttribution
+        ) {
             cols.push({
                 accessorKey: 'moyenne',
                 header: () => (
                     <div className="text-center font-bold">
                         <div>Moyenne</div>
-                        <div className="text-[10px] font-normal text-muted-foreground">/ 20</div>
+                        <div className="text-muted-foreground text-[10px] font-normal">
+                            / 20
+                        </div>
                     </div>
                 ),
                 cell: ({ row }) => {
                     const rawMoy = row.original.moyenne;
                     if (rawMoy === null || rawMoy === undefined) {
-                        return <span className="text-center block text-xs text-muted-foreground">—</span>;
+                        return (
+                            <span className="text-muted-foreground block text-center text-xs">
+                                —
+                            </span>
+                        );
                     }
                     const numMoy = Number(rawMoy);
                     if (isNaN(numMoy)) {
-                        return <span className="text-center block text-xs text-muted-foreground">—</span>;
+                        return (
+                            <span className="text-muted-foreground block text-center text-xs">
+                                —
+                            </span>
+                        );
                     }
                     return (
                         <div className="text-center">
                             <Badge
-                                variant={numMoy < 10 ? 'destructive' : 'default'}
-                                className="font-mono text-xs px-2 py-0.5"
+                                variant={
+                                    numMoy < 10 ? 'destructive' : 'default'
+                                }
+                                className="px-2 py-0.5 font-mono text-xs"
                             >
                                 {numMoy.toFixed(2)}/20
                             </Badge>
@@ -410,30 +549,34 @@ export default function RelevesNotesIndex({
         }
 
         return cols;
-    }, [selectedEvaluations, filters.mode, selectedAttribution]);
-
-    // Période courante sélectionnée
-    const currentPeriode = periodes.find((p) => p.id === Number(filters.periode_id));
+    }, [
+        selectedEvaluations,
+        filters.mode,
+        selectedAttribution,
+        absenceNonJustifieeZero,
+    ]);
 
     return (
         <>
             <Head title="Relevés de Notes & Fiches de Notation" />
 
             {/* Conteneur principal plein écran fluide et responsive sans contrainte artificielle de largeur */}
-            <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8 w-full min-w-0">
+            <div className="flex w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 {/* En-tête de la page */}
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div className="min-w-0">
-                        <div className="flex items-start sm:items-center gap-2.5">
+                        <div className="flex items-start gap-2.5 sm:items-center">
                             <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
                                 <FileSpreadsheet className="size-5" />
                             </div>
-                            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                            <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
                                 Relevés de Notes & Fiches de Notation
                             </h1>
                         </div>
-                        <p className="text-sm text-muted-foreground mt-1">
-                            Génération des fiches officielles de report de notes (format papier vierge ou polyvalente à photocopier) et des relevés de notes saisis
+                        <p className="text-muted-foreground mt-1 text-sm">
+                            Génération des fiches officielles de report de notes
+                            (format papier vierge ou polyvalente à photocopier)
+                            et des relevés de notes saisis
                         </p>
                     </div>
 
@@ -444,11 +587,15 @@ export default function RelevesNotesIndex({
                             size="sm"
                             onClick={handlePrintEtatRemplissage}
                             disabled={!selectedClasse}
-                            className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white shadow-xs"
-                            title="Tableau croisé : toutes les matières en colonnes et les élèves en lignes pour affichage et contrôle"
+                            className="gap-1.5 bg-blue-600 text-white shadow-xs hover:bg-blue-700"
+                            title={
+                                selectedEvaluation
+                                    ? `Contrôle des notes brutes et du taux de saisie pour ${selectedEvaluation.nom} (toutes matières)`
+                                    : 'Tableau croisé récapitulatif : moyennes et taux de saisie cumulés de toutes les matières de la classe'
+                            }
                         >
                             <FileSpreadsheet className="size-4 shrink-0" />
-                            État de Remplissage de la Classe (PDF)
+                            {etatButtonLabel}
                         </Button>
                         <Button
                             variant="outline"
@@ -475,57 +622,95 @@ export default function RelevesNotesIndex({
 
                 {/* Filtres de sélection contextuelle */}
                 <Card className="border-border/60 shadow-xs">
-                    <CardHeader className="pb-3 px-4 sm:px-6">
-                        <CardTitle className="text-base font-semibold flex items-center gap-2">
-                            <GraduationCap className="size-4 shrink-0 text-primary" />
+                    <CardHeader className="px-4 pb-3 sm:px-6">
+                        <CardTitle className="flex items-center gap-2 text-base font-semibold">
+                            <GraduationCap className="text-primary size-4 shrink-0" />
                             Sélection de la Classe & de la Matière
                         </CardTitle>
                         <CardDescription>
-                            Choisissez votre classe et éventuellement votre matière pour afficher la liste des élèves ou tirer votre fiche de notes
+                            Choisissez votre classe et éventuellement votre
+                            matière pour afficher la liste des élèves ou tirer
+                            votre fiche de notes
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="px-4 sm:px-6">
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
                             {/* 1. Année Scolaire (affichée sans redondance) */}
-                            <div className="flex flex-col gap-1.5 min-w-0">
-                                <label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                            <div className="flex min-w-0 flex-col gap-1.5">
+                                <label className="text-muted-foreground flex items-center gap-1 text-xs font-medium">
                                     <Calendar className="size-3.5" />
                                     Année Scolaire
                                 </label>
                                 <Select
-                                    value={filters.annee_id?.toString() || anneeActiveId.toString()}
-                                    onValueChange={(val) => handleFilterChange('annee_id', val)}
+                                    value={
+                                        filters.annee_id?.toString() ||
+                                        anneeActiveId.toString()
+                                    }
+                                    onValueChange={(val) =>
+                                        handleFilterChange('annee_id', val)
+                                    }
                                 >
                                     <SelectTrigger className="w-full min-w-0 overflow-hidden">
-                                        <div className="flex items-center gap-2 truncate min-w-0 flex-1">
+                                        <div className="flex min-w-0 flex-1 items-center gap-2 truncate">
                                             {(() => {
-                                                const an = annees.find((a) => a.id.toString() === (filters.annee_id?.toString() || anneeActiveId.toString()));
-                                                return an && (an.is_current || an.is_active) ? (
-                                                    <span className="relative flex h-2 w-2 shrink-0" title="Année scolaire active">
-                                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-xs shadow-emerald-500/50"></span>
+                                                const an = annees.find(
+                                                    (a) =>
+                                                        a.id.toString() ===
+                                                        (filters.annee_id?.toString() ||
+                                                            anneeActiveId.toString()),
+                                                );
+                                                return an &&
+                                                    (an.is_current ||
+                                                        an.is_active) ? (
+                                                    <span
+                                                        className="relative flex h-2 w-2 shrink-0"
+                                                        title="Année scolaire active"
+                                                    >
+                                                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                                                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500 shadow-xs shadow-emerald-500/50"></span>
                                                     </span>
                                                 ) : null;
                                             })()}
                                             <SelectValue placeholder="Année">
                                                 {(() => {
-                                                    const an = annees.find((a) => a.id.toString() === (filters.annee_id?.toString() || anneeActiveId.toString()));
-                                                    return an ? formatAnneeLabel(an.nom, an.code, an.session) : undefined;
+                                                    const an = annees.find(
+                                                        (a) =>
+                                                            a.id.toString() ===
+                                                            (filters.annee_id?.toString() ||
+                                                                anneeActiveId.toString()),
+                                                    );
+                                                    return an
+                                                        ? formatAnneeLabel(
+                                                              an.nom,
+                                                              an.code,
+                                                              an.session,
+                                                          )
+                                                        : undefined;
                                                 })()}
                                             </SelectValue>
                                         </div>
                                     </SelectTrigger>
                                     <SelectContent>
                                         {annees.map((a) => (
-                                            <SelectItem key={a.id} value={a.id.toString()}>
+                                            <SelectItem
+                                                key={a.id}
+                                                value={a.id.toString()}
+                                            >
                                                 <div className="flex items-center gap-2">
-                                                    {(a.is_current || a.is_active) && (
+                                                    {(a.is_current ||
+                                                        a.is_active) && (
                                                         <span className="relative flex h-2 w-2 shrink-0">
-                                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                                                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                                                            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
                                                         </span>
                                                     )}
-                                                    <span>{formatAnneeLabel(a.nom, a.code, a.session)}</span>
+                                                    <span>
+                                                        {formatAnneeLabel(
+                                                            a.nom,
+                                                            a.code,
+                                                            a.session,
+                                                        )}
+                                                    </span>
                                                 </div>
                                             </SelectItem>
                                         ))}
@@ -534,8 +719,8 @@ export default function RelevesNotesIndex({
                             </div>
 
                             {/* 2. Sélection de la Classe */}
-                            <div className="flex flex-col gap-1.5 min-w-0">
-                                <label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                            <div className="flex min-w-0 flex-col gap-1.5">
+                                <label className="text-muted-foreground flex items-center gap-1 text-xs font-medium">
                                     <School className="size-3.5" />
                                     Classe
                                 </label>
@@ -544,8 +729,13 @@ export default function RelevesNotesIndex({
                                         value: cls.id.toString(),
                                         label: cls.nom,
                                     }))}
-                                    value={filters.classe_id?.toString() || (selectedClasse?.id?.toString() ?? '')}
-                                    onValueChange={(val) => handleFilterChange('classe_id', val)}
+                                    value={
+                                        filters.classe_id?.toString() ||
+                                        (selectedClasse?.id?.toString() ?? '')
+                                    }
+                                    onValueChange={(val) =>
+                                        handleFilterChange('classe_id', val)
+                                    }
                                     placeholder="Sélectionnez une classe"
                                     searchPlaceholder="Rechercher une classe..."
                                     emptyMessage="Aucune classe trouvée."
@@ -554,8 +744,8 @@ export default function RelevesNotesIndex({
                             </div>
 
                             {/* 3. Matière & Enseignant (optionnelle pour permettre la fiche polyvalente) */}
-                            <div className="flex flex-col gap-1.5 min-w-0">
-                                <label className="text-xs font-medium text-muted-foreground flex items-center gap-1">
+                            <div className="flex min-w-0 flex-col gap-1.5">
+                                <label className="text-muted-foreground flex items-center gap-1 text-xs font-medium">
                                     <BookOpen className="size-3.5" />
                                     Matière & Enseignant
                                 </label>
@@ -567,12 +757,25 @@ export default function RelevesNotesIndex({
                                         },
                                         ...attributions.map((attr) => ({
                                             value: attr.id.toString(),
-                                            label: attr.matiere?.nom || 'Matière',
-                                            description: isGestionnaire && attr.personnel ? attr.personnel.nom : undefined,
+                                            label:
+                                                attr.matiere?.nom || 'Matière',
+                                            description:
+                                                isGestionnaire && attr.personnel
+                                                    ? attr.personnel.nom
+                                                    : undefined,
                                         })),
                                     ]}
-                                    value={filters.attribution_id?.toString() || (selectedAttribution?.id?.toString() ?? '0')}
-                                    onValueChange={(val) => handleFilterChange('attribution_id', val || '0')}
+                                    value={
+                                        filters.attribution_id?.toString() ||
+                                        (selectedAttribution?.id?.toString() ??
+                                            '0')
+                                    }
+                                    onValueChange={(val) =>
+                                        handleFilterChange(
+                                            'attribution_id',
+                                            val || '0',
+                                        )
+                                    }
                                     disabled={!selectedClasse}
                                     placeholder="Toutes matières / Vierge"
                                     searchPlaceholder="Rechercher une matière..."
@@ -582,21 +785,31 @@ export default function RelevesNotesIndex({
                             </div>
 
                             {/* 4. Période / Trimestre */}
-                            <div className="flex flex-col gap-1.5 min-w-0">
-                                <label className="text-xs font-medium text-muted-foreground">
+                            <div className="flex min-w-0 flex-col gap-1.5">
+                                <label className="text-muted-foreground text-xs font-medium">
                                     Période / Trimestre
                                 </label>
                                 <Select
-                                    value={filters.periode_id?.toString() || (periodes[0]?.id?.toString() ?? '0')}
-                                    onValueChange={(val) => handleFilterChange('periode_id', val)}
+                                    value={
+                                        filters.periode_id?.toString() ||
+                                        (periodes[0]?.id?.toString() ?? '0')
+                                    }
+                                    onValueChange={(val) =>
+                                        handleFilterChange('periode_id', val)
+                                    }
                                 >
                                     <SelectTrigger className="w-full min-w-0 overflow-hidden [&>span]:truncate">
                                         <SelectValue placeholder="Période" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="0">Toutes les périodes</SelectItem>
+                                        <SelectItem value="0">
+                                            Toutes les périodes
+                                        </SelectItem>
                                         {periodes.map((p) => (
-                                            <SelectItem key={p.id} value={p.id.toString()}>
+                                            <SelectItem
+                                                key={p.id}
+                                                value={p.id.toString()}
+                                            >
                                                 {p.nom}
                                             </SelectItem>
                                         ))}
@@ -605,21 +818,34 @@ export default function RelevesNotesIndex({
                             </div>
 
                             {/* 5. Séquence / Évaluation */}
-                            <div className="flex flex-col gap-1.5 min-w-0">
-                                <label className="text-xs font-medium text-muted-foreground">
+                            <div className="flex min-w-0 flex-col gap-1.5">
+                                <label className="text-muted-foreground text-xs font-medium">
                                     Évaluation Ciblée
                                 </label>
                                 <Select
-                                    value={filters.evaluation_id?.toString() || '0'}
-                                    onValueChange={(val) => handleFilterChange('evaluation_id', val)}
+                                    value={
+                                        filters.evaluation_id?.toString() || '0'
+                                    }
+                                    onValueChange={(val) =>
+                                        handleFilterChange('evaluation_id', val)
+                                    }
                                 >
                                     <SelectTrigger className="w-full min-w-0 overflow-hidden [&>span]:truncate">
                                         <SelectValue placeholder="Toutes les évaluations" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="0">Toutes les évaluations</SelectItem>
-                                        {(currentPeriode?.evaluations ?? []).map((ev) => (
-                                            <SelectItem key={ev.id} value={ev.id.toString()}>
+                                        <SelectItem value="0">
+                                            {currentPeriode
+                                                ? 'Toutes les évaluations (Babillard trimestriel)'
+                                                : 'Toutes les évaluations (Récapitulatif)'}
+                                        </SelectItem>
+                                        {(
+                                            currentPeriode?.evaluations ?? []
+                                        ).map((ev) => (
+                                            <SelectItem
+                                                key={ev.id}
+                                                value={ev.id.toString()}
+                                            >
                                                 {ev.nom}
                                             </SelectItem>
                                         ))}
@@ -629,26 +855,46 @@ export default function RelevesNotesIndex({
                         </div>
 
                         {/* Sélecteur de mode d'affichage rapide */}
-                        <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-border/50">
-                            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                        <div className="border-border/50 mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3">
+                            <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
                                 <span>Mode de vue :</span>
                                 <Badge
-                                    variant={filters.mode === 'rempli' ? 'default' : 'outline'}
-                                    className={selectedAttribution ? 'cursor-pointer hover:opacity-80' : 'opacity-40 cursor-not-allowed'}
+                                    variant={
+                                        filters.mode === 'rempli'
+                                            ? 'default'
+                                            : 'outline'
+                                    }
+                                    className={
+                                        selectedAttribution
+                                            ? 'cursor-pointer hover:opacity-80'
+                                            : 'cursor-not-allowed opacity-40'
+                                    }
                                     onClick={() => {
                                         if (selectedAttribution) {
-                                            handleFilterChange('mode', 'rempli');
+                                            handleFilterChange(
+                                                'mode',
+                                                'rempli',
+                                            );
                                         } else {
-                                            toast.error('Veuillez sélectionner une matière spécifique pour afficher les notes saisies.', { position: 'top-right' });
+                                            toast.error(
+                                                'Veuillez sélectionner une matière spécifique pour afficher les notes saisies.',
+                                                { position: 'top-right' },
+                                            );
                                         }
                                     }}
                                 >
                                     Notes Remplies
                                 </Badge>
                                 <Badge
-                                    variant={filters.mode === 'vierge' ? 'default' : 'outline'}
+                                    variant={
+                                        filters.mode === 'vierge'
+                                            ? 'default'
+                                            : 'outline'
+                                    }
                                     className="cursor-pointer hover:opacity-80"
-                                    onClick={() => handleFilterChange('mode', 'vierge')}
+                                    onClick={() =>
+                                        handleFilterChange('mode', 'vierge')
+                                    }
                                 >
                                     Fiche Vierge
                                 </Badge>
@@ -657,7 +903,7 @@ export default function RelevesNotesIndex({
                             {selectedAttribution && (
                                 <Link
                                     href={`/administration/notes?attribution_id=${selectedAttribution.id}&annee_id=${filters.annee_id || anneeActiveId}`}
-                                    className="text-xs font-medium text-rose-600 hover:text-rose-700 flex items-center gap-1"
+                                    className="flex items-center gap-1 text-xs font-medium text-rose-600 hover:text-rose-700"
                                 >
                                     <Edit3 className="size-3.5 shrink-0" />
                                     Basculer vers la Saisie des Notes
@@ -670,54 +916,68 @@ export default function RelevesNotesIndex({
                 {/* Bannière récapitulative du cours sélectionné */}
                 {selectedClasse ? (
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                        <Card className="bg-primary/5 border-primary/20 p-4 flex items-center gap-3">
-                            <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        <Card className="bg-primary/5 border-primary/20 flex items-center gap-3 p-4">
+                            <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-lg">
                                 <GraduationCap className="size-5" />
                             </div>
                             <div className="min-w-0">
-                                <div className="text-xs text-muted-foreground">Classe assignée</div>
-                                <div className="text-base font-bold text-foreground truncate">
+                                <div className="text-muted-foreground text-xs">
+                                    Classe assignée
+                                </div>
+                                <div className="text-foreground truncate text-base font-bold">
                                     {selectedClasse.nom}
                                 </div>
                             </div>
                         </Card>
 
-                        <Card className="bg-amber-500/5 border-amber-500/20 p-4 flex items-center gap-3">
+                        <Card className="flex items-center gap-3 border-amber-500/20 bg-amber-500/5 p-4">
                             <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600">
                                 <BookOpen className="size-5" />
                             </div>
                             <div className="min-w-0">
-                                <div className="text-xs text-muted-foreground">Discipline / Matière</div>
-                                <div className="text-base font-bold text-foreground truncate">
-                                    {selectedAttribution ? selectedAttribution.matiere?.nom : 'Fiche vierge polyvalente'}
+                                <div className="text-muted-foreground text-xs">
+                                    Discipline / Matière
                                 </div>
-                                <div className="text-[11px] text-muted-foreground truncate">
+                                <div className="text-foreground truncate text-base font-bold">
                                     {selectedAttribution
-                                        ? (selectedAttribution.personnel ? `${selectedAttribution.personnel.nom} ${selectedAttribution.personnel.prenom ?? ''}` : 'Enseignant assigné')
+                                        ? selectedAttribution.matiere?.nom
+                                        : 'Fiche vierge polyvalente'}
+                                </div>
+                                <div className="text-muted-foreground truncate text-[11px]">
+                                    {selectedAttribution
+                                        ? selectedAttribution.personnel
+                                            ? `${selectedAttribution.personnel.nom} ${selectedAttribution.personnel.prenom ?? ''}`
+                                            : 'Enseignant assigné'
                                         : 'À renseigner au stylo (multi-matières)'}
                                 </div>
                             </div>
                         </Card>
 
-                        <Card className="bg-emerald-500/5 border-emerald-500/20 p-4 flex items-center gap-3">
+                        <Card className="flex items-center gap-3 border-emerald-500/20 bg-emerald-500/5 p-4">
                             <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600">
                                 <Users className="size-5" />
                             </div>
                             <div className="min-w-0">
-                                <div className="text-xs text-muted-foreground">Effectif total</div>
-                                <div className="text-base font-bold text-foreground tabular-nums">
+                                <div className="text-muted-foreground text-xs">
+                                    Effectif total
+                                </div>
+                                <div className="text-foreground text-base font-bold tabular-nums">
                                     {eleves.length} élèves inscrits
                                 </div>
                             </div>
                         </Card>
                     </div>
                 ) : (
-                    <Card className="p-6 sm:p-8 text-center border-dashed">
+                    <Card className="border-dashed p-6 text-center sm:p-8">
                         <div className="flex flex-col items-center gap-2">
-                            <FileSpreadsheet className="size-8 text-muted-foreground/60" />
-                            <h3 className="font-semibold text-foreground">Aucune classe sélectionnée</h3>
-                            <p className="text-sm text-muted-foreground max-w-sm">
-                                Veuillez sélectionner une classe dans les filtres ci-dessus pour afficher la liste des élèves et générer les relevés de notes.
+                            <FileSpreadsheet className="text-muted-foreground/60 size-8" />
+                            <h3 className="text-foreground font-semibold">
+                                Aucune classe sélectionnée
+                            </h3>
+                            <p className="text-muted-foreground max-w-sm text-sm">
+                                Veuillez sélectionner une classe dans les
+                                filtres ci-dessus pour afficher la liste des
+                                élèves et générer les relevés de notes.
                             </p>
                         </div>
                     </Card>
@@ -725,20 +985,80 @@ export default function RelevesNotesIndex({
 
                 {/* Tableau TanStack Table officiel */}
                 {selectedClasse && (
-                    <Card className="border-border/60 shadow-xs overflow-hidden min-w-0">
-                        <CardHeader className="pb-3 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
+                    <Card className="border-border/60 min-w-0 overflow-hidden shadow-xs">
+                        <CardHeader className="flex flex-wrap items-center justify-between gap-2 px-4 pb-3 sm:px-6">
                             <div className="min-w-0">
                                 <CardTitle className="text-base font-semibold">
-                                    Liste Officielle des Élèves ({eleves.length}) — {selectedClasse.nom}
+                                    Liste Officielle des Élèves ({eleves.length}
+                                    ) — {selectedClasse.nom}
                                 </CardTitle>
                                 <CardDescription>
-                                    {!selectedAttribution || filters.mode === 'vierge'
+                                    {!selectedAttribution ||
+                                    filters.mode === 'vierge'
                                         ? 'Aperçu du gabarit pour saisie manuelle. Cliquez sur « Fiche Vierge (PDF) » pour imprimer ou photocopier.'
-                                        : 'Aperçu des notes enregistrées. Cliquez sur « Imprimer Relevé Rempli (PDF) » pour l\'export officiel.'}
+                                        : "Aperçu des notes enregistrées. Cliquez sur « Imprimer Relevé Rempli (PDF) » pour l'export officiel."}
                                 </CardDescription>
                             </div>
                         </CardHeader>
                         <CardContent className="px-3 sm:px-6">
+                            {/* Bandeau pédagogique évitant toute confusion lorsque le tableau affiche les tirets « — » en mode Fiche Vierge */}
+                            {(!selectedAttribution ||
+                                filters.mode === 'vierge') && (
+                                <div
+                                    role="status"
+                                    className="mb-4 flex items-start gap-2.5 rounded-lg border border-amber-200/80 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950"
+                                >
+                                    <Info className="mt-0.5 size-4 shrink-0 text-amber-600" />
+                                    <div className="leading-relaxed">
+                                        {!selectedAttribution ? (
+                                            <>
+                                                <span className="font-semibold">
+                                                    Aperçu en mode Fiche Vierge
+                                                    (aucune matière
+                                                    sélectionnée) :
+                                                </span>{' '}
+                                                les colonnes d&apos;évaluations
+                                                ci-dessous restent
+                                                volontairement vides (
+                                                <code>—</code>) pour
+                                                l&apos;impression papier.
+                                                Choisissez une{' '}
+                                                <strong>
+                                                    Matière &amp; Enseignant
+                                                </strong>{' '}
+                                                ci-dessus pour consulter les
+                                                notes saisies dans ce tableau,
+                                                ou cliquez sur{' '}
+                                                <strong>
+                                                    « {etatButtonLabel} »
+                                                </strong>{' '}
+                                                pour contrôler toutes les
+                                                matières de la classe
+                                                {!selectedEvaluation
+                                                    ? ' (sélectionnez une séquence dans Évaluation Ciblée pour vérifier les notes brutes).'
+                                                    : '.'}
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span className="font-semibold">
+                                                    Mode Fiche Vierge actif
+                                                </span>{' '}
+                                                pour{' '}
+                                                <strong>
+                                                    {
+                                                        selectedAttribution
+                                                            .matiere?.nom
+                                                    }
+                                                </strong>
+                                                . Cliquez sur le badge{' '}
+                                                <strong>Notes Remplies</strong>{' '}
+                                                ci-dessus pour réafficher les
+                                                notes saisies.
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
+                            )}
                             <DataTable columns={columns} data={eleves} />
                         </CardContent>
                     </Card>

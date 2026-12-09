@@ -73,7 +73,7 @@ return new class extends Migration
         Schema::create('configurations_numerotation', function (Blueprint $table) {
             $table->id();
             $table->foreignId('etablissement_id')->constrained('etablissements')->cascadeOnDelete();
-            
+
             // Type de document numéroté
             $table->enum('type_document', [
                 'matricule_eleve',

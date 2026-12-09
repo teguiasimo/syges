@@ -39,13 +39,19 @@ export default function NouvelleCaisseModal({
 
     const [code, setCode] = useState(caisseToEdit?.code || '');
     const [nom, setNom] = useState(caisseToEdit?.nom || '');
-    const [soldeInitial, setSoldeInitial] = useState(caisseToEdit?.solde_initial?.toString() || '0');
-    const [responsableId, setResponsableId] = useState<string>(
-        caisseToEdit?.responsable_id?.toString() || ''
+    const [soldeInitial, setSoldeInitial] = useState(
+        caisseToEdit?.solde_initial?.toString() || '0',
     );
-    const [isPrincipale, setIsPrincipale] = useState(caisseToEdit?.is_principale || false);
+    const [responsableId, setResponsableId] = useState<string>(
+        caisseToEdit?.responsable_id?.toString() || '',
+    );
+    const [isPrincipale, setIsPrincipale] = useState(
+        caisseToEdit?.is_principale || false,
+    );
     const [isActive, setIsActive] = useState(caisseToEdit?.is_active ?? true);
-    const [description, setDescription] = useState(caisseToEdit?.description || '');
+    const [description, setDescription] = useState(
+        caisseToEdit?.description || '',
+    );
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Synchronisation lors de l'ouverture pour édition
@@ -54,7 +60,11 @@ export default function NouvelleCaisseModal({
             setCode(caisseToEdit.code);
             setNom(caisseToEdit.nom);
             setSoldeInitial(caisseToEdit.solde_initial.toString());
-            setResponsableId(caisseToEdit.responsable_id ? caisseToEdit.responsable_id.toString() : '');
+            setResponsableId(
+                caisseToEdit.responsable_id
+                    ? caisseToEdit.responsable_id.toString()
+                    : '',
+            );
             setIsPrincipale(caisseToEdit.is_principale);
             setIsActive(caisseToEdit.is_active);
             setDescription(caisseToEdit.description || '');
@@ -73,7 +83,9 @@ export default function NouvelleCaisseModal({
         e.preventDefault();
 
         if (!code.trim() || !nom.trim()) {
-            toast.error('Veuillez renseigner le code et le libellé de la caisse.');
+            toast.error(
+                'Veuillez renseigner le code et le libellé de la caisse.',
+            );
             return;
         }
 
@@ -104,56 +116,67 @@ export default function NouvelleCaisseModal({
                         toast.error(first || 'Erreur lors de la mise à jour.');
                     },
                     onFinish: () => setIsSubmitting(false),
-                }
+                },
             );
         } else {
-            router.post(
-                '/administration/finances/caisses',
-                payload,
-                {
-                    onSuccess: () => {
-                        toast.success('Caisse créée avec succès.');
-                        onClose();
-                    },
-                    onError: (errors) => {
-                        const first = Object.values(errors)[0] as string;
-                        toast.error(first || 'Erreur lors de la création de la caisse.');
-                    },
-                    onFinish: () => setIsSubmitting(false),
-                }
-            );
+            router.post('/administration/finances/caisses', payload, {
+                onSuccess: () => {
+                    toast.success('Caisse créée avec succès.');
+                    onClose();
+                },
+                onError: (errors) => {
+                    const first = Object.values(errors)[0] as string;
+                    toast.error(
+                        first || 'Erreur lors de la création de la caisse.',
+                    );
+                },
+                onFinish: () => setIsSubmitting(false),
+            });
         }
     };
 
     return (
-        <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
+        <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="max-w-md">
                 <DialogHeader>
-                    <DialogTitle>{isEditing ? 'Modifier la caisse' : 'Ajouter une nouvelle caisse'}</DialogTitle>
+                    <DialogTitle>
+                        {isEditing
+                            ? 'Modifier la caisse'
+                            : 'Ajouter une nouvelle caisse'}
+                    </DialogTitle>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit} className="space-y-4 py-2 min-w-0">
+                <form
+                    onSubmit={handleSubmit}
+                    className="min-w-0 space-y-4 py-2"
+                >
                     {/* Champs Code et Solde empilés sur mobile, 2 colonnes dès sm */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="space-y-1 min-w-0">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div className="min-w-0 space-y-1">
                             <Label htmlFor="code">Code Caisse *</Label>
                             <Input
                                 id="code"
                                 placeholder="ex: CAISSE-CANT"
                                 value={code}
-                                onChange={e => setCode(e.target.value.toUpperCase())}
+                                onChange={(e) =>
+                                    setCode(e.target.value.toUpperCase())
+                                }
                                 required
                             />
                         </div>
 
-                        <div className="space-y-1 min-w-0">
-                            <Label htmlFor="soldeInitial">Solde d'ouverture (FCFA)</Label>
+                        <div className="min-w-0 space-y-1">
+                            <Label htmlFor="soldeInitial">
+                                Solde d'ouverture (FCFA)
+                            </Label>
                             <Input
                                 id="soldeInitial"
                                 type="number"
                                 min="0"
                                 value={soldeInitial}
-                                onChange={e => setSoldeInitial(e.target.value)}
+                                onChange={(e) =>
+                                    setSoldeInitial(e.target.value)
+                                }
                             />
                         </div>
                     </div>
@@ -164,20 +187,24 @@ export default function NouvelleCaisseModal({
                             id="nom"
                             placeholder="ex: Caisse Cantine & Activités"
                             value={nom}
-                            onChange={e => setNom(e.target.value)}
+                            onChange={(e) => setNom(e.target.value)}
                             required
                         />
                     </div>
 
-                    <div className="space-y-1 min-w-0">
-                        <Label htmlFor="responsable">Caissier / Responsable</Label>
+                    <div className="min-w-0 space-y-1">
+                        <Label htmlFor="responsable">
+                            Caissier / Responsable
+                        </Label>
                         <SearchableSelect
                             id="responsable"
                             options={[
                                 { value: '', label: 'Non assigné' },
                                 ...caissiers.map((c) => ({
                                     value: c.id.toString(),
-                                    label: [c.nom, c.prenom].filter(Boolean).join(' '),
+                                    label: [c.nom, c.prenom]
+                                        .filter(Boolean)
+                                        .join(' '),
                                 })),
                             ]}
                             value={responsableId}
@@ -190,31 +217,37 @@ export default function NouvelleCaisseModal({
                     </div>
 
                     <div className="space-y-1">
-                        <Label htmlFor="description">Description / Affectation</Label>
+                        <Label htmlFor="description">
+                            Description / Affectation
+                        </Label>
                         <Input
                             id="description"
                             placeholder="Usage prévu pour cette caisse..."
                             value={description}
-                            onChange={e => setDescription(e.target.value)}
+                            onChange={(e) => setDescription(e.target.value)}
                         />
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-2">
-                        <label className="flex items-start gap-2 text-sm cursor-pointer">
+                    <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
+                        <label className="flex cursor-pointer items-start gap-2 text-sm">
                             <input
                                 type="checkbox"
                                 checked={isPrincipale}
-                                onChange={e => setIsPrincipale(e.target.checked)}
+                                onChange={(e) =>
+                                    setIsPrincipale(e.target.checked)
+                                }
                                 className="mt-0.5 shrink-0 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                             />
-                            <span className="font-medium leading-snug">Caisse principale de l'établissement</span>
+                            <span className="leading-snug font-medium">
+                                Caisse principale de l'établissement
+                            </span>
                         </label>
 
-                        <label className="flex items-center gap-2 text-sm cursor-pointer">
+                        <label className="flex cursor-pointer items-center gap-2 text-sm">
                             <input
                                 type="checkbox"
                                 checked={isActive}
-                                onChange={e => setIsActive(e.target.checked)}
+                                onChange={(e) => setIsActive(e.target.checked)}
                                 className="shrink-0 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                             />
                             <span>Active</span>
@@ -222,11 +255,25 @@ export default function NouvelleCaisseModal({
                     </div>
 
                     <DialogFooter className="pt-2">
-                        <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={onClose} disabled={isSubmitting}>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="w-full sm:w-auto"
+                            onClick={onClose}
+                            disabled={isSubmitting}
+                        >
                             Annuler
                         </Button>
-                        <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white">
-                            {isSubmitting ? 'Enregistrement...' : isEditing ? 'Mettre à jour' : 'Créer la caisse'}
+                        <Button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="w-full bg-blue-600 text-white hover:bg-blue-700 sm:w-auto"
+                        >
+                            {isSubmitting
+                                ? 'Enregistrement...'
+                                : isEditing
+                                  ? 'Mettre à jour'
+                                  : 'Créer la caisse'}
                         </Button>
                     </DialogFooter>
                 </form>

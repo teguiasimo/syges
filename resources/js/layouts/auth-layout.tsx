@@ -40,7 +40,10 @@ export default function AuthLayout({
 
     return (
         <LanguageProvider>
-            <AuthLayoutTemplate title={finalTitle} description={finalDescription}>
+            <AuthLayoutTemplate
+                title={finalTitle}
+                description={finalDescription}
+            >
                 {children}
             </AuthLayoutTemplate>
         </LanguageProvider>

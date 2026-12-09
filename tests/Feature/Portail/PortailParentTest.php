@@ -45,21 +45,29 @@ class PortailParentTest extends TestCase
     use RefreshDatabase;
 
     public ?User $parentUser = null;
+
     public ?User $adminUser = null;
+
     public ?Etablissement $etablissement = null;
+
     public ?AnneeScolaire $anneeScolaire = null;
+
     public ?Classe $classe = null;
+
     public ?Inscription $inscription1 = null;
+
     public ?Inscription $inscription2 = null;
+
     public ?Eleve $enfant1 = null;
+
     public ?Eleve $enfant2 = null;
+
     public ?Periode $trimestre1 = null;
+
     public ?VersementCaisse $versement1 = null;
 
     /**
      * Configuration initiale du jeu de données pour les tests du portail.
-     *
-     * @return void
      */
     protected function setUp(): void
     {
@@ -312,8 +320,6 @@ class PortailParentTest extends TestCase
 
     /**
      * Teste le contrôle d'accès : les invités sont redirigés vers le login.
-     *
-     * @return void
      */
     public function test_acces_portail_authentification_requise(): void
     {
@@ -326,8 +332,6 @@ class PortailParentTest extends TestCase
 
     /**
      * Teste la détection automatique des enfants par le téléphone du parent (Gesco 16.1).
-     *
-     * @return void
      */
     public function test_detection_multi_enfants_par_telephone_parent(): void
     {
@@ -345,8 +349,6 @@ class PortailParentTest extends TestCase
 
     /**
      * Teste le basculement d'enfant actif (Gesco 16.1).
-     *
-     * @return void
      */
     public function test_basculement_enfant_actif(): void
     {
@@ -359,8 +361,6 @@ class PortailParentTest extends TestCase
 
     /**
      * Teste la consultation du profil complet (notes, assiduité, finances) (Gesco 16.2).
-     *
-     * @return void
      */
     public function test_profil_complet_enfant_notes_et_finances(): void
     {
@@ -383,8 +383,6 @@ class PortailParentTest extends TestCase
 
     /**
      * Teste le verrou de solvabilité financière bloquant le téléchargement du bulletin (Gesco 11.5 & 16.3).
-     *
-     * @return void
      */
     public function test_verrou_solvabilite_bloque_bulletin_si_solde_impaye(): void
     {
@@ -409,8 +407,6 @@ class PortailParentTest extends TestCase
 
     /**
      * Teste l'autorisation de téléchargement du bulletin lorsque l'élève est en règle financière (Gesco 16.3).
-     *
-     * @return void
      */
     public function test_bulletin_accessible_si_scolarite_soldee(): void
     {
@@ -436,8 +432,6 @@ class PortailParentTest extends TestCase
 
     /**
      * Teste l'accès au bulletin si le verrou de solvabilité est désactivé sur l'établissement (Gesco 11.5).
-     *
-     * @return void
      */
     public function test_bulletin_accessible_si_verrou_solvabilite_desactive(): void
     {
@@ -457,8 +451,6 @@ class PortailParentTest extends TestCase
 
     /**
      * Teste le téléchargement du reçu de caisse certifié avec QR Code (Gesco 11.3 & 16.2).
-     *
-     * @return void
      */
     public function test_telechargement_recu_caisse_pdf(): void
     {

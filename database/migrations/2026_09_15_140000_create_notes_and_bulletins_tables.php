@@ -17,8 +17,6 @@ return new class extends Migration
 {
     /**
      * Exécute les migrations du Module 10.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -37,7 +35,7 @@ return new class extends Migration
                 'present',
                 'absent_justifie',
                 'absent_non_justifie',
-                'non_evalue'
+                'non_evalue',
             ])->default('present')->comment('Statut de présence de l\'élève lors de l\'épreuve');
 
             // Appréciation qualitative de l'enseignant (ex: "Très bon travail", "Des efforts")
@@ -49,7 +47,7 @@ return new class extends Migration
                 'CTBA', // Compétence Très Bien Acquise (16-20)
                 'CBA',  // Compétence Bien Acquise (14-15.99)
                 'CMA',  // Compétence Moyennement Acquise (10-13.99)
-                'CNA'   // Compétence Non Acquise (<10)
+                'CNA',   // Compétence Non Acquise (<10)
             ])->nullable()->comment('Cote de niveau d\'acquisition de la compétence (APC)');
 
             // Sécurité et verrouillage
@@ -100,8 +98,6 @@ return new class extends Migration
 
     /**
      * Annule les migrations du Module 10.
-     *
-     * @return void
      */
     public function down(): void
     {

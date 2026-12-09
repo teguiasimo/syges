@@ -42,34 +42,49 @@ export default function AnnulerSeanceModal({
 
         post(`/administration/emplois-du-temps/seances/${seance.id}/annuler`, {
             onSuccess: () => {
-                toast.success('Séance marquée comme annulée. Emplois du temps mis à jour.', {
-                    position: 'top-right',
-                    className: 'bg-emerald-600 text-white border-emerald-700',
-                });
+                toast.success(
+                    'Séance marquée comme annulée. Emplois du temps mis à jour.',
+                    {
+                        position: 'top-right',
+                        className:
+                            'bg-emerald-600 text-white border-emerald-700',
+                    },
+                );
                 reset();
                 onOpenChange(false);
             },
             onError: (err) => {
-                toast.error(err.motif_annulation || 'Erreur lors de l’annulation de la séance.', {
-                    position: 'top-right',
-                });
+                toast.error(
+                    err.motif_annulation ||
+                        'Erreur lors de l’annulation de la séance.',
+                    {
+                        position: 'top-right',
+                    },
+                );
             },
         });
     };
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+            <DialogContent className="max-h-[90vh] w-[95vw] overflow-y-auto p-4 sm:max-w-md sm:p-6">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-slate-800">
-                        <CalendarX className="w-5 h-5 text-rose-600 shrink-0" />
+                    <DialogTitle className="flex items-center gap-2 text-base font-bold text-slate-800 sm:text-lg">
+                        <CalendarX className="h-5 w-5 shrink-0 text-rose-600" />
                         <span>Annuler ce Cours</span>
                     </DialogTitle>
                     <DialogDescription className="text-xs sm:text-sm">
                         {seance && (
                             <span>
-                                Cours de <strong>{seance.attribution?.matiere?.nom}</strong> ({seance.classe?.nom}) le{' '}
-                                <strong className="capitalize">{seance.jour_semaine}</strong> de {seance.heure_debut} à {seance.heure_fin}.
+                                Cours de{' '}
+                                <strong>
+                                    {seance.attribution?.matiere?.nom}
+                                </strong>{' '}
+                                ({seance.classe?.nom}) le{' '}
+                                <strong className="capitalize">
+                                    {seance.jour_semaine}
+                                </strong>{' '}
+                                de {seance.heure_debut} à {seance.heure_fin}.
                             </span>
                         )}
                     </DialogDescription>
@@ -77,24 +92,32 @@ export default function AnnulerSeanceModal({
 
                 <form onSubmit={handleSubmit} className="space-y-4 py-2">
                     <div className="space-y-1">
-                        <Label htmlFor="motif_annulation" className="text-xs font-semibold">
-                            Motif de l'annulation <span className="text-rose-500">*</span>
+                        <Label
+                            htmlFor="motif_annulation"
+                            className="text-xs font-semibold"
+                        >
+                            Motif de l'annulation{' '}
+                            <span className="text-rose-500">*</span>
                         </Label>
                         <Textarea
                             id="motif_annulation"
                             rows={3}
                             placeholder="Ex: Absence maladie justifiée de l'enseignant, fermeture exceptionnelle..."
                             value={data.motif_annulation}
-                            onChange={(e) => setData('motif_annulation', e.target.value)}
+                            onChange={(e) =>
+                                setData('motif_annulation', e.target.value)
+                            }
                             required
                             className="text-xs sm:text-sm"
                         />
                         {errors.motif_annulation && (
-                            <p className="text-xs text-rose-500">{errors.motif_annulation}</p>
+                            <p className="text-xs text-rose-500">
+                                {errors.motif_annulation}
+                            </p>
                         )}
                     </div>
 
-                    <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-3">
+                    <DialogFooter className="flex flex-col-reverse gap-2 pt-3 sm:flex-row sm:justify-end">
                         <Button
                             type="button"
                             variant="outline"
@@ -109,10 +132,12 @@ export default function AnnulerSeanceModal({
                         </Button>
                         <Button
                             type="submit"
-                            className="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white font-semibold"
+                            className="w-full bg-rose-600 font-semibold text-white hover:bg-rose-700 sm:w-auto"
                             disabled={processing}
                         >
-                            {processing ? 'Enregistrement...' : 'Confirmer l\'Annulation'}
+                            {processing
+                                ? 'Enregistrement...'
+                                : "Confirmer l'Annulation"}
                         </Button>
                     </DialogFooter>
                 </form>

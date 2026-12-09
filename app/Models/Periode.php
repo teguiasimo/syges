@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToEtablissement;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant une Période scolaire (Trimestre ou Semestre).
@@ -20,18 +22,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $nom
  * @property string|null $nom_en
  * @property int $ordre
- * @property \Illuminate\Support\Carbon|null $date_debut
- * @property \Illuminate\Support\Carbon|null $date_fin
+ * @property Carbon|null $date_debut
+ * @property Carbon|null $date_fin
  * @property string $statut
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Etablissement|null $etablissement
- * @property-read \App\Models\AnneeScolaire $anneeScolaire
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Evaluation> $evaluations
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Etablissement|null $etablissement
+ * @property-read AnneeScolaire $anneeScolaire
+ * @property-read Collection<int, Evaluation> $evaluations
  */
 class Periode extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Nom explicite de la table.
@@ -83,8 +85,6 @@ class Periode extends Model
 
     /**
      * Relation plusieurs-à-un vers l'Établissement (campus) rattaché.
-     *
-     * @return BelongsTo
      */
     public function etablissement(): BelongsTo
     {
@@ -93,8 +93,6 @@ class Periode extends Model
 
     /**
      * Relation plusieurs-à-un vers l'Année Scolaire parente.
-     *
-     * @return BelongsTo
      */
     public function anneeScolaire(): BelongsTo
     {
@@ -103,8 +101,6 @@ class Periode extends Model
 
     /**
      * Relation un-à-plusieurs vers les Évaluations (Séquences).
-     *
-     * @return HasMany
      */
     public function evaluations(): HasMany
     {
@@ -113,12 +109,11 @@ class Periode extends Model
 
     /**
      * Vérifie si la somme des pondérations des évaluations est égale à 100%.
-     *
-     * @return bool
      */
     public function isPonderationComplete(): bool
     {
         $sum = $this->evaluations()->sum('ponderation');
+
         return abs($sum - 100.00) < 0.01;
     }
 }

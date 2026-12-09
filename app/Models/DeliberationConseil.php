@@ -6,6 +6,7 @@ use App\Concerns\BelongsToEtablissement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant les Délibérations du Conseil de Classe (Gesco V1.1 Module 15 & Module 2.6).
@@ -35,11 +36,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $observations Notes complémentaires
  * @property bool $est_valide Validation définitive par la direction
  * @property int|null $valide_par_user_id Utilisateur ayant validé la promotion
- * @property \Illuminate\Support\Carbon|null $valide_at Date et heure de validation
+ * @property Carbon|null $valide_at Date et heure de validation
  */
 class DeliberationConseil extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Nom de la table associée dans la base de données.
@@ -87,7 +88,6 @@ class DeliberationConseil extends Model
         'est_valide' => 'boolean',
         'valide_at' => 'datetime',
     ];
-
 
     /**
      * Relation vers l'inscription de l'élève.

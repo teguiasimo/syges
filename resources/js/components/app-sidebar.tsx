@@ -62,7 +62,7 @@ export function AppSidebar() {
                 p.startsWith('communication.') ||
                 p.startsWith('statistiques.') ||
                 p.startsWith('deliberations.') ||
-                p.startsWith('system.')
+                p.startsWith('system.'),
         );
 
     // Liste des éléments du menu principal filtrée et traduite avec icônes colorées
@@ -108,7 +108,10 @@ export function AppSidebar() {
                 {hasAdminAccess && (
                     <>
                         <SidebarSeparator className="my-1.5 opacity-50" />
-                        <NavModules permissions={permissions} isSuperAdmin={isSuperAdmin} />
+                        <NavModules
+                            permissions={permissions}
+                            isSuperAdmin={isSuperAdmin}
+                        />
                     </>
                 )}
             </SidebarContent>

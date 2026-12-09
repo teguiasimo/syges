@@ -88,7 +88,12 @@ export interface ProgressionPageProps {
     filters: ProgressionFilters;
     classes: Array<{ id: number; nom: string; code: string }>;
     matieres: Array<{ id: number; nom: string; code: string }>;
-    enseignants: Array<{ id: number; nom: string; prenom?: string; matricule: string }>;
+    enseignants: Array<{
+        id: number;
+        nom: string;
+        prenom?: string;
+        matricule: string;
+    }>;
     periodes: Array<{ id: number; nom: string; code: string }>;
     attributions: Array<{
         id: number;

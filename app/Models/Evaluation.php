@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant une Évaluation / Séquence d'un trimestre.
@@ -18,14 +20,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $nom_en
  * @property int $ordre
  * @property float $ponderation
- * @property \Illuminate\Support\Carbon|null $date_debut
- * @property \Illuminate\Support\Carbon|null $date_fin
- * @property \Illuminate\Support\Carbon|null $date_limite_saisie
+ * @property Carbon|null $date_debut
+ * @property Carbon|null $date_fin
+ * @property Carbon|null $date_limite_saisie
  * @property bool $is_locked
  * @property string $statut
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Periode $periode
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Periode $periode
  */
 class Evaluation extends Model
 {
@@ -73,8 +75,6 @@ class Evaluation extends Model
 
     /**
      * Relation plusieurs-à-un vers la Période (Trimestre) parente.
-     *
-     * @return BelongsTo
      */
     public function periode(): BelongsTo
     {
@@ -84,8 +84,6 @@ class Evaluation extends Model
     /**
      * Indique si la saisie des notes pour cette évaluation est actuellement verrouillée.
      * Soit par verrou manuel, soit par dépassement de la date limite de saisie.
-     *
-     * @return bool
      */
     public function isLockedForGrading(): bool
     {
@@ -103,9 +101,9 @@ class Evaluation extends Model
     /**
      * Relation vers les notes enregistrées pour cette évaluation.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<Note>
+     * @return HasMany<Note>
      */
-    public function notes(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function notes(): HasMany
     {
         return $this->hasMany(Note::class, 'evaluation_id');
     }

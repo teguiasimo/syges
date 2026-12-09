@@ -134,7 +134,8 @@ export default function PeriodesIndex({
 }: PeriodeIndexProps) {
     const { can: checkPerm } = usePermission();
     const can = {
-        periodes_manage: propCan?.periodes_manage ?? checkPerm('periodes.manage'),
+        periodes_manage:
+            propCan?.periodes_manage ?? checkPerm('periodes.manage'),
         periodes_lock: propCan?.periodes_lock ?? checkPerm('periodes.lock'),
     };
 
@@ -159,13 +160,17 @@ export default function PeriodesIndex({
 
     // États des modales
     const [isAnneeModalOpen, setIsAnneeModalOpen] = useState(false);
-    const [editingAnnee, setEditingAnnee] = useState<AnneeScolaireItem | null>(null);
+    const [editingAnnee, setEditingAnnee] = useState<AnneeScolaireItem | null>(
+        null,
+    );
 
     const [isTrimestreModalOpen, setIsTrimestreModalOpen] = useState(false);
-    const [editingTrimestre, setEditingTrimestre] = useState<PeriodeItem | null>(null);
+    const [editingTrimestre, setEditingTrimestre] =
+        useState<PeriodeItem | null>(null);
 
     const [isEvaluationModalOpen, setIsEvaluationModalOpen] = useState(false);
-    const [editingEvaluation, setEditingEvaluation] = useState<EvaluationItem | null>(null);
+    const [editingEvaluation, setEditingEvaluation] =
+        useState<EvaluationItem | null>(null);
     const [targetPeriodeId, setTargetPeriodeId] = useState<number | null>(null);
 
     // Formulaires Inertia
@@ -216,7 +221,7 @@ export default function PeriodesIndex({
                 annee_id: anneeId,
                 etablissement_id: selectedEtablissement?.id,
             },
-            { preserveScroll: true, preserveState: true }
+            { preserveScroll: true, preserveState: true },
         );
     };
 
@@ -230,7 +235,7 @@ export default function PeriodesIndex({
                 etablissement_id: etabId,
                 annee_id: selectedAnnee?.id,
             },
-            { preserveScroll: true, preserveState: true }
+            { preserveScroll: true, preserveState: true },
         );
     };
 
@@ -238,9 +243,13 @@ export default function PeriodesIndex({
      * Définir l'année comme active pour l'ensemble du système.
      */
     const handleSetCurrentAnnee = (annee: AnneeScolaireItem) => {
-        router.patch(`/administration/periodes/annees/${annee.id}/set-current`, {}, {
-            preserveScroll: true,
-        });
+        router.patch(
+            `/administration/periodes/annees/${annee.id}/set-current`,
+            {},
+            {
+                preserveScroll: true,
+            },
+        );
     };
 
     /**
@@ -248,28 +257,38 @@ export default function PeriodesIndex({
      */
     const handleToggleLock = (evaluation: EvaluationItem) => {
         if (!can.periodes_lock) return;
-        router.patch(`/administration/periodes/evaluations/${evaluation.id}/toggle-lock`, {}, {
-            preserveScroll: true,
-        });
+        router.patch(
+            `/administration/periodes/evaluations/${evaluation.id}/toggle-lock`,
+            {},
+            {
+                preserveScroll: true,
+            },
+        );
     };
 
     /**
      * Génération de la structure officielle (3 trimestres, 6 évaluations) pour l'établissement sélectionné.
      */
     const handleGenerateStandardStructure = () => {
-        if (!selectedAnnee || !selectedEtablissement || !can.periodes_manage) return;
+        if (!selectedAnnee || !selectedEtablissement || !can.periodes_manage)
+            return;
         confirmDelete({
             title: 'Génération de la structure officielle',
             variant: 'primary',
             confirmLabel: 'Générer la structure',
             promptText: `Voulez-vous générer automatiquement la structure officielle (3 Trimestres et 6 Évaluations) pour « ${selectedEtablissement.nom} » (${selectedAnnee.nom}) ?`,
-            description: 'Cette opération va initialiser les 3 trimestres et 6 évaluations standards (EVA-1 à EVA-6) conformes au calendrier officiel pour cet établissement.',
+            description:
+                'Cette opération va initialiser les 3 trimestres et 6 évaluations standards (EVA-1 à EVA-6) conformes au calendrier officiel pour cet établissement.',
             onConfirm: () => {
-                router.post(`/administration/periodes/annees/${selectedAnnee.id}/generate-standard`, {
-                    etablissement_id: selectedEtablissement.id,
-                }, {
-                    preserveScroll: true,
-                });
+                router.post(
+                    `/administration/periodes/annees/${selectedAnnee.id}/generate-standard`,
+                    {
+                        etablissement_id: selectedEtablissement.id,
+                    },
+                    {
+                        preserveScroll: true,
+                    },
+                );
             },
         });
     };
@@ -277,7 +296,8 @@ export default function PeriodesIndex({
     // Soumission du formulaire Année
     const submitAnnee = (e: React.FormEvent) => {
         e.preventDefault();
-        const autoNom = anneeForm.data.nom || `Année Scolaire ${anneeForm.data.code}`;
+        const autoNom =
+            anneeForm.data.nom || `Année Scolaire ${anneeForm.data.code}`;
 
         anneeForm.transform((data) => ({
             ...data,
@@ -286,13 +306,16 @@ export default function PeriodesIndex({
         }));
 
         if (editingAnnee) {
-            anneeForm.put(`/administration/periodes/annees/${editingAnnee.id}`, {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setIsAnneeModalOpen(false);
-                    setEditingAnnee(null);
+            anneeForm.put(
+                `/administration/periodes/annees/${editingAnnee.id}`,
+                {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        setIsAnneeModalOpen(false);
+                        setEditingAnnee(null);
+                    },
                 },
-            });
+            );
         } else {
             anneeForm.post('/administration/periodes/annees', {
                 preserveScroll: true,
@@ -308,14 +331,17 @@ export default function PeriodesIndex({
     const submitTrimestre = (e: React.FormEvent) => {
         e.preventDefault();
         if (editingTrimestre) {
-            trimestreForm.put(`/administration/periodes/trimestres/${editingTrimestre.id}`, {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setIsTrimestreModalOpen(false);
-                    setEditingTrimestre(null);
-                    trimestreForm.reset();
+            trimestreForm.put(
+                `/administration/periodes/trimestres/${editingTrimestre.id}`,
+                {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        setIsTrimestreModalOpen(false);
+                        setEditingTrimestre(null);
+                        trimestreForm.reset();
+                    },
                 },
-            });
+            );
         } else {
             trimestreForm.transform((data) => ({
                 ...data,
@@ -336,13 +362,16 @@ export default function PeriodesIndex({
     const submitEvaluation = (e: React.FormEvent) => {
         e.preventDefault();
         if (editingEvaluation) {
-            evaluationForm.put(`/administration/periodes/evaluations/${editingEvaluation.id}`, {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setIsEvaluationModalOpen(false);
-                    setEditingEvaluation(null);
+            evaluationForm.put(
+                `/administration/periodes/evaluations/${editingEvaluation.id}`,
+                {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        setIsEvaluationModalOpen(false);
+                        setEditingEvaluation(null);
+                    },
                 },
-            });
+            );
         } else {
             evaluationForm.post('/administration/periodes/evaluations', {
                 preserveScroll: true,
@@ -357,16 +386,18 @@ export default function PeriodesIndex({
     /**
      * Définition des colonnes TanStack Table pour les Évaluations / Séquences d'un trimestre.
      */
-    const makeEvaluationColumns = (_periode: PeriodeItem): ColumnDef<EvaluationItem>[] => [
+    const makeEvaluationColumns = (
+        _periode: PeriodeItem,
+    ): ColumnDef<EvaluationItem>[] => [
         {
             accessorKey: 'code',
             header: () => (
-                <span className="font-bold text-[11px] uppercase tracking-wider text-slate-700">
+                <span className="text-[11px] font-bold tracking-wider text-slate-700 uppercase">
                     Code
                 </span>
             ),
             cell: ({ row }) => (
-                <span className="font-mono font-bold text-xs text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200/60">
+                <span className="rounded-md border border-sky-200/60 bg-sky-50 px-2 py-0.5 font-mono text-xs font-bold text-sky-700">
                     {row.original.code}
                 </span>
             ),
@@ -374,12 +405,14 @@ export default function PeriodesIndex({
         {
             accessorKey: 'nom',
             header: () => (
-                <span className="font-bold text-[11px] uppercase tracking-wider text-slate-700">
+                <span className="text-[11px] font-bold tracking-wider text-slate-700 uppercase">
                     Libellé
                 </span>
             ),
             cell: ({ row }) => (
-                <div className="font-semibold text-sm text-foreground">{row.original.nom}</div>
+                <div className="text-foreground text-sm font-semibold">
+                    {row.original.nom}
+                </div>
             ),
         },
         ...(selectedAnnee?.mode_calcul_moyenne === 'ponderee_pourcentage'
@@ -387,13 +420,17 @@ export default function PeriodesIndex({
                   {
                       accessorKey: 'ponderation',
                       header: () => (
-                          <span className="font-bold text-[11px] uppercase tracking-wider text-slate-700">
+                          <span className="text-[11px] font-bold tracking-wider text-slate-700 uppercase">
                               Poids (%)
                           </span>
                       ),
-                      cell: ({ row }: { row: { original: EvaluationItem } }) => (
+                      cell: ({
+                          row,
+                      }: {
+                          row: { original: EvaluationItem };
+                      }) => (
                           <div className="flex items-center gap-1.5 font-medium">
-                              <span className="text-xs px-2 py-0.5 rounded-md bg-slate-100 text-foreground font-semibold">
+                              <span className="text-foreground rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold">
                                   {row.original.ponderation}%
                               </span>
                           </div>
@@ -404,14 +441,17 @@ export default function PeriodesIndex({
         {
             accessorKey: 'date_debut',
             header: () => (
-                <span className="font-bold text-[11px] uppercase tracking-wider text-slate-700">
+                <span className="text-[11px] font-bold tracking-wider text-slate-700 uppercase">
                     Période & Dates
                 </span>
             ),
             cell: ({ row }) => (
-                <div className="text-xs text-muted-foreground">
+                <div className="text-muted-foreground text-xs">
                     {row.original.date_debut && row.original.date_fin ? (
-                        <span>Du {formatDate(row.original.date_debut)} au {formatDate(row.original.date_fin)}</span>
+                        <span>
+                            Du {formatDate(row.original.date_debut)} au{' '}
+                            {formatDate(row.original.date_fin)}
+                        </span>
                     ) : (
                         <span className="italic">Dates non définies</span>
                     )}
@@ -421,18 +461,22 @@ export default function PeriodesIndex({
         {
             accessorKey: 'date_limite_saisie',
             header: () => (
-                <span className="font-bold text-[11px] uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-wider text-slate-700 uppercase">
                     <Clock className="size-3 text-slate-500" />
                     Date Butoir Saisie
                 </span>
             ),
             cell: ({ row }) => (
                 <div className="flex items-center gap-1 text-xs">
-                    <Clock className="size-3 text-muted-foreground" />
+                    <Clock className="text-muted-foreground size-3" />
                     {row.original.date_limite_saisie ? (
-                        <span className="font-medium text-foreground">{formatDate(row.original.date_limite_saisie)}</span>
+                        <span className="text-foreground font-medium">
+                            {formatDate(row.original.date_limite_saisie)}
+                        </span>
                     ) : (
-                        <span className="text-muted-foreground italic">Illimitée</span>
+                        <span className="text-muted-foreground italic">
+                            Illimitée
+                        </span>
                     )}
                 </div>
             ),
@@ -440,7 +484,7 @@ export default function PeriodesIndex({
         {
             accessorKey: 'is_locked',
             header: () => (
-                <span className="font-bold text-[11px] uppercase tracking-wider text-slate-700">
+                <span className="text-[11px] font-bold tracking-wider text-slate-700 uppercase">
                     Verrou Saisie
                 </span>
             ),
@@ -449,12 +493,12 @@ export default function PeriodesIndex({
                 return (
                     <div className="flex items-center gap-2">
                         {isLocked ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">
                                 <Lock className="size-3 text-rose-600" />
                                 Verrouillée
                             </span>
                         ) : (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
                                 <Unlock className="size-3 text-emerald-600" />
                                 Ouverte
                             </span>
@@ -466,13 +510,21 @@ export default function PeriodesIndex({
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleToggleLock(row.original)}
-                                title={isLocked ? 'Déverrouiller la saisie' : 'Verrouiller la saisie'}
-                                className="h-7 px-2 text-[11px] cursor-pointer hover:bg-muted"
+                                title={
+                                    isLocked
+                                        ? 'Déverrouiller la saisie'
+                                        : 'Verrouiller la saisie'
+                                }
+                                className="hover:bg-muted h-7 cursor-pointer px-2 text-[11px]"
                             >
                                 {isLocked ? (
-                                    <span className="text-emerald-600">Déverrouiller</span>
+                                    <span className="text-emerald-600">
+                                        Déverrouiller
+                                    </span>
                                 ) : (
-                                    <span className="text-rose-600">Verrouiller</span>
+                                    <span className="text-rose-600">
+                                        Verrouiller
+                                    </span>
                                 )}
                             </Button>
                         )}
@@ -483,7 +535,7 @@ export default function PeriodesIndex({
         {
             id: 'actions',
             header: () => (
-                <div className="text-right pr-2 font-bold text-[11px] uppercase tracking-wider text-slate-700">
+                <div className="pr-2 text-right text-[11px] font-bold tracking-wider text-slate-700 uppercase">
                     Actions
                 </div>
             ),
@@ -507,14 +559,21 @@ export default function PeriodesIndex({
                                             nom_en: item.nom_en || '',
                                             ordre: item.ordre,
                                             ponderation: item.ponderation,
-                                            date_debut: formatDateForInput(item.date_debut),
-                                            date_fin: formatDateForInput(item.date_fin),
-                                            date_limite_saisie: formatDateForInput(item.date_limite_saisie),
+                                            date_debut: formatDateForInput(
+                                                item.date_debut,
+                                            ),
+                                            date_fin: formatDateForInput(
+                                                item.date_fin,
+                                            ),
+                                            date_limite_saisie:
+                                                formatDateForInput(
+                                                    item.date_limite_saisie,
+                                                ),
                                             statut: item.statut,
                                         });
                                         setIsEvaluationModalOpen(true);
                                     }}
-                                    className="size-8 rounded-lg bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 cursor-pointer shadow-xs"
+                                    className="size-8 cursor-pointer rounded-lg border border-blue-200 bg-blue-50 text-blue-600 shadow-xs hover:bg-blue-100"
                                 >
                                     <Edit2 className="size-3.5" />
                                     <span className="sr-only">Modifier</span>
@@ -530,11 +589,15 @@ export default function PeriodesIndex({
                                             title: "Supprimer l'évaluation",
                                             itemType: "l'évaluation",
                                             itemName: item.nom,
-                                            description: "Toutes les notes saisies pour cette évaluation seront définitivement supprimées.",
-                                            onConfirm: () => router.delete(`/administration/periodes/evaluations/${item.id}`),
+                                            description:
+                                                'Toutes les notes saisies pour cette évaluation seront définitivement supprimées.',
+                                            onConfirm: () =>
+                                                router.delete(
+                                                    `/administration/periodes/evaluations/${item.id}`,
+                                                ),
                                         });
                                     }}
-                                    className="size-8 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 cursor-pointer shadow-xs"
+                                    className="size-8 cursor-pointer rounded-lg border border-rose-200 bg-rose-50 text-rose-600 shadow-xs hover:bg-rose-100"
                                 >
                                     <Trash2 className="size-3.5" />
                                     <span className="sr-only">Supprimer</span>
@@ -552,16 +615,18 @@ export default function PeriodesIndex({
             <Head title="Années & Périodes d'Évaluation - Administration" />
 
             {/* Conteneur principal plein écran fluide et responsive sans contrainte artificielle de largeur */}
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8 w-full min-w-0">
+            <div className="flex h-full w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 {/* 1. EN-TÊTE DU MODULE */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-2.5">
+                        <h1 className="text-foreground flex items-center gap-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
                             <CalendarRange className="size-7 text-sky-600" />
                             Périodes & Paramètres d'Évaluation
                         </h1>
-                        <p className="text-muted-foreground text-xs sm:text-sm mt-1">
-                            Cadre temporel de l'établissement, trimestres, séquences d'évaluation et règles de calcul des moyennes.
+                        <p className="text-muted-foreground mt-1 text-xs sm:text-sm">
+                            Cadre temporel de l'établissement, trimestres,
+                            séquences d'évaluation et règles de calcul des
+                            moyennes.
                         </p>
                     </div>
 
@@ -585,7 +650,7 @@ export default function PeriodesIndex({
                                 });
                                 setIsAnneeModalOpen(true);
                             }}
-                            className="gap-2 cursor-pointer bg-primary text-primary-foreground hover:bg-primary/90"
+                            className="bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer gap-2"
                         >
                             <Plus className="size-4" />
                             <span>Nouvelle Année Scolaire</span>
@@ -595,55 +660,73 @@ export default function PeriodesIndex({
 
                 {/* 2. SÉLECTEUR DE CAMPUS / ÉTABLISSEMENT */}
                 {etablissements && etablissements.length > 0 && (
-                    <div className="rounded-2xl border-2 border-slate-300/90 bg-card shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md hover:border-slate-400">
+                    <div className="bg-card overflow-hidden rounded-2xl border-2 border-slate-300/90 shadow-sm transition-all duration-200 hover:border-slate-400 hover:shadow-md">
                         {/* En-tête contrasté et plus foncé */}
-                        <div className="bg-linear-to-r from-slate-200/95 via-emerald-100/60 to-slate-200/80 px-6 py-3.5 border-b-2 border-slate-300 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-300 bg-linear-to-r from-slate-200/95 via-emerald-100/60 to-slate-200/80 px-6 py-3.5">
                             <div className="flex items-center gap-2.5">
                                 <div className="flex size-7 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-xs">
                                     <Building2 className="size-4" />
                                 </div>
-                                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                                <span className="text-xs font-bold tracking-wider text-slate-900 uppercase">
                                     Campus & Établissement
                                 </span>
                             </div>
                             {etablissements.length > 1 && (
-                                <span className="text-xs text-slate-600 font-medium">
-                                    Sélectionnez un campus pour configurer ses trimestres et verrouillages d'évaluation.
+                                <span className="text-xs font-medium text-slate-600">
+                                    Sélectionnez un campus pour configurer ses
+                                    trimestres et verrouillages d'évaluation.
                                 </span>
                             )}
                         </div>
 
                         {/* Corps du Campus */}
-                        <div className="p-4 sm:p-5 bg-card">
+                        <div className="bg-card p-4 sm:p-5">
                             {etablissements.length > 1 ? (
-                                <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
+                                <div className="flex max-w-full items-center gap-2 overflow-x-auto pb-1">
                                     {etablissements.map((etab) => {
-                                        const isSelected = selectedEtablissement?.id === etab.id;
+                                        const isSelected =
+                                            selectedEtablissement?.id ===
+                                            etab.id;
                                         return (
                                             <button
                                                 key={etab.id}
                                                 type="button"
-                                                onClick={() => handleSelectEtablissement(etab.id)}
-                                                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer border shrink-0 whitespace-nowrap ${
+                                                onClick={() =>
+                                                    handleSelectEtablissement(
+                                                        etab.id,
+                                                    )
+                                                }
+                                                className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all ${
                                                     isSelected
-                                                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
-                                                        : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200 hover:text-slate-900'
+                                                        ? 'border-emerald-600 bg-emerald-600 text-white shadow-xs'
+                                                        : 'border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900'
                                                 }`}
                                             >
-                                                <span className="font-mono text-[11px] opacity-85">{etab.code}</span>
+                                                <span className="font-mono text-[11px] opacity-85">
+                                                    {etab.code}
+                                                </span>
                                                 <span>{etab.nom}</span>
-                                                {isSelected && <Check className="size-3 stroke-3 ml-0.5" />}
+                                                {isSelected && (
+                                                    <Check className="ml-0.5 size-3 stroke-3" />
+                                                )}
                                             </button>
                                         );
                                     })}
                                 </div>
                             ) : (
-                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                    <Badge variant="secondary" className="font-mono font-bold text-emerald-800 bg-emerald-100 border border-emerald-300">
+                                <div className="text-muted-foreground flex items-center gap-2 text-xs">
+                                    <Badge
+                                        variant="secondary"
+                                        className="border border-emerald-300 bg-emerald-100 font-mono font-bold text-emerald-800"
+                                    >
                                         {selectedEtablissement?.code}
                                     </Badge>
-                                    <span className="font-semibold text-foreground text-sm">{selectedEtablissement?.nom}</span>
-                                    <span className="text-slate-500">(Votre campus assigné)</span>
+                                    <span className="text-foreground text-sm font-semibold">
+                                        {selectedEtablissement?.nom}
+                                    </span>
+                                    <span className="text-slate-500">
+                                        (Votre campus assigné)
+                                    </span>
                                 </div>
                             )}
                         </div>
@@ -651,31 +734,37 @@ export default function PeriodesIndex({
                 )}
 
                 {/* 3. SÉLECTEUR ET STATUT DE L'ANNÉE SCOLAIRE */}
-                <div className="rounded-2xl border-2 border-slate-300/90 bg-card shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md hover:border-slate-400">
+                <div className="bg-card overflow-hidden rounded-2xl border-2 border-slate-300/90 shadow-sm transition-all duration-200 hover:border-slate-400 hover:shadow-md">
                     {/* En-tête contrasté et foncé contenant la ligne des codes d'années et les actions */}
-                    <div className="bg-linear-to-r from-slate-200/95 via-sky-100/70 to-slate-200/80 px-6 py-4 border-b-2 border-slate-300 flex flex-wrap items-center justify-between gap-4">
-                        <div className="flex items-center gap-3 min-w-0 max-w-full">
-                            <div className="flex size-9 items-center justify-center rounded-xl bg-linear-to-br from-sky-600 to-teal-600 text-white font-bold shadow-xs shrink-0">
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-300 bg-linear-to-r from-slate-200/95 via-sky-100/70 to-slate-200/80 px-6 py-4">
+                        <div className="flex max-w-full min-w-0 items-center gap-3">
+                            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-sky-600 to-teal-600 font-bold text-white shadow-xs">
                                 <Calendar className="size-4" />
                             </div>
 
-                            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 max-w-full">
+                            <div className="flex max-w-full items-center gap-2 overflow-x-auto pb-0.5">
                                 {annees.map((annee) => {
-                                    const isSelected = selectedAnnee?.id === annee.id;
+                                    const isSelected =
+                                        selectedAnnee?.id === annee.id;
                                     return (
                                         <button
                                             key={annee.id}
                                             type="button"
-                                            onClick={() => handleSelectAnnee(annee.id)}
-                                            className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer border shrink-0 whitespace-nowrap ${
+                                            onClick={() =>
+                                                handleSelectAnnee(annee.id)
+                                            }
+                                            className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all ${
                                                 isSelected
-                                                    ? 'bg-sky-600 text-white border-sky-700 shadow-xs'
-                                                    : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100 hover:text-slate-900'
+                                                    ? 'border-sky-700 bg-sky-600 text-white shadow-xs'
+                                                    : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                                             }`}
                                         >
                                             <span>{annee.code}</span>
                                             {annee.is_current && (
-                                                <span className="relative flex size-2 shrink-0" title="Année active par défaut">
+                                                <span
+                                                    className="relative flex size-2 shrink-0"
+                                                    title="Année active par défaut"
+                                                >
                                                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                                                     <span className="relative inline-flex size-2 rounded-full bg-emerald-400 ring-1 ring-white/70" />
                                                 </span>
@@ -688,18 +777,25 @@ export default function PeriodesIndex({
 
                         {selectedAnnee && (
                             <div className="flex flex-wrap items-center gap-2">
-                                {!selectedAnnee.is_current && can.periodes_manage && (
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => handleSetCurrentAnnee(selectedAnnee)}
-                                        className="h-8 text-xs cursor-pointer gap-1.5 bg-white text-sky-700 border-slate-300 hover:bg-sky-50 shadow-xs font-semibold"
-                                    >
-                                        <Check className="size-3.5" />
-                                        <span>Définir comme année active</span>
-                                    </Button>
-                                )}
+                                {!selectedAnnee.is_current &&
+                                    can.periodes_manage && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() =>
+                                                handleSetCurrentAnnee(
+                                                    selectedAnnee,
+                                                )
+                                            }
+                                            className="h-8 cursor-pointer gap-1.5 border-slate-300 bg-white text-xs font-semibold text-sky-700 shadow-xs hover:bg-sky-50"
+                                        >
+                                            <Check className="size-3.5" />
+                                            <span>
+                                                Définir comme année active
+                                            </span>
+                                        </Button>
+                                    )}
 
                                 {can.periodes_manage && (
                                     <Button
@@ -711,17 +807,24 @@ export default function PeriodesIndex({
                                             anneeForm.setData({
                                                 code: selectedAnnee.code,
                                                 nom: selectedAnnee.nom,
-                                                nom_en: selectedAnnee.nom_en || '',
-                                                date_debut: formatDateForInput(selectedAnnee.date_debut),
-                                                date_fin: formatDateForInput(selectedAnnee.date_fin),
+                                                nom_en:
+                                                    selectedAnnee.nom_en || '',
+                                                date_debut: formatDateForInput(
+                                                    selectedAnnee.date_debut,
+                                                ),
+                                                date_fin: formatDateForInput(
+                                                    selectedAnnee.date_fin,
+                                                ),
                                                 statut: selectedAnnee.statut,
-                                                mode_calcul_moyenne: selectedAnnee.mode_calcul_moyenne,
-                                                is_current: selectedAnnee.is_current,
+                                                mode_calcul_moyenne:
+                                                    selectedAnnee.mode_calcul_moyenne,
+                                                is_current:
+                                                    selectedAnnee.is_current,
                                                 auto_generate_structure: false,
                                             });
                                             setIsAnneeModalOpen(true);
                                         }}
-                                        className="h-8 text-xs cursor-pointer gap-1.5 bg-white text-blue-700 border-slate-300 hover:bg-blue-50 shadow-xs font-semibold"
+                                        className="h-8 cursor-pointer gap-1.5 border-slate-300 bg-white text-xs font-semibold text-blue-700 shadow-xs hover:bg-blue-50"
                                     >
                                         <Edit2 className="size-3.5 text-blue-600" />
                                         <span>Modifier l'année</span>
@@ -733,19 +836,22 @@ export default function PeriodesIndex({
 
                     {/* Corps de la carte Année */}
                     {selectedAnnee && (
-                        <div className="p-5 bg-card flex flex-wrap items-center justify-between gap-4 text-xs">
-                            <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
-                                <span className="font-bold text-foreground text-sm">{selectedAnnee.nom}</span>
+                        <div className="bg-card flex flex-wrap items-center justify-between gap-4 p-5 text-xs">
+                            <div className="text-muted-foreground flex flex-wrap items-center gap-3">
+                                <span className="text-foreground text-sm font-bold">
+                                    {selectedAnnee.nom}
+                                </span>
                                 <span>•</span>
                                 <span className="flex items-center gap-1.5 font-medium">
                                     <Calendar className="size-3.5 text-sky-600" />
-                                    Du {formatDate(selectedAnnee.date_debut)} au {formatDate(selectedAnnee.date_fin)}
+                                    Du {formatDate(selectedAnnee.date_debut)} au{' '}
+                                    {formatDate(selectedAnnee.date_fin)}
                                 </span>
                             </div>
 
                             <div className="flex items-center gap-2">
                                 {selectedAnnee.is_current ? (
-                                    <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white shadow-xs gap-1.5 px-3 py-1 text-xs font-semibold ring-2 ring-emerald-500/20">
+                                    <Badge className="gap-1.5 bg-emerald-600 px-3 py-1 text-xs font-semibold text-white shadow-xs ring-2 ring-emerald-500/20 hover:bg-emerald-600">
                                         <span className="relative flex size-2 shrink-0">
                                             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-200 opacity-80" />
                                             <span className="relative inline-flex size-2 rounded-full bg-white" />
@@ -753,11 +859,17 @@ export default function PeriodesIndex({
                                         <span>Année Active</span>
                                     </Badge>
                                 ) : (
-                                    <Badge variant="secondary" className="border border-slate-300 text-muted-foreground px-3 py-1 text-xs">
+                                    <Badge
+                                        variant="secondary"
+                                        className="text-muted-foreground border border-slate-300 px-3 py-1 text-xs"
+                                    >
                                         Année Non Active
                                     </Badge>
                                 )}
-                                <Badge variant="outline" className="capitalize border-slate-300 px-2.5 py-1 text-xs">
+                                <Badge
+                                    variant="outline"
+                                    className="border-slate-300 px-2.5 py-1 text-xs capitalize"
+                                >
                                     {selectedAnnee.statut.replace('_', ' ')}
                                 </Badge>
                             </div>
@@ -771,33 +883,45 @@ export default function PeriodesIndex({
                         <div className="space-y-6">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div>
-                                    <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                                    <h3 className="text-foreground flex items-center gap-2 text-lg font-bold">
                                         <Calendar className="size-5 text-sky-600" />
                                         Découpage des Trimestres & Évaluations
                                         {selectedEtablissement && (
-                                            <Badge variant="outline" className="ml-1 text-xs border-emerald-300 text-emerald-700 bg-emerald-50/50">
+                                            <Badge
+                                                variant="outline"
+                                                className="ml-1 border-emerald-300 bg-emerald-50/50 text-xs text-emerald-700"
+                                            >
                                                 {selectedEtablissement.nom}
                                             </Badge>
                                         )}
                                     </h3>
-                                    <p className="text-xs text-muted-foreground">
-                                        Structure chronologique des périodes d'examen et contrôle de la saisie des notes pour cet établissement.
+                                    <p className="text-muted-foreground text-xs">
+                                        Structure chronologique des périodes
+                                        d'examen et contrôle de la saisie des
+                                        notes pour cet établissement.
                                     </p>
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-2.5">
-                                    {periodes.length === 0 && can.periodes_manage && (
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={handleGenerateStandardStructure}
-                                            className="gap-2 cursor-pointer text-xs h-auto min-h-9 py-2 whitespace-normal text-left text-emerald-600 border-emerald-200 hover:bg-emerald-50"
-                                        >
-                                            <CalendarRange className="size-3.5 shrink-0" />
-                                            <span>Initialiser le standard officiel (3 Trimestres / 6 Évaluations)</span>
-                                        </Button>
-                                    )}
+                                    {periodes.length === 0 &&
+                                        can.periodes_manage && (
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={
+                                                    handleGenerateStandardStructure
+                                                }
+                                                className="h-auto min-h-9 cursor-pointer gap-2 border-emerald-200 py-2 text-left text-xs whitespace-normal text-emerald-600 hover:bg-emerald-50"
+                                            >
+                                                <CalendarRange className="size-3.5 shrink-0" />
+                                                <span>
+                                                    Initialiser le standard
+                                                    officiel (3 Trimestres / 6
+                                                    Évaluations)
+                                                </span>
+                                            </Button>
+                                        )}
 
                                     {can.periodes_manage && (
                                         <Button
@@ -807,8 +931,11 @@ export default function PeriodesIndex({
                                                 setEditingTrimestre(null);
                                                 trimestreForm.reset();
                                                 trimestreForm.setData({
-                                                    etablissement_id: selectedEtablissement?.id || 0,
-                                                    annee_scolaire_id: selectedAnnee?.id || 0,
+                                                    etablissement_id:
+                                                        selectedEtablissement?.id ||
+                                                        0,
+                                                    annee_scolaire_id:
+                                                        selectedAnnee?.id || 0,
                                                     code: '',
                                                     nom: '',
                                                     nom_en: '',
@@ -819,7 +946,7 @@ export default function PeriodesIndex({
                                                 });
                                                 setIsTrimestreModalOpen(true);
                                             }}
-                                            className="gap-2 cursor-pointer text-xs h-9 bg-primary text-primary-foreground hover:bg-primary/90"
+                                            className="bg-primary text-primary-foreground hover:bg-primary/90 h-9 cursor-pointer gap-2 text-xs"
                                         >
                                             <Plus className="size-4" />
                                             <span>Ajouter un Trimestre</span>
@@ -830,78 +957,119 @@ export default function PeriodesIndex({
 
                             {/* Liste des Trimestres */}
                             {periodes.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center p-12 text-center rounded-2xl border border-dashed border-border bg-card/40">
-                                    <CalendarRange className="size-12 text-muted-foreground/40 mb-3" />
-                                    <h4 className="text-base font-semibold text-foreground">Aucun trimestre configuré</h4>
-                                    <p className="text-xs text-muted-foreground mt-1 max-w-md">
-                                        L'établissement <strong>{selectedEtablissement?.nom}</strong> ne comporte encore aucun découpage pour l'année scolaire <strong>{selectedAnnee.nom}</strong>.
+                                <div className="border-border bg-card/40 flex flex-col items-center justify-center rounded-2xl border border-dashed p-12 text-center">
+                                    <CalendarRange className="text-muted-foreground/40 mb-3 size-12" />
+                                    <h4 className="text-foreground text-base font-semibold">
+                                        Aucun trimestre configuré
+                                    </h4>
+                                    <p className="text-muted-foreground mt-1 max-w-md text-xs">
+                                        L'établissement{' '}
+                                        <strong>
+                                            {selectedEtablissement?.nom}
+                                        </strong>{' '}
+                                        ne comporte encore aucun découpage pour
+                                        l'année scolaire{' '}
+                                        <strong>{selectedAnnee.nom}</strong>.
                                     </p>
                                     {can.periodes_manage && (
                                         <Button
                                             type="button"
-                                            onClick={handleGenerateStandardStructure}
-                                            className="mt-4 gap-2 cursor-pointer text-xs h-auto py-2 whitespace-normal text-center bg-emerald-600 text-white hover:bg-emerald-700"
+                                            onClick={
+                                                handleGenerateStandardStructure
+                                            }
+                                            className="mt-4 h-auto cursor-pointer gap-2 bg-emerald-600 py-2 text-center text-xs whitespace-normal text-white hover:bg-emerald-700"
                                         >
                                             <CalendarRange className="size-3.5 shrink-0" />
-                                            <span>Initialiser le standard officiel pour cet établissement</span>
+                                            <span>
+                                                Initialiser le standard officiel
+                                                pour cet établissement
+                                            </span>
                                         </Button>
                                     )}
                                 </div>
                             ) : (
                                 <div className="space-y-6">
                                     {periodes.map((periode, index) => {
-                                        const totalPonderation = periode.evaluations.reduce((acc, curr) => acc + curr.ponderation, 0);
-                                        const is100Percent = Math.abs(totalPonderation - 100) < 0.01;
-                                        const evalColumns = makeEvaluationColumns(periode);
+                                        const totalPonderation =
+                                            periode.evaluations.reduce(
+                                                (acc, curr) =>
+                                                    acc + curr.ponderation,
+                                                0,
+                                            );
+                                        const is100Percent =
+                                            Math.abs(totalPonderation - 100) <
+                                            0.01;
+                                        const evalColumns =
+                                            makeEvaluationColumns(periode);
 
                                         return (
                                             <div
                                                 key={periode.id}
-                                                className="rounded-2xl border-2 border-slate-300/90 bg-card shadow-sm overflow-hidden transition-all duration-200 hover:shadow-md hover:border-slate-400"
+                                                className="bg-card overflow-hidden rounded-2xl border-2 border-slate-300/90 shadow-sm transition-all duration-200 hover:border-slate-400 hover:shadow-md"
                                             >
                                                 {/* =========================================================================
                                                  * EN-TÊTE DU TRIMESTRE (Bandeau contrasté, plus foncé et bien délimité)
                                                  * ========================================================================= */}
-                                                <div className="bg-linear-to-r from-slate-200/95 via-sky-100/70 to-slate-200/80 px-6 py-4.5 border-b-2 border-slate-300 flex flex-wrap items-center justify-between gap-4">
+                                                <div className="flex flex-wrap items-center justify-between gap-4 border-b-2 border-slate-300 bg-linear-to-r from-slate-200/95 via-sky-100/70 to-slate-200/80 px-6 py-4.5">
                                                     <div className="flex items-center gap-3.5">
                                                         {/* Badge visuel T1, T2, T3 avec dégradé distinctif */}
-                                                        <div className="size-10 rounded-xl bg-linear-to-br from-sky-600 to-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-xs shrink-0 tracking-tight">
-                                                            {`T${periode.ordre || (index + 1)}`}
+                                                        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-sky-600 to-indigo-600 text-sm font-bold tracking-tight text-white shadow-xs">
+                                                            {`T${periode.ordre || index + 1}`}
                                                         </div>
 
                                                         <div className="space-y-1">
                                                             <div className="flex flex-wrap items-center gap-2">
-                                                                <span className="font-mono text-xs font-bold text-sky-800 bg-white px-2.5 py-0.5 rounded-md border border-slate-300 shadow-xs">
-                                                                    {periode.code}
+                                                                <span className="rounded-md border border-slate-300 bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-sky-800 shadow-xs">
+                                                                    {
+                                                                        periode.code
+                                                                    }
                                                                 </span>
-                                                                <h4 className="text-base font-bold text-slate-900 tracking-tight">
-                                                                    {periode.nom}
+                                                                <h4 className="text-base font-bold tracking-tight text-slate-900">
+                                                                    {
+                                                                        periode.nom
+                                                                    }
                                                                 </h4>
                                                             </div>
 
-                                                            <div className="flex flex-wrap items-center gap-2.5 text-xs text-muted-foreground">
+                                                            <div className="text-muted-foreground flex flex-wrap items-center gap-2.5 text-xs">
                                                                 <span className="inline-flex items-center gap-1 font-medium">
                                                                     <Calendar className="size-3.5 text-sky-600" />
-                                                                    {periode.date_debut && periode.date_fin ? (
-                                                                        <span>Du {formatDate(periode.date_debut)} au {formatDate(periode.date_fin)}</span>
+                                                                    {periode.date_debut &&
+                                                                    periode.date_fin ? (
+                                                                        <span>
+                                                                            Du{' '}
+                                                                            {formatDate(
+                                                                                periode.date_debut,
+                                                                            )}{' '}
+                                                                            au{' '}
+                                                                            {formatDate(
+                                                                                periode.date_fin,
+                                                                            )}
+                                                                        </span>
                                                                     ) : (
-                                                                        <span className="italic text-muted-foreground">Dates non renseignées</span>
+                                                                        <span className="text-muted-foreground italic">
+                                                                            Dates
+                                                                            non
+                                                                            renseignées
+                                                                        </span>
                                                                     )}
                                                                 </span>
                                                                 <span>•</span>
                                                                 {/* Badge de statut expressif */}
-                                                                {periode.statut === 'en_cours' ? (
-                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100/90 text-emerald-800 border border-emerald-300/70">
-                                                                        <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                                                {periode.statut ===
+                                                                'en_cours' ? (
+                                                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/70 bg-emerald-100/90 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                                                                        <span className="size-1.5 animate-pulse rounded-full bg-emerald-500" />
                                                                         En cours
                                                                     </span>
-                                                                ) : periode.statut === 'cloturee' ? (
-                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200/80 text-slate-700 border border-slate-300">
+                                                                ) : periode.statut ===
+                                                                  'cloturee' ? (
+                                                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-200/80 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
                                                                         <Lock className="size-3 text-slate-500" />
                                                                         Clôturé
                                                                     </span>
                                                                 ) : (
-                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-100/80 text-sky-800 border border-sky-300/60">
+                                                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-300/60 bg-sky-100/80 px-2.5 py-0.5 text-xs font-medium text-sky-800">
                                                                         <Clock className="size-3 text-sky-600" />
                                                                         À venir
                                                                     </span>
@@ -912,20 +1080,34 @@ export default function PeriodesIndex({
 
                                                     {/* Indicateur de poids et actions du trimestre */}
                                                     <div className="flex flex-wrap items-center gap-2.5">
-                                                        {selectedAnnee.mode_calcul_moyenne === 'ponderee_pourcentage' && (
+                                                        {selectedAnnee.mode_calcul_moyenne ===
+                                                            'ponderee_pourcentage' && (
                                                             <div className="flex items-center gap-1.5">
-                                                                <span className="text-xs font-medium text-muted-foreground hidden sm:inline">Poids total :</span>
-                                                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold shadow-2xs ${
-                                                                    is100Percent
-                                                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-300/80'
-                                                                        : 'bg-amber-50 text-amber-700 border-amber-300/80'
-                                                                }`}>
+                                                                <span className="text-muted-foreground hidden text-xs font-medium sm:inline">
+                                                                    Poids total
+                                                                    :
+                                                                </span>
+                                                                <span
+                                                                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold shadow-2xs ${
+                                                                        is100Percent
+                                                                            ? 'border-emerald-300/80 bg-emerald-50 text-emerald-700'
+                                                                            : 'border-amber-300/80 bg-amber-50 text-amber-700'
+                                                                    }`}
+                                                                >
                                                                     {is100Percent ? (
                                                                         <CheckCircle2 className="size-3.5 text-emerald-600" />
                                                                     ) : (
                                                                         <AlertCircle className="size-3.5 text-amber-600" />
                                                                     )}
-                                                                    <span>{totalPonderation}% {is100Percent ? '✓' : '(Incomplet)'}</span>
+                                                                    <span>
+                                                                        {
+                                                                            totalPonderation
+                                                                        }
+                                                                        %{' '}
+                                                                        {is100Percent
+                                                                            ? '✓'
+                                                                            : '(Incomplet)'}
+                                                                    </span>
                                                                 </span>
                                                             </div>
                                                         )}
@@ -936,27 +1118,47 @@ export default function PeriodesIndex({
                                                                     type="button"
                                                                     size="sm"
                                                                     onClick={() => {
-                                                                        setTargetPeriodeId(periode.id);
-                                                                        setEditingEvaluation(null);
+                                                                        setTargetPeriodeId(
+                                                                            periode.id,
+                                                                        );
+                                                                        setEditingEvaluation(
+                                                                            null,
+                                                                        );
                                                                         evaluationForm.reset();
-                                                                        evaluationForm.setData({
-                                                                            periode_id: periode.id,
-                                                                            code: '',
-                                                                            nom: '',
-                                                                            nom_en: '',
-                                                                            ordre: periode.evaluations.length + 1,
-                                                                            ponderation: 50,
-                                                                            date_debut: '',
-                                                                            date_fin: '',
-                                                                            date_limite_saisie: '',
-                                                                            statut: 'a_venir',
-                                                                        });
-                                                                        setIsEvaluationModalOpen(true);
+                                                                        evaluationForm.setData(
+                                                                            {
+                                                                                periode_id:
+                                                                                    periode.id,
+                                                                                code: '',
+                                                                                nom: '',
+                                                                                nom_en: '',
+                                                                                ordre:
+                                                                                    periode
+                                                                                        .evaluations
+                                                                                        .length +
+                                                                                    1,
+                                                                                ponderation: 50,
+                                                                                date_debut:
+                                                                                    '',
+                                                                                date_fin:
+                                                                                    '',
+                                                                                date_limite_saisie:
+                                                                                    '',
+                                                                                statut: 'a_venir',
+                                                                            },
+                                                                        );
+                                                                        setIsEvaluationModalOpen(
+                                                                            true,
+                                                                        );
                                                                     }}
-                                                                    className="h-8 text-xs gap-1.5 cursor-pointer bg-sky-600 text-white hover:bg-sky-700 shadow-xs font-semibold"
+                                                                    className="h-8 cursor-pointer gap-1.5 bg-sky-600 text-xs font-semibold text-white shadow-xs hover:bg-sky-700"
                                                                 >
                                                                     <Plus className="size-3.5" />
-                                                                    <span>Ajouter une Évaluation</span>
+                                                                    <span>
+                                                                        Ajouter
+                                                                        une
+                                                                        Évaluation
+                                                                    </span>
                                                                 </Button>
 
                                                                 <Button
@@ -965,20 +1167,35 @@ export default function PeriodesIndex({
                                                                     size="icon"
                                                                     title="Modifier le trimestre"
                                                                     onClick={() => {
-                                                                        setEditingTrimestre(periode);
-                                                                        trimestreForm.setData({
-                                                                            annee_scolaire_id: periode.annee_scolaire_id,
-                                                                            code: periode.code,
-                                                                            nom: periode.nom,
-                                                                            nom_en: periode.nom_en || '',
-                                                                            ordre: periode.ordre,
-                                                                            date_debut: formatDateForInput(periode.date_debut),
-                                                                            date_fin: formatDateForInput(periode.date_fin),
-                                                                            statut: periode.statut,
-                                                                        });
-                                                                        setIsTrimestreModalOpen(true);
+                                                                        setEditingTrimestre(
+                                                                            periode,
+                                                                        );
+                                                                        trimestreForm.setData(
+                                                                            {
+                                                                                annee_scolaire_id:
+                                                                                    periode.annee_scolaire_id,
+                                                                                code: periode.code,
+                                                                                nom: periode.nom,
+                                                                                nom_en:
+                                                                                    periode.nom_en ||
+                                                                                    '',
+                                                                                ordre: periode.ordre,
+                                                                                date_debut:
+                                                                                    formatDateForInput(
+                                                                                        periode.date_debut,
+                                                                                    ),
+                                                                                date_fin:
+                                                                                    formatDateForInput(
+                                                                                        periode.date_fin,
+                                                                                    ),
+                                                                                statut: periode.statut,
+                                                                            },
+                                                                        );
+                                                                        setIsTrimestreModalOpen(
+                                                                            true,
+                                                                        );
                                                                     }}
-                                                                    className="size-8 rounded-lg bg-white text-blue-600 border border-slate-300 hover:bg-slate-50 hover:text-blue-700 cursor-pointer shadow-xs"
+                                                                    className="size-8 cursor-pointer rounded-lg border border-slate-300 bg-white text-blue-600 shadow-xs hover:bg-slate-50 hover:text-blue-700"
                                                                 >
                                                                     <Edit2 className="size-3.5" />
                                                                 </Button>
@@ -989,17 +1206,25 @@ export default function PeriodesIndex({
                                                                     size="icon"
                                                                     title="Supprimer le trimestre"
                                                                     onClick={() => {
-                                                                        confirmDelete({
-                                                                            title: 'Supprimer le trimestre',
-                                                                            itemType: 'le trimestre',
-                                                                            itemName: periode.nom,
-                                                                            description: 'Toutes les séquences et les évaluations associées à ce trimestre seront également supprimées.',
-                                                                            onConfirm: () => {
-                                                                                router.delete(`/administration/periodes/trimestres/${periode.id}`);
+                                                                        confirmDelete(
+                                                                            {
+                                                                                title: 'Supprimer le trimestre',
+                                                                                itemType:
+                                                                                    'le trimestre',
+                                                                                itemName:
+                                                                                    periode.nom,
+                                                                                description:
+                                                                                    'Toutes les séquences et les évaluations associées à ce trimestre seront également supprimées.',
+                                                                                onConfirm:
+                                                                                    () => {
+                                                                                        router.delete(
+                                                                                            `/administration/periodes/trimestres/${periode.id}`,
+                                                                                        );
+                                                                                    },
                                                                             },
-                                                                        });
+                                                                        );
                                                                     }}
-                                                                    className="size-8 rounded-lg bg-white text-rose-600 border border-slate-300 hover:bg-slate-50 hover:text-rose-700 cursor-pointer shadow-xs"
+                                                                    className="size-8 cursor-pointer rounded-lg border border-slate-300 bg-white text-rose-600 shadow-xs hover:bg-slate-50 hover:text-rose-700"
                                                                 >
                                                                     <Trash2 className="size-3.5" />
                                                                 </Button>
@@ -1011,20 +1236,37 @@ export default function PeriodesIndex({
                                                 {/* =========================================================================
                                                  * CORPS DU TRIMESTRE (Tableau des Évaluations & Séquences)
                                                  * ========================================================================= */}
-                                                <div className="p-4 sm:p-5 bg-card space-y-3">
-                                                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground px-1">
-                                                        <span className="font-semibold uppercase tracking-wider text-[11px] text-slate-500 flex items-center gap-1.5">
+                                                <div className="bg-card space-y-3 p-4 sm:p-5">
+                                                    <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 px-1 text-xs">
+                                                        <span className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                                                             <Calendar className="size-3.5 text-sky-600" />
-                                                            Évaluations du {periode.nom}
+                                                            Évaluations du{' '}
+                                                            {periode.nom}
                                                         </span>
                                                         <span className="font-medium">
-                                                            {periode.evaluations.length} évaluation{periode.evaluations.length > 1 ? 's' : ''} configurée{periode.evaluations.length > 1 ? 's' : ''}
+                                                            {
+                                                                periode
+                                                                    .evaluations
+                                                                    .length
+                                                            }{' '}
+                                                            évaluation
+                                                            {periode.evaluations
+                                                                .length > 1
+                                                                ? 's'
+                                                                : ''}{' '}
+                                                            configurée
+                                                            {periode.evaluations
+                                                                .length > 1
+                                                                ? 's'
+                                                                : ''}
                                                         </span>
                                                     </div>
 
                                                     <DataTable
                                                         columns={evalColumns}
-                                                        data={periode.evaluations}
+                                                        data={
+                                                            periode.evaluations
+                                                        }
                                                         containerClassName="border-2 border-slate-300/85 shadow-xs"
                                                         headerClassName="bg-linear-to-r from-slate-200/90 via-slate-100/95 to-slate-200/85 border-b-2 border-slate-300"
                                                     />
@@ -1065,93 +1307,149 @@ export default function PeriodesIndex({
                     }
                 }}
             >
-                <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+                <DialogContent className="max-h-[90vh] max-w-xl overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>
-                            {editingAnnee ? 'Modifier l\'Année Scolaire' : 'Nouvelle Année Scolaire'}
+                            {editingAnnee
+                                ? "Modifier l'Année Scolaire"
+                                : 'Nouvelle Année Scolaire'}
                         </DialogTitle>
                         <DialogDescription>
-                            Définit le cadre temporel officiel des activités scolaires et administratives.
+                            Définit le cadre temporel officiel des activités
+                            scolaires et administratives.
                         </DialogDescription>
                     </DialogHeader>
 
                     <form onSubmit={submitAnnee} className="space-y-4 pt-2">
                         {/* Première ligne en 2 colonnes : Code de l'année & Statut */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Code de l'année scolaire *</Label>
+                                <Label className="text-xs font-semibold">
+                                    Code de l'année scolaire *
+                                </Label>
                                 <Input
                                     value={anneeForm.data.code}
-                                    onChange={(e) => anneeForm.setData('code', e.target.value)}
+                                    onChange={(e) =>
+                                        anneeForm.setData(
+                                            'code',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="ex: 2028/2029"
                                     required
                                 />
                             </div>
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Statut de l'année scolaire *</Label>
+                                <Label className="text-xs font-semibold">
+                                    Statut de l'année scolaire *
+                                </Label>
                                 <Select
                                     value={anneeForm.data.statut}
-                                    onValueChange={(val) => anneeForm.setData('statut', val)}
+                                    onValueChange={(val) =>
+                                        anneeForm.setData('statut', val)
+                                    }
                                 >
                                     <SelectTrigger>
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="en_preparation">En préparation</SelectItem>
-                                        <SelectItem value="en_cours">En cours</SelectItem>
-                                        <SelectItem value="cloturee">Clôturée</SelectItem>
+                                        <SelectItem value="en_preparation">
+                                            En préparation
+                                        </SelectItem>
+                                        <SelectItem value="en_cours">
+                                            En cours
+                                        </SelectItem>
+                                        <SelectItem value="cloturee">
+                                            Clôturée
+                                        </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
                         </div>
 
                         {/* Deuxième ligne en 2 colonnes : Dates d'ouverture et de fermeture */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Date d'ouverture (Début) *</Label>
+                                <Label className="text-xs font-semibold">
+                                    Date d'ouverture (Début) *
+                                </Label>
                                 <Input
                                     type="date"
                                     value={anneeForm.data.date_debut}
-                                    onChange={(e) => anneeForm.setData('date_debut', e.target.value)}
+                                    onChange={(e) =>
+                                        anneeForm.setData(
+                                            'date_debut',
+                                            e.target.value,
+                                        )
+                                    }
                                     required
                                 />
                             </div>
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Date de fermeture (Fin) *</Label>
+                                <Label className="text-xs font-semibold">
+                                    Date de fermeture (Fin) *
+                                </Label>
                                 <Input
                                     type="date"
                                     value={anneeForm.data.date_fin}
-                                    onChange={(e) => anneeForm.setData('date_fin', e.target.value)}
+                                    onChange={(e) =>
+                                        anneeForm.setData(
+                                            'date_fin',
+                                            e.target.value,
+                                        )
+                                    }
                                     required
                                 />
                             </div>
                         </div>
 
                         {!editingAnnee && (
-                            <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70 space-y-1.5">
-                                <label className="flex items-center gap-2 cursor-pointer">
+                            <div className="space-y-1.5 rounded-xl border border-emerald-200/70 bg-emerald-50/70 p-3.5">
+                                <label className="flex cursor-pointer items-center gap-2">
                                     <input
                                         type="checkbox"
-                                        checked={anneeForm.data.auto_generate_structure}
-                                        onChange={(e) => anneeForm.setData('auto_generate_structure', e.target.checked)}
-                                        className="rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                                        checked={
+                                            anneeForm.data
+                                                .auto_generate_structure
+                                        }
+                                        onChange={(e) =>
+                                            anneeForm.setData(
+                                                'auto_generate_structure',
+                                                e.target.checked,
+                                            )
+                                        }
+                                        className="cursor-pointer rounded text-emerald-600 focus:ring-emerald-500"
                                     />
                                     <span className="text-xs font-bold text-emerald-900">
-                                        Initialiser automatiquement le découpage standard pour {selectedEtablissement?.nom || 'l\'établissement'}
+                                        Initialiser automatiquement le découpage
+                                        standard pour{' '}
+                                        {selectedEtablissement?.nom ||
+                                            "l'établissement"}
                                     </span>
                                 </label>
-                                <p className="text-[11px] text-emerald-700 pl-5">
-                                    Pré-remplit les 3 trimestres officiels et leurs 6 évaluations (EVA-1 à EVA-6) avec pondérations équitables (50% / 50%).
+                                <p className="pl-5 text-[11px] text-emerald-700">
+                                    Pré-remplit les 3 trimestres officiels et
+                                    leurs 6 évaluations (EVA-1 à EVA-6) avec
+                                    pondérations équitables (50% / 50%).
                                 </p>
                             </div>
                         )}
 
                         <DialogFooter>
-                            <Button type="button" variant="outline" onClick={() => setIsAnneeModalOpen(false)}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setIsAnneeModalOpen(false)}
+                            >
                                 Annuler
                             </Button>
-                            <Button type="submit" disabled={anneeForm.processing}>
-                                {editingAnnee ? 'Mettre à jour' : 'Créer l\'année'}
+                            <Button
+                                type="submit"
+                                disabled={anneeForm.processing}
+                            >
+                                {editingAnnee
+                                    ? 'Mettre à jour'
+                                    : "Créer l'année"}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -1183,90 +1481,150 @@ export default function PeriodesIndex({
                 <DialogContent className="max-w-lg">
                     <DialogHeader>
                         <DialogTitle>
-                            {editingTrimestre ? 'Modifier le Trimestre' : 'Nouveau Trimestre'}
+                            {editingTrimestre
+                                ? 'Modifier le Trimestre'
+                                : 'Nouveau Trimestre'}
                         </DialogTitle>
                     </DialogHeader>
 
                     <form onSubmit={submitTrimestre} className="space-y-4 pt-2">
                         {selectedEtablissement && (
-                            <div className="flex items-center gap-2 p-2.5 rounded-lg bg-emerald-50/60 border border-emerald-200/60 text-xs text-emerald-800">
+                            <div className="flex items-center gap-2 rounded-lg border border-emerald-200/60 bg-emerald-50/60 p-2.5 text-xs text-emerald-800">
                                 <Building2 className="size-3.5 shrink-0" />
-                                <span>Établissement cible : <strong>{selectedEtablissement.nom}</strong> ({selectedEtablissement.code})</span>
+                                <span>
+                                    Établissement cible :{' '}
+                                    <strong>{selectedEtablissement.nom}</strong>{' '}
+                                    ({selectedEtablissement.code})
+                                </span>
                             </div>
                         )}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Code *</Label>
+                                <Label className="text-xs font-semibold">
+                                    Code *
+                                </Label>
                                 <Input
                                     value={trimestreForm.data.code}
-                                    onChange={(e) => trimestreForm.setData('code', e.target.value)}
+                                    onChange={(e) =>
+                                        trimestreForm.setData(
+                                            'code',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="TRIM-1"
                                     required
                                 />
                             </div>
-                            <div className="sm:col-span-2 space-y-1">
-                                <Label className="text-xs font-semibold">Libellé du trimestre *</Label>
+                            <div className="space-y-1 sm:col-span-2">
+                                <Label className="text-xs font-semibold">
+                                    Libellé du trimestre *
+                                </Label>
                                 <Input
                                     value={trimestreForm.data.nom}
-                                    onChange={(e) => trimestreForm.setData('nom', e.target.value)}
+                                    onChange={(e) =>
+                                        trimestreForm.setData(
+                                            'nom',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="ex: 1er Trimestre"
                                     required
                                 />
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Ordre</Label>
+                                <Label className="text-xs font-semibold">
+                                    Ordre
+                                </Label>
                                 <Input
                                     type="number"
                                     min="1"
                                     value={trimestreForm.data.ordre}
-                                    onChange={(e) => trimestreForm.setData('ordre', parseInt(e.target.value) || 1)}
+                                    onChange={(e) =>
+                                        trimestreForm.setData(
+                                            'ordre',
+                                            parseInt(e.target.value) || 1,
+                                        )
+                                    }
                                     required
                                 />
                             </div>
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Date Début</Label>
+                                <Label className="text-xs font-semibold">
+                                    Date Début
+                                </Label>
                                 <Input
                                     type="date"
                                     value={trimestreForm.data.date_debut}
-                                    onChange={(e) => trimestreForm.setData('date_debut', e.target.value)}
+                                    onChange={(e) =>
+                                        trimestreForm.setData(
+                                            'date_debut',
+                                            e.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Date Fin</Label>
+                                <Label className="text-xs font-semibold">
+                                    Date Fin
+                                </Label>
                                 <Input
                                     type="date"
                                     value={trimestreForm.data.date_fin}
-                                    onChange={(e) => trimestreForm.setData('date_fin', e.target.value)}
+                                    onChange={(e) =>
+                                        trimestreForm.setData(
+                                            'date_fin',
+                                            e.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-1">
-                            <Label className="text-xs font-semibold">Statut</Label>
+                            <Label className="text-xs font-semibold">
+                                Statut
+                            </Label>
                             <Select
                                 value={trimestreForm.data.statut}
-                                onValueChange={(val) => trimestreForm.setData('statut', val)}
+                                onValueChange={(val) =>
+                                    trimestreForm.setData('statut', val)
+                                }
                             >
                                 <SelectTrigger>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="a_venir">À venir</SelectItem>
-                                    <SelectItem value="en_cours">En cours</SelectItem>
-                                    <SelectItem value="cloturee">Clôturée</SelectItem>
+                                    <SelectItem value="a_venir">
+                                        À venir
+                                    </SelectItem>
+                                    <SelectItem value="en_cours">
+                                        En cours
+                                    </SelectItem>
+                                    <SelectItem value="cloturee">
+                                        Clôturée
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
 
                         <DialogFooter>
-                            <Button type="button" variant="outline" onClick={() => setIsTrimestreModalOpen(false)}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setIsTrimestreModalOpen(false)}
+                            >
                                 Annuler
                             </Button>
-                            <Button type="submit" disabled={trimestreForm.processing}>
-                                {editingTrimestre ? 'Mettre à jour' : 'Ajouter le trimestre'}
+                            <Button
+                                type="submit"
+                                disabled={trimestreForm.processing}
+                            >
+                                {editingTrimestre
+                                    ? 'Mettre à jour'
+                                    : 'Ajouter le trimestre'}
                             </Button>
                         </DialogFooter>
                     </form>
@@ -1299,100 +1657,165 @@ export default function PeriodesIndex({
                 <DialogContent className="max-w-lg">
                     <DialogHeader>
                         <DialogTitle>
-                            {editingEvaluation ? 'Modifier l\'Évaluation' : 'Nouvelle Évaluation'}
+                            {editingEvaluation
+                                ? "Modifier l'Évaluation"
+                                : 'Nouvelle Évaluation'}
                         </DialogTitle>
                         <DialogDescription>
-                            Composante du trimestre pour la collecte des notes et le calcul des moyennes.
+                            Composante du trimestre pour la collecte des notes
+                            et le calcul des moyennes.
                         </DialogDescription>
                     </DialogHeader>
 
-                    <form onSubmit={submitEvaluation} className="space-y-4 pt-2">
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <form
+                        onSubmit={submitEvaluation}
+                        className="space-y-4 pt-2"
+                    >
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Code *</Label>
+                                <Label className="text-xs font-semibold">
+                                    Code *
+                                </Label>
                                 <Input
                                     value={evaluationForm.data.code}
-                                    onChange={(e) => evaluationForm.setData('code', e.target.value)}
+                                    onChange={(e) =>
+                                        evaluationForm.setData(
+                                            'code',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="EVA-1"
                                     required
                                 />
                             </div>
-                            <div className="sm:col-span-2 space-y-1">
-                                <Label className="text-xs font-semibold">Libellé de l'évaluation *</Label>
+                            <div className="space-y-1 sm:col-span-2">
+                                <Label className="text-xs font-semibold">
+                                    Libellé de l'évaluation *
+                                </Label>
                                 <Input
                                     value={evaluationForm.data.nom}
-                                    onChange={(e) => evaluationForm.setData('nom', e.target.value)}
+                                    onChange={(e) =>
+                                        evaluationForm.setData(
+                                            'nom',
+                                            e.target.value,
+                                        )
+                                    }
                                     placeholder="ex: Évaluation 1"
                                     required
                                 />
                             </div>
                         </div>
 
-                        {selectedAnnee?.mode_calcul_moyenne === 'ponderee_pourcentage' && (
+                        {selectedAnnee?.mode_calcul_moyenne ===
+                            'ponderee_pourcentage' && (
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Poids / Pondération (%) *</Label>
+                                <Label className="text-xs font-semibold">
+                                    Poids / Pondération (%) *
+                                </Label>
                                 <Input
                                     type="number"
                                     min="0"
                                     max="100"
                                     step="0.5"
                                     value={evaluationForm.data.ponderation}
-                                    onChange={(e) => evaluationForm.setData('ponderation', parseFloat(e.target.value) || 0)}
+                                    onChange={(e) =>
+                                        evaluationForm.setData(
+                                            'ponderation',
+                                            parseFloat(e.target.value) || 0,
+                                        )
+                                    }
                                     required
                                 />
                             </div>
                         )}
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Date Début</Label>
+                                <Label className="text-xs font-semibold">
+                                    Date Début
+                                </Label>
                                 <Input
                                     type="date"
                                     value={evaluationForm.data.date_debut}
-                                    onChange={(e) => evaluationForm.setData('date_debut', e.target.value)}
+                                    onChange={(e) =>
+                                        evaluationForm.setData(
+                                            'date_debut',
+                                            e.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Date Fin</Label>
+                                <Label className="text-xs font-semibold">
+                                    Date Fin
+                                </Label>
                                 <Input
                                     type="date"
                                     value={evaluationForm.data.date_fin}
-                                    onChange={(e) => evaluationForm.setData('date_fin', e.target.value)}
+                                    onChange={(e) =>
+                                        evaluationForm.setData(
+                                            'date_fin',
+                                            e.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                         </div>
 
                         {/* Dernière ligne en 2 colonnes : Ordre chronologique & Date butoir */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold">Ordre chronologique *</Label>
+                                <Label className="text-xs font-semibold">
+                                    Ordre chronologique *
+                                </Label>
                                 <Input
                                     type="number"
                                     min="1"
                                     value={evaluationForm.data.ordre}
-                                    onChange={(e) => evaluationForm.setData('ordre', parseInt(e.target.value) || 1)}
+                                    onChange={(e) =>
+                                        evaluationForm.setData(
+                                            'ordre',
+                                            parseInt(e.target.value) || 1,
+                                        )
+                                    }
                                     required
                                 />
                             </div>
                             <div className="space-y-1">
-                                <Label className="text-xs font-semibold flex items-center gap-1.5">
+                                <Label className="flex items-center gap-1.5 text-xs font-semibold">
                                     <Clock className="size-3 text-sky-600" />
                                     Date Butoir Saisie (Optionnelle)
                                 </Label>
                                 <Input
                                     type="date"
-                                    value={evaluationForm.data.date_limite_saisie}
-                                    onChange={(e) => evaluationForm.setData('date_limite_saisie', e.target.value)}
+                                    value={
+                                        evaluationForm.data.date_limite_saisie
+                                    }
+                                    onChange={(e) =>
+                                        evaluationForm.setData(
+                                            'date_limite_saisie',
+                                            e.target.value,
+                                        )
+                                    }
                                 />
                             </div>
                         </div>
 
                         <DialogFooter>
-                            <Button type="button" variant="outline" onClick={() => setIsEvaluationModalOpen(false)}>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => setIsEvaluationModalOpen(false)}
+                            >
                                 Annuler
                             </Button>
-                            <Button type="submit" disabled={evaluationForm.processing}>
-                                {editingEvaluation ? 'Mettre à jour' : 'Ajouter l\'évaluation'}
+                            <Button
+                                type="submit"
+                                disabled={evaluationForm.processing}
+                            >
+                                {editingEvaluation
+                                    ? 'Mettre à jour'
+                                    : "Ajouter l'évaluation"}
                             </Button>
                         </DialogFooter>
                     </form>

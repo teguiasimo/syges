@@ -28,6 +28,7 @@ use App\Models\User;
 use App\Services\FinanceService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -1769,5 +1770,78 @@ class FinanceCaisseTest extends TestCase
         ]))->render();
         $this->assertStringNotContainsString('Frais Annexes', $htmlSansAnnexes);
         $this->assertStringContainsString('Montant Exigible', $htmlSansAnnexes);
+    }
+
+    /**
+     * Vérifie que l'initialisation d'un compte financier récupère proprement une collision
+     * d'unicité (`inscription_id`) si une requête concurrente insère la ligne entre le SELECT et l'INSERT.
+     *
+     * Reproduit exactement la course critique observée lors d'un préchargement Inertia (`purpose: prefetch`)
+     * suivi immédiatement du clic utilisateur sur `/administration/finances`.
+     */
+    public function test_initialisation_compte_eleve_tolere_une_insertion_concurrente(): void
+    {
+        $financeService = app(FinanceService::class);
+        $inscriptionId = $this->inscription->id;
+        $raceTriggered = false;
+
+        // Simule une requête concurrente qui insère la ligne juste avant l'INSERT Eloquent
+        CompteFinancierEleve::creating(function (CompteFinancierEleve $model) use ($inscriptionId, &$raceTriggered): void {
+            if ($raceTriggered || (int) $model->inscription_id !== $inscriptionId) {
+                return;
+            }
+
+            $raceTriggered = true;
+
+            DB::table('comptes_financiers_eleves')->insert([
+                'inscription_id' => $inscriptionId,
+                'eleve_id' => $model->eleve_id,
+                'etablissement_id' => $model->etablissement_id,
+                'annee_scolaire_id' => $model->annee_scolaire_id,
+                'debit_initial' => 0,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        });
+
+        try {
+            $compte = $financeService->initialiserCompteEleve($this->inscription, 15000);
+        } finally {
+            CompteFinancierEleve::flushEventListeners();
+        }
+
+        $this->assertTrue($raceTriggered, 'La collision concurrente doit avoir été déclenchée.');
+        $this->assertEquals(1, CompteFinancierEleve::withoutGlobalScopes()->where('inscription_id', $inscriptionId)->count());
+        $this->assertEquals(100000.0, (float) $compte->debit_initial);
+        $this->assertEquals(15000.0, (float) $compte->remise_bourse);
+        $this->assertEquals(85000.0, (float) $compte->montant_net_exigible);
+    }
+
+    /**
+     * Vérifie que la synchronisation de l'établissement reste totalement idempotente
+     * lors d'un préchargement Inertia suivi d'une visite normale, y compris sur un établissement sans tarif configuré.
+     */
+    public function test_synchroniser_comptes_etablissement_est_idempotente_sans_tarif_et_avec_prefetch(): void
+    {
+        // Supprime les tarifs pour reproduire un établissement pédagogique pur (type CES de Megueu)
+        FraisScolaire::withoutGlobalScopes()->delete();
+
+        $prefetchResponse = $this->actingAs($this->adminUser)
+            ->withHeader('Purpose', 'prefetch')
+            ->get(route('administration.finances.index', [
+                'etablissement_id' => $this->etablissement->id,
+                'annee_scolaire_id' => $this->annee->id,
+            ]));
+
+        $prefetchResponse->assertStatus(200);
+
+        $clickResponse = $this->actingAs($this->adminUser)
+            ->get(route('administration.finances.index', [
+                'etablissement_id' => $this->etablissement->id,
+                'annee_scolaire_id' => $this->annee->id,
+            ]));
+
+        $clickResponse->assertStatus(200);
+        $this->assertEquals(1, CompteFinancierEleve::withoutGlobalScopes()->where('inscription_id', $this->inscription->id)->count());
     }
 }

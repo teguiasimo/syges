@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { home } from '@/routes';
@@ -45,16 +45,21 @@ export default function AuthSplitLayout({
             : DEFAULT_LOGIN_SCENES;
 
     const rotationMs =
-        loginAppearance?.rotation_interval_ms && loginAppearance.rotation_interval_ms >= 2000
+        loginAppearance?.rotation_interval_ms &&
+        loginAppearance.rotation_interval_ms >= 2000
             ? loginAppearance.rotation_interval_ms
             : DEFAULT_ROTATION_INTERVAL_MS;
 
     const branding = loginAppearance?.branding ?? DEFAULT_LOGIN_BRANDING;
-    const brandName = branding.brand_name || name || DEFAULT_LOGIN_BRANDING.brand_name;
-    const brandSubtitle = branding.brand_subtitle || DEFAULT_LOGIN_BRANDING.brand_subtitle;
+    const brandName =
+        branding.brand_name || name || DEFAULT_LOGIN_BRANDING.brand_name;
+    const brandSubtitle =
+        branding.brand_subtitle || DEFAULT_LOGIN_BRANDING.brand_subtitle;
     const logoUrl = branding.logo_url || DEFAULT_LOGIN_BRANDING.logo_url;
-    const footerLeft = branding.footer_left || DEFAULT_LOGIN_BRANDING.footer_left;
-    const footerRight = branding.footer_right || DEFAULT_LOGIN_BRANDING.footer_right;
+    const footerLeft =
+        branding.footer_left || DEFAULT_LOGIN_BRANDING.footer_left;
+    const footerRight =
+        branding.footer_right || DEFAULT_LOGIN_BRANDING.footer_right;
 
     const [activeIdx, setActiveIdx] = useState(0);
     const [resolvedLogoUrl, setResolvedLogoUrl] = useState(logoUrl);
@@ -103,19 +108,17 @@ export default function AuthSplitLayout({
     const activeScene = slides[safeIdx];
 
     return (
-        <div className="relative min-h-screen w-full overflow-x-hidden bg-background">
+        <div className="bg-background relative min-h-screen w-full overflow-x-hidden">
             <div className="grid min-h-screen w-full grid-cols-1 lg:grid-cols-12">
                 {/* ========================================================= */}
                 {/* SECTION 1 (GAUCHE) : CARROUSEL PHOTOGRAPHIQUE CONFIGURABLE*/}
                 {/* 58% sur grand écran (7/12)                                */}
                 {/* ========================================================= */}
-                <div
-                    className="relative hidden min-h-screen flex-col justify-between overflow-hidden bg-slate-950 p-8 lg:flex lg:col-span-7 xl:col-span-7 xl:p-12 2xl:p-16 text-white border-r border-slate-800/60"
-                >
+                <div className="relative hidden min-h-screen flex-col justify-between overflow-hidden border-r border-slate-800/60 bg-slate-950 p-8 text-white lg:col-span-7 lg:flex xl:col-span-7 xl:p-12 2xl:p-16">
                     {/* Fond d'ambiance avec dégradés doux */}
-                    <div className="absolute inset-0 bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 pointer-events-none" />
-                    <div className="absolute -top-32 -left-32 size-128 rounded-full bg-indigo-600/10 blur-3xl pointer-events-none" />
-                    <div className="absolute -bottom-32 right-1/4 size-128 rounded-full bg-blue-600/10 blur-3xl pointer-events-none" />
+                    <div className="pointer-events-none absolute inset-0 bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950" />
+                    <div className="pointer-events-none absolute -top-32 -left-32 size-128 rounded-full bg-indigo-600/10 blur-3xl" />
+                    <div className="pointer-events-none absolute right-1/4 -bottom-32 size-128 rounded-full bg-blue-600/10 blur-3xl" />
 
                     {/* En-tête : Logo et identité de l'établissement/plateforme */}
                     <div className="relative z-20 min-w-0">
@@ -123,16 +126,20 @@ export default function AuthSplitLayout({
                             href={home()}
                             className="inline-flex max-w-full items-center gap-3 transition-opacity hover:opacity-90"
                         >
-                            <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl overflow-hidden bg-white/10 p-1.5 shadow-lg ring-1 ring-white/15 backdrop-blur-md">
+                            <div className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/10 p-1.5 shadow-lg ring-1 ring-white/15 backdrop-blur-md">
                                 <img
                                     src={resolvedLogoUrl}
                                     alt={`Logo ${brandName}`}
-                                    onError={() => setResolvedLogoUrl(DEFAULT_LOGIN_BRANDING.logo_url)}
+                                    onError={() =>
+                                        setResolvedLogoUrl(
+                                            DEFAULT_LOGIN_BRANDING.logo_url,
+                                        )
+                                    }
                                     className="size-full object-contain"
                                 />
                             </div>
                             <div className="flex min-w-0 flex-col">
-                                <span className="truncate text-xl xl:text-2xl font-bold tracking-tight text-white">
+                                <span className="truncate text-xl font-bold tracking-tight text-white xl:text-2xl">
                                     {brandName}
                                 </span>
                                 <span className="truncate text-xs text-slate-400">
@@ -151,13 +158,15 @@ export default function AuthSplitLayout({
                                     <div
                                         key={scene.id}
                                         className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                                            idx === safeIdx ? 'opacity-100 z-10' : 'opacity-0 z-0'
+                                            idx === safeIdx
+                                                ? 'z-10 opacity-100'
+                                                : 'z-0 opacity-0'
                                         }`}
                                     >
                                         <img
                                             src={scene.image}
                                             alt={scene.title}
-                                            className="h-full w-full object-cover object-center transform scale-102 transition-transform duration-6000 ease-out"
+                                            className="h-full w-full scale-102 transform object-cover object-center transition-transform duration-6000 ease-out"
                                         />
                                         {/* Dégradé doux pour faire ressortir la légende sans masquer l'image */}
                                         <div className="absolute inset-0 bg-linear-to-t from-slate-950/90 via-slate-950/25 to-transparent" />
@@ -170,7 +179,7 @@ export default function AuthSplitLayout({
                                         <button
                                             type="button"
                                             onClick={prevScene}
-                                            className="flex size-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-colors hover:bg-black/70 cursor-pointer"
+                                            className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-colors hover:bg-black/70"
                                             aria-label="Image précédente"
                                         >
                                             <ChevronLeft className="size-4" />
@@ -178,7 +187,7 @@ export default function AuthSplitLayout({
                                         <button
                                             type="button"
                                             onClick={nextScene}
-                                            className="flex size-8 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-colors hover:bg-black/70 cursor-pointer"
+                                            className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-colors hover:bg-black/70"
                                             aria-label="Image suivante"
                                         >
                                             <ChevronRight className="size-4" />
@@ -187,8 +196,8 @@ export default function AuthSplitLayout({
                                 )}
 
                                 {/* Légende au bas de l'image */}
-                                <div className="absolute bottom-0 inset-x-0 z-20 p-6 sm:p-8 space-y-1">
-                                    <h3 className="text-xl font-bold text-white tracking-tight drop-shadow-sm">
+                                <div className="absolute inset-x-0 bottom-0 z-20 space-y-1 p-6 sm:p-8">
+                                    <h3 className="text-xl font-bold tracking-tight text-white drop-shadow-sm">
                                         {activeScene.title}
                                     </h3>
                                     {activeScene.subtitle && (
@@ -208,7 +217,7 @@ export default function AuthSplitLayout({
                                         key={scene.id}
                                         type="button"
                                         onClick={() => setActiveIdx(idx)}
-                                        className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                                        className={`h-1.5 cursor-pointer rounded-full transition-all duration-300 ${
                                             idx === safeIdx
                                                 ? 'w-7 bg-white shadow-sm'
                                                 : 'w-1.5 bg-white/25 hover:bg-white/50'
@@ -235,21 +244,28 @@ export default function AuthSplitLayout({
                 {/* ========================================================= */}
                 <div className="relative flex min-h-screen w-full flex-col justify-between p-6 sm:p-10 lg:col-span-5 xl:col-span-5 xl:p-12 2xl:p-16">
                     {/* Logo mobile (affiché uniquement sur smartphone/tablette) */}
-                    <div className="flex items-center justify-between w-full pb-4 lg:hidden">
-                        <Link href={home()} className="flex min-w-0 max-w-full items-center gap-2.5">
-                            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl overflow-hidden shadow-xs">
+                    <div className="flex w-full items-center justify-between pb-4 lg:hidden">
+                        <Link
+                            href={home()}
+                            className="flex max-w-full min-w-0 items-center gap-2.5"
+                        >
+                            <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-xs">
                                 <img
                                     src={resolvedLogoUrl}
                                     alt={`Logo ${brandName}`}
-                                    onError={() => setResolvedLogoUrl(DEFAULT_LOGIN_BRANDING.logo_url)}
+                                    onError={() =>
+                                        setResolvedLogoUrl(
+                                            DEFAULT_LOGIN_BRANDING.logo_url,
+                                        )
+                                    }
                                     className="size-9 object-contain"
                                 />
                             </div>
                             <div className="flex min-w-0 flex-col">
-                                <span className="truncate text-base sm:text-lg font-bold tracking-tight text-foreground">
+                                <span className="text-foreground truncate text-base font-bold tracking-tight sm:text-lg">
                                     {brandName}
                                 </span>
-                                <span className="truncate text-[11px] text-muted-foreground">
+                                <span className="text-muted-foreground truncate text-[11px]">
                                     {brandSubtitle}
                                 </span>
                             </div>
@@ -257,15 +273,16 @@ export default function AuthSplitLayout({
                     </div>
 
                     {/* Carte de connexion centrée, fluide sur mobile/tablette comme sur grand écran */}
-                    <div className="my-auto mx-auto w-full max-w-md sm:max-w-lg lg:max-w-md xl:max-w-116 2xl:max-w-124">
-                        <div className="rounded-3xl border border-border/70 bg-card/95 p-8 sm:p-10 shadow-xl backdrop-blur-xl">
+                    <div className="mx-auto my-auto w-full max-w-md sm:max-w-lg lg:max-w-md xl:max-w-116 2xl:max-w-124">
+                        <div className="border-border/70 bg-card/95 rounded-3xl border p-8 shadow-xl backdrop-blur-xl sm:p-10">
                             {/* Titre sobre */}
-                            <div className="space-y-1.5 text-center mb-7">
-                                <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                            <div className="mb-7 space-y-1.5 text-center">
+                                <h1 className="text-foreground text-2xl font-bold tracking-tight">
                                     {title || 'Connexion'}
                                 </h1>
-                                <p className="text-sm text-muted-foreground">
-                                    {description || 'Entrez vos identifiants pour continuer'}
+                                <p className="text-muted-foreground text-sm">
+                                    {description ||
+                                        'Entrez vos identifiants pour continuer'}
                                 </p>
                             </div>
 
@@ -275,7 +292,7 @@ export default function AuthSplitLayout({
                     </div>
 
                     {/* Bas de page minimaliste */}
-                    <div className="pt-4 text-center text-xs text-muted-foreground/70">
+                    <div className="text-muted-foreground/70 pt-4 text-center text-xs">
                         <span>Connexion sécurisée SSL/TLS</span>
                     </div>
                 </div>

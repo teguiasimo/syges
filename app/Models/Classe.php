@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToEtablissement;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant une Classe réelle d'élèves.
@@ -23,14 +25,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $serie
  * @property int $capacite_max
  * @property bool $is_active
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Niveau $niveau
- * @property-read \App\Models\Etablissement $etablissement
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Niveau $niveau
+ * @property-read Etablissement $etablissement
  */
 class Classe extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Initialisation du modèle avec garde-fou strict d'intégrité pédagogique
@@ -82,8 +84,6 @@ class Classe extends Model
     /**
      * Accesseur / alias rétrocompatible pour la capacité maximale de la classe.
      * Renvoie la valeur de la colonne `capacite_max` (ou 50 par défaut).
-     *
-     * @return int
      */
     public function getCapaciteAttribute(): int
     {
@@ -92,8 +92,6 @@ class Classe extends Model
 
     /**
      * Relation vers l'Établissement scolaire de rattachement.
-     *
-     * @return BelongsTo
      */
     public function etablissement(): BelongsTo
     {
@@ -103,9 +101,8 @@ class Classe extends Model
     /**
      * Scope local pour filtrer les classes appartenant à un établissement précis.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param int|null $etablissementId
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeForEtablissement($query, ?int $etablissementId)
     {
@@ -118,8 +115,6 @@ class Classe extends Model
 
     /**
      * Relation plusieurs-à-un vers le Niveau parent.
-     *
-     * @return BelongsTo
      */
     public function niveau(): BelongsTo
     {
@@ -128,8 +123,6 @@ class Classe extends Model
 
     /**
      * Relation vers toutes les inscriptions associées à cette classe.
-     *
-     * @return HasMany
      */
     public function inscriptions(): HasMany
     {
@@ -138,8 +131,6 @@ class Classe extends Model
 
     /**
      * Relation vers tous les élèves inscrits dans cette classe.
-     *
-     * @return BelongsToMany
      */
     public function eleves(): BelongsToMany
     {
@@ -150,8 +141,6 @@ class Classe extends Model
 
     /**
      * Enseignant désigné Professeur Principal de la classe (Gesco Section 2.7.5).
-     *
-     * @return BelongsTo
      */
     public function professeurPrincipal(): BelongsTo
     {
@@ -160,8 +149,6 @@ class Classe extends Model
 
     /**
      * Attributions pédagogiques des cours rattachés à cette classe (Matière + Enseignant).
-     *
-     * @return HasMany
      */
     public function attributions(): HasMany
     {
@@ -170,8 +157,6 @@ class Classe extends Model
 
     /**
      * Séances d'emploi du temps associées à cette classe.
-     *
-     * @return HasMany
      */
     public function seancesEmploiTemps(): HasMany
     {
@@ -180,8 +165,6 @@ class Classe extends Model
 
     /**
      * Délibérations de conseil de classe associées.
-     *
-     * @return HasMany
      */
     public function deliberations(): HasMany
     {
@@ -190,8 +173,6 @@ class Classe extends Model
 
     /**
      * Récupère l'établissement scolaire auquel appartient cette classe.
-     *
-     * @return Etablissement|null
      */
     public function getEtablissementAttribute(): ?Etablissement
     {
@@ -202,8 +183,6 @@ class Classe extends Model
      * Détermine si la classe peut être supprimée sans compromettre l'intégrité pédagogique.
      * Une classe ne peut être supprimée QUE si elle ne contient aucune attribution de matière/professeur,
      * aucun élève inscrit, aucun cours à l'emploi du temps ni aucune délibération.
-     *
-     * @return bool
      */
     public function canBeDeleted(): bool
     {

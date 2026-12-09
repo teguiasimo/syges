@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToEtablissement;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant une Dérogation ou Dispense Officielle pour un élève (Phase 4).
@@ -24,24 +26,24 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $motif
  * @property string|null $reference_certificat
  * @property string|null $medecin_ou_autorite
- * @property \Illuminate\Support\Carbon|null $date_debut
- * @property \Illuminate\Support\Carbon|null $date_fin
+ * @property Carbon|null $date_debut
+ * @property Carbon|null $date_fin
  * @property bool $neutraliser_coefficient
  * @property string $statut
  * @property int|null $created_by
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Etablissement $etablissement
- * @property-read \App\Models\AnneeScolaire $anneeScolaire
- * @property-read \App\Models\Inscription $inscription
- * @property-read \App\Models\Eleve $eleve
- * @property-read \App\Models\Matiere $matiere
- * @property-read \App\Models\Periode|null $periode
- * @property-read \App\Models\User|null $auteur
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Etablissement $etablissement
+ * @property-read AnneeScolaire $anneeScolaire
+ * @property-read Inscription $inscription
+ * @property-read Eleve $eleve
+ * @property-read Matiere $matiere
+ * @property-read Periode|null $periode
+ * @property-read User|null $auteur
  */
 class DispenseEleve extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Nom de la table associée.
@@ -86,8 +88,6 @@ class DispenseEleve extends Model
 
     /**
      * Relation vers l'établissement.
-     *
-     * @return BelongsTo
      */
     public function etablissement(): BelongsTo
     {
@@ -96,8 +96,6 @@ class DispenseEleve extends Model
 
     /**
      * Relation vers l'année scolaire.
-     *
-     * @return BelongsTo
      */
     public function anneeScolaire(): BelongsTo
     {
@@ -106,8 +104,6 @@ class DispenseEleve extends Model
 
     /**
      * Relation vers l'inscription de l'élève.
-     *
-     * @return BelongsTo
      */
     public function inscription(): BelongsTo
     {
@@ -116,8 +112,6 @@ class DispenseEleve extends Model
 
     /**
      * Relation directe vers le profil élève.
-     *
-     * @return BelongsTo
      */
     public function eleve(): BelongsTo
     {
@@ -126,8 +120,6 @@ class DispenseEleve extends Model
 
     /**
      * Relation vers la matière faisant l'objet de la dispense (ex: EPS).
-     *
-     * @return BelongsTo
      */
     public function matiere(): BelongsTo
     {
@@ -136,8 +128,6 @@ class DispenseEleve extends Model
 
     /**
      * Relation vers la période trimestrielle concernée (null si annuelle).
-     *
-     * @return BelongsTo
      */
     public function periode(): BelongsTo
     {
@@ -146,8 +136,6 @@ class DispenseEleve extends Model
 
     /**
      * Relation vers l'utilisateur ayant saisi la dispense.
-     *
-     * @return BelongsTo
      */
     public function auteur(): BelongsTo
     {
@@ -157,8 +145,8 @@ class DispenseEleve extends Model
     /**
      * Portée pour filtrer les dispenses validées et actives.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeValidees($query)
     {

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Migration pour le Module 9 : Attribution des Classes & Matières (Cahier des charges Gesco V1.1).
- * 
+ *
  * Crée :
  * 1. La table `attributions` (Passerelle opérationnelle enseignant <-> classe <-> matière).
  * 2. La colonne `professeur_principal_id` sur la table `classes` (Gesco Section 2.7.5).

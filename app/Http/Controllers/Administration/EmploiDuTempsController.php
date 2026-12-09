@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Models\AnneeScolaire;
 use App\Models\Attribution;
 use App\Models\Classe;
-use App\Models\Etablissement;
 use App\Models\Personnel;
 use App\Models\Salle;
 use App\Models\SeanceEmploiTemps;
@@ -60,10 +59,6 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
 
     /**
      * Affiche l'espace Emplois du Temps & Gestion des Salles.
-     *
-     * @param Request $request
-     * @param EmploiDuTempsService $service
-     * @return InertiaResponse
      */
     public function index(Request $request, EmploiDuTempsService $service): InertiaResponse
     {
@@ -127,7 +122,7 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
 
             $seancesQuery->where(function ($q) use ($personnelId) {
                 $q->whereHas('attribution', fn ($sq) => $sq->where('personnel_id', $personnelId))
-                  ->orWhere('remplace_par_personnel_id', $personnelId);
+                    ->orWhere('remplace_par_personnel_id', $personnelId);
             });
 
             // Ne lister que ses propres classes et son propre profil
@@ -149,7 +144,7 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
             if ($personnelId > 0) {
                 $seancesQuery->where(function ($q) use ($personnelId) {
                     $q->whereHas('attribution', fn ($sq) => $sq->where('personnel_id', $personnelId))
-                      ->orWhere('remplace_par_personnel_id', $personnelId);
+                        ->orWhere('remplace_par_personnel_id', $personnelId);
                 });
             }
 
@@ -192,10 +187,6 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
 
     /**
      * Planifie une nouvelle séance dans la grille hebdomadaire (Gesco 13.2, 13.3).
-     *
-     * @param Request $request
-     * @param EmploiDuTempsService $service
-     * @return RedirectResponse
      */
     public function storeSeance(Request $request, EmploiDuTempsService $service): RedirectResponse
     {
@@ -224,11 +215,6 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
 
     /**
      * Modifie une séance existante avec contrôle anti-conflits.
-     *
-     * @param Request $request
-     * @param SeanceEmploiTemps $seance
-     * @param EmploiDuTempsService $service
-     * @return RedirectResponse
      */
     public function updateSeance(Request $request, SeanceEmploiTemps $seance, EmploiDuTempsService $service): RedirectResponse
     {
@@ -255,9 +241,6 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
 
     /**
      * Supprime définitivement une séance de l'emploi du temps.
-     *
-     * @param SeanceEmploiTemps $seance
-     * @return RedirectResponse
      */
     public function destroySeance(SeanceEmploiTemps $seance): RedirectResponse
     {
@@ -271,16 +254,11 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
 
         $seance->delete();
 
-        return back()->with('success', "Séance retirée de la grille hebdomadaire.");
+        return back()->with('success', 'Séance retirée de la grille hebdomadaire.');
     }
 
     /**
      * Annule une séance pour absence de l'enseignant ou fermeture (Gesco 13.4).
-     *
-     * @param Request $request
-     * @param SeanceEmploiTemps $seance
-     * @param EmploiDuTempsService $service
-     * @return RedirectResponse
      */
     public function annulerSeance(Request $request, SeanceEmploiTemps $seance, EmploiDuTempsService $service): RedirectResponse
     {
@@ -298,16 +276,11 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
 
         $service->annulerSeance($seance, $validated['motif_annulation']);
 
-        return back()->with('success', "Séance marquée comme annulée. Les emplois du temps ont été mis à jour.");
+        return back()->with('success', 'Séance marquée comme annulée. Les emplois du temps ont été mis à jour.');
     }
 
     /**
      * Affecte un remplaçant sur un créneau (Gesco 13.4).
-     *
-     * @param Request $request
-     * @param SeanceEmploiTemps $seance
-     * @param EmploiDuTempsService $service
-     * @return RedirectResponse
      */
     public function remplacerSeance(Request $request, SeanceEmploiTemps $seance, EmploiDuTempsService $service): RedirectResponse
     {
@@ -326,15 +299,11 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
 
         $service->affecterRemplacant($seance, $validated['remplace_par_personnel_id'], $validated['motif_annulation'] ?? null);
 
-        return back()->with('success', "Enseignant remplaçant affecté avec succès.");
+        return back()->with('success', 'Enseignant remplaçant affecté avec succès.');
     }
 
     /**
      * Rétablit le statut actif normal d'une séance.
-     *
-     * @param SeanceEmploiTemps $seance
-     * @param EmploiDuTempsService $service
-     * @return RedirectResponse
      */
     public function retablirSeance(SeanceEmploiTemps $seance, EmploiDuTempsService $service): RedirectResponse
     {
@@ -348,14 +317,11 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
 
         $service->retablirSeance($seance);
 
-        return back()->with('success', "Séance rétablie avec succès.");
+        return back()->with('success', 'Séance rétablie avec succès.');
     }
 
     /**
      * Enregistre une nouvelle salle physique (Gesco 13.1).
-     *
-     * @param Request $request
-     * @return RedirectResponse
      */
     public function storeSalle(Request $request): RedirectResponse
     {
@@ -378,15 +344,11 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
 
         Salle::create($validated);
 
-        return back()->with('success', "Salle pédagogique enregistrée avec succès.");
+        return back()->with('success', 'Salle pédagogique enregistrée avec succès.');
     }
 
     /**
      * Modifie une salle physique existante.
-     *
-     * @param Request $request
-     * @param Salle $salle
-     * @return RedirectResponse
      */
     public function updateSalle(Request $request, Salle $salle): RedirectResponse
     {
@@ -408,14 +370,11 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
 
         $salle->update($validated);
 
-        return back()->with('success', "Caractéristiques de la salle actualisées.");
+        return back()->with('success', 'Caractéristiques de la salle actualisées.');
     }
 
     /**
      * Supprime une salle physique.
-     *
-     * @param Salle $salle
-     * @return RedirectResponse
      */
     public function destroySalle(Salle $salle): RedirectResponse
     {
@@ -428,6 +387,6 @@ class EmploiDuTempsController extends Controller implements HasMiddleware
 
         $salle->delete();
 
-        return back()->with('success', "Salle retirée du répertoire.");
+        return back()->with('success', 'Salle retirée du répertoire.');
     }
 }

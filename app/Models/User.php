@@ -53,8 +53,6 @@ class User extends Authenticatable
      * Garantit l'étanchéité multi-tenant : si un utilisateur n'est pas Super-Admin
      * et n'a pas d'établissement direct, synchronise son établissement depuis sa fiche Personnel
      * (et désactive `has_global_access` s'il est rattaché à un campus spécifique).
-     *
-     * @return void
      */
     protected static function booted(): void
     {

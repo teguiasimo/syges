@@ -85,8 +85,6 @@ class SanctionDisciplinaire extends Model
     /**
      * Renvoie le niveau de sévérité numérique pour déterminer la sanction principale du bulletin
      * (Gesco V1.1 - Module 12.3 : Exclusion définitive > Exclusion temporaire > Blâme > Avertissement > Retenue).
-     *
-     * @return int
      */
     public function getSeveriteAttribute(): int
     {

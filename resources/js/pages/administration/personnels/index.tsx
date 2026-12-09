@@ -16,7 +16,7 @@ import {
     UserPlus,
     Users,
 } from 'lucide-react';
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -68,19 +68,6 @@ const FONCTIONS_LISTE = [
 ];
 
 /**
- * Types de contrats pour le filtre.
- */
-const _CONTRATS_LISTE = [
-    'Permanent',
-    'CDI (Contrat à Durée Indéterminée)',
-    'CDD (Contrat à Durée Déterminée)',
-    'Vacataire / Horaire',
-    'Fonctionnaire',
-    'Stagiaire',
-    'Prestataire externe',
-];
-
-/**
  * Statuts possibles pour le filtre et le changement rapide.
  */
 const STATUTS_LISTE = [
@@ -91,7 +78,6 @@ const STATUTS_LISTE = [
     'Retraité',
     'Licencié',
 ];
-
 
 /**
  * Page principale du Module 8 : Personnel & Ressources Humaines (RH).
@@ -113,32 +99,50 @@ export default function PersonnelsIndex({
     const { t: _t } = useTranslation();
 
     // Onglet actif : 'personnel' | 'departements'
-    const [activeTab, setActiveTab] = useState<'personnel' | 'departements'>('personnel');
+    const [activeTab, setActiveTab] = useState<'personnel' | 'departements'>(
+        'personnel',
+    );
 
     // États d'ouverture des modales
     const [isEditPersonnelOpen, setIsEditPersonnelOpen] = useState(false);
-    const [selectedPersonnelForEdit, setSelectedPersonnelForEdit] = useState<Personnel | null>(null);
+    const [selectedPersonnelForEdit, setSelectedPersonnelForEdit] =
+        useState<Personnel | null>(null);
 
     const [isDetailOpen, setIsDetailOpen] = useState(false);
-    const [selectedPersonnelForDetail, setSelectedPersonnelForDetail] = useState<Personnel | null>(null);
+    const [selectedPersonnelForDetail, setSelectedPersonnelForDetail] =
+        useState<Personnel | null>(null);
 
     const [isDepartementModalOpen, setIsDepartementModalOpen] = useState(false);
-    const [selectedDepartementForEdit, setSelectedDepartementForEdit] = useState<Departement | null>(null);
+    const [selectedDepartementForEdit, setSelectedDepartementForEdit] =
+        useState<Departement | null>(null);
 
     // Modale de changement de statut rapide
-    const [personnelToToggleStatus, setPersonnelToToggleStatus] = useState<Personnel | null>(null);
+    const [personnelToToggleStatus, setPersonnelToToggleStatus] =
+        useState<Personnel | null>(null);
     const [newStatusValue, setNewStatusValue] = useState<string>('Actif');
 
     // Modales de suppression / archivage
-    const [personnelToDelete, setPersonnelToDelete] = useState<Personnel | null>(null);
-    const [departementToDelete, setDepartementToDelete] = useState<Departement | null>(null);
+    const [personnelToDelete, setPersonnelToDelete] =
+        useState<Personnel | null>(null);
+    const [departementToDelete, setDepartementToDelete] =
+        useState<Departement | null>(null);
 
     // Filtres d'affichage locaux
-    const [filterEtablissement, setFilterEtablissement] = useState<string>(initialFilters?.etablissement_id || 'all');
-    const [filterDepartement, setFilterDepartement] = useState<string>(initialFilters?.departement_id || 'all');
-    const [filterFonction, setFilterFonction] = useState<string>(initialFilters?.fonction || 'all');
-    const [filterContrat, setFilterContrat] = useState<string>(initialFilters?.contrat || 'all');
-    const [filterStatut, setFilterStatut] = useState<string>(initialFilters?.statut || 'all');
+    const [filterEtablissement, setFilterEtablissement] = useState<string>(
+        initialFilters?.etablissement_id || 'all',
+    );
+    const [filterDepartement, setFilterDepartement] = useState<string>(
+        initialFilters?.departement_id || 'all',
+    );
+    const [filterFonction, setFilterFonction] = useState<string>(
+        initialFilters?.fonction || 'all',
+    );
+    const [filterContrat, setFilterContrat] = useState<string>(
+        initialFilters?.contrat || 'all',
+    );
+    const [filterStatut, setFilterStatut] = useState<string>(
+        initialFilters?.statut || 'all',
+    );
 
     /**
      * Rang hiérarchique protocolaire pour l'ordonnancement du registre du personnel :
@@ -147,14 +151,23 @@ export default function PersonnelsIndex({
      * 3. Corps enseignant (Professeurs / Enseignants)
      * 4. Personnel d'appui et services (Documentaliste, Infirmière, Gardien, Agent d'entretien...)
      */
-    const getHierarchyRank = (fonction: string, isEnseignant: boolean): number => {
+    const getHierarchyRank = (
+        fonction: string,
+        isEnseignant: boolean,
+    ): number => {
         const f = (fonction || '').toLowerCase().trim();
         if (
-            (f.includes('directeur') && !f.includes('études') && !f.includes('etudes') && !f.includes('adjoint')) ||
-            (f.includes('directrice') && !f.includes('études') && !f.includes('etudes') && !f.includes('adjoint')) ||
+            (f.includes('directeur') &&
+                !f.includes('études') &&
+                !f.includes('etudes') &&
+                !f.includes('adjoint')) ||
+            (f.includes('directrice') &&
+                !f.includes('études') &&
+                !f.includes('etudes') &&
+                !f.includes('adjoint')) ||
             f.includes('proviseur') ||
             f.includes('principal') ||
-            f.includes('chef d\'établissement') ||
+            f.includes("chef d'établissement") ||
             f.includes('chef d’établissement')
         ) {
             return 1;
@@ -192,14 +205,25 @@ export default function PersonnelsIndex({
      */
     const filteredPersonnels = useMemo(() => {
         const list = personnels.filter((p) => {
-            if (filterEtablissement !== 'all' && String(p.etablissement_id) !== filterEtablissement) {
+            if (
+                filterEtablissement !== 'all' &&
+                String(p.etablissement_id) !== filterEtablissement
+            ) {
                 return false;
             }
             if (filterDepartement !== 'all') {
-                if (filterDepartement === 'none' && p.departement_id !== null) return false;
-                if (filterDepartement !== 'none' && String(p.departement_id) !== filterDepartement) return false;
+                if (filterDepartement === 'none' && p.departement_id !== null)
+                    return false;
+                if (
+                    filterDepartement !== 'none' &&
+                    String(p.departement_id) !== filterDepartement
+                )
+                    return false;
             }
-            if (filterFonction !== 'all' && p.fonction_principale !== filterFonction) {
+            if (
+                filterFonction !== 'all' &&
+                p.fonction_principale !== filterFonction
+            ) {
                 return false;
             }
             if (filterContrat !== 'all' && p.type_contrat !== filterContrat) {
@@ -212,12 +236,25 @@ export default function PersonnelsIndex({
         });
 
         return list.slice().sort((a, b) => {
-            const rankA = getHierarchyRank(a.fonction_principale, Boolean(a.is_enseignant));
-            const rankB = getHierarchyRank(b.fonction_principale, Boolean(b.is_enseignant));
+            const rankA = getHierarchyRank(
+                a.fonction_principale,
+                Boolean(a.is_enseignant),
+            );
+            const rankB = getHierarchyRank(
+                b.fonction_principale,
+                Boolean(b.is_enseignant),
+            );
             if (rankA !== rankB) return rankA - rankB;
             return a.nom.localeCompare(b.nom, 'fr', { sensitivity: 'base' });
         });
-    }, [personnels, filterEtablissement, filterDepartement, filterFonction, filterContrat, filterStatut]);
+    }, [
+        personnels,
+        filterEtablissement,
+        filterDepartement,
+        filterFonction,
+        filterContrat,
+        filterStatut,
+    ]);
 
     /**
      * Réinitialisation de l'ensemble des filtres.
@@ -244,14 +281,17 @@ export default function PersonnelsIndex({
                     toast.success('Statut mis à jour !', {
                         description: `Le statut de ${personnelToToggleStatus.nom} a été basculé sur "${newStatusValue}".`,
                         position: 'top-right',
-                        className: 'bg-emerald-600 text-white border-emerald-700',
+                        className:
+                            'bg-emerald-600 text-white border-emerald-700',
                     });
                     setPersonnelToToggleStatus(null);
                 },
                 onError: () => {
-                    toast.error('Erreur lors du changement de statut', { position: 'top-right' });
+                    toast.error('Erreur lors du changement de statut', {
+                        position: 'top-right',
+                    });
                 },
-            }
+            },
         );
     };
 
@@ -271,7 +311,9 @@ export default function PersonnelsIndex({
                 setPersonnelToDelete(null);
             },
             onError: () => {
-                toast.error('Impossible d\'archiver ce personnel', { position: 'top-right' });
+                toast.error("Impossible d'archiver ce personnel", {
+                    position: 'top-right',
+                });
             },
         });
     };
@@ -282,19 +324,25 @@ export default function PersonnelsIndex({
     const handleConfirmDeleteDepartement = () => {
         if (!departementToDelete) return;
 
-        router.delete(`/administration/personnels/departements/${departementToDelete.id}`, {
-            onSuccess: () => {
-                toast.success('Département supprimé avec succès !', {
-                    description: `Le département ${departementToDelete.nom} a été retiré.`,
-                    position: 'top-right',
-                    className: 'bg-emerald-600 text-white border-emerald-700',
-                });
-                setDepartementToDelete(null);
+        router.delete(
+            `/administration/personnels/departements/${departementToDelete.id}`,
+            {
+                onSuccess: () => {
+                    toast.success('Département supprimé avec succès !', {
+                        description: `Le département ${departementToDelete.nom} a été retiré.`,
+                        position: 'top-right',
+                        className:
+                            'bg-emerald-600 text-white border-emerald-700',
+                    });
+                    setDepartementToDelete(null);
+                },
+                onError: () => {
+                    toast.error('Impossible de supprimer ce département', {
+                        position: 'top-right',
+                    });
+                },
             },
-            onError: () => {
-                toast.error('Impossible de supprimer ce département', { position: 'top-right' });
-            },
-        });
+        );
     };
 
     // ==========================================
@@ -304,22 +352,28 @@ export default function PersonnelsIndex({
         return [
             {
                 accessorKey: 'matricule',
-                header: () => <span className="font-semibold text-xs">Matricule</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">Matricule</span>
+                ),
                 cell: ({ row }) => (
-                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-muted text-muted-foreground border">
+                    <span className="bg-muted text-muted-foreground rounded border px-2 py-0.5 font-mono text-xs font-semibold">
                         {row.original.matricule}
                     </span>
                 ),
             },
             {
                 accessorKey: 'nom_complet',
-                header: () => <span className="font-semibold text-xs">Nom & Prénoms</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">Nom & Prénoms</span>
+                ),
                 cell: ({ row }) => {
                     const p = row.original;
                     const fullName = `${p.nom} ${p.prenom || ''}`.trim();
                     return (
-                        <div className="flex items-center gap-2.5 min-w-0 max-w-xs">
-                            <div className={`size-8 rounded-full font-bold text-xs flex items-center justify-center border shrink-0 ${getAvatarStyle(fullName)}`}>
+                        <div className="flex max-w-xs min-w-0 items-center gap-2.5">
+                            <div
+                                className={`flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${getAvatarStyle(fullName)}`}
+                            >
                                 {p.nom.slice(0, 1)}
                                 {p.prenom ? p.prenom.slice(0, 1) : ''}
                             </div>
@@ -330,12 +384,12 @@ export default function PersonnelsIndex({
                                         setSelectedPersonnelForDetail(p);
                                         setIsDetailOpen(true);
                                     }}
-                                    className="font-medium text-foreground hover:text-primary hover:underline text-left cursor-pointer text-xs sm:text-sm block truncate w-full transition-colors"
+                                    className="text-foreground hover:text-primary block w-full cursor-pointer truncate text-left text-xs font-medium transition-colors hover:underline sm:text-sm"
                                     title={fullName}
                                 >
                                     {fullName}
                                 </button>
-                                <span className="text-[11px] text-muted-foreground block truncate">
+                                <span className="text-muted-foreground block truncate text-[11px]">
                                     {p.sexe === 'M' ? 'Homme' : 'Femme'}
                                 </span>
                             </div>
@@ -345,15 +399,19 @@ export default function PersonnelsIndex({
             },
             {
                 accessorKey: 'fonction_principale',
-                header: () => <span className="font-semibold text-xs">Fonction & Contrat</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">
+                        Fonction & Contrat
+                    </span>
+                ),
                 cell: ({ row }) => {
                     const p = row.original;
                     return (
                         <div className="space-y-0.5">
-                            <span className="font-medium text-xs text-foreground block">
+                            <span className="text-foreground block text-xs font-medium">
                                 {p.fonction_principale}
                             </span>
-                            <span className="text-[11px] text-muted-foreground block truncate max-w-35">
+                            <span className="text-muted-foreground block max-w-35 truncate text-[11px]">
                                 {p.type_contrat}
                             </span>
                         </div>
@@ -362,16 +420,26 @@ export default function PersonnelsIndex({
             },
             {
                 accessorKey: 'etablissement.nom',
-                header: () => <span className="font-semibold text-xs">Établissement & Dpt</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">
+                        Établissement & Dpt
+                    </span>
+                ),
                 cell: ({ row }) => {
                     const p = row.original;
                     return (
                         <div className="space-y-0.5 text-xs">
-                            <span className="font-medium text-foreground block truncate max-w-32.5">
+                            <span className="text-foreground block max-w-32.5 truncate font-medium">
                                 {p.etablissement ? p.etablissement.nom : '-'}
                             </span>
-                            <span className="text-[11px] text-muted-foreground block truncate max-w-32.5">
-                                {p.departement ? p.departement.nom : <em className="text-muted-foreground/60">Sans département</em>}
+                            <span className="text-muted-foreground block max-w-32.5 truncate text-[11px]">
+                                {p.departement ? (
+                                    p.departement.nom
+                                ) : (
+                                    <em className="text-muted-foreground/60">
+                                        Sans département
+                                    </em>
+                                )}
                             </span>
                         </div>
                     );
@@ -379,20 +447,29 @@ export default function PersonnelsIndex({
             },
             {
                 id: 'charge_enseignement',
-                header: () => <span className="font-semibold text-xs">Enseignement</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">Enseignement</span>
+                ),
                 cell: ({ row }) => {
                     const p = row.original;
                     if (!p.is_enseignant) {
-                        return <span className="text-muted-foreground/60 text-xs">Administratif</span>;
+                        return (
+                            <span className="text-muted-foreground/60 text-xs">
+                                Administratif
+                            </span>
+                        );
                     }
                     return (
                         <div className="space-y-0.5">
-                            <Badge variant="outline" className="bg-indigo-50 text-indigo-700 border-indigo-200 text-[11px] font-medium">
-                                <GraduationCap className="size-3 mr-1 text-indigo-600" />
+                            <Badge
+                                variant="outline"
+                                className="border-indigo-200 bg-indigo-50 text-[11px] font-medium text-indigo-700"
+                            >
+                                <GraduationCap className="mr-1 size-3 text-indigo-600" />
                                 {p.volume_horaire_hebdo}h / sem.
                             </Badge>
                             {p.specialite && (
-                                <span className="text-[11px] text-muted-foreground block truncate max-w-30">
+                                <span className="text-muted-foreground block max-w-30 truncate text-[11px]">
                                     {p.specialite}
                                 </span>
                             )}
@@ -402,17 +479,22 @@ export default function PersonnelsIndex({
             },
             {
                 accessorKey: 'telephone',
-                header: () => <span className="font-semibold text-xs">Contact</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">Contact</span>
+                ),
                 cell: ({ row }) => {
                     const p = row.original;
                     return (
-                        <div className="text-xs space-y-0.5">
-                            <a href={`tel:${p.telephone}`} className="text-foreground hover:text-primary flex items-center gap-1 font-mono transition-colors">
-                                <Phone className="size-3 text-muted-foreground" />
+                        <div className="space-y-0.5 text-xs">
+                            <a
+                                href={`tel:${p.telephone}`}
+                                className="text-foreground hover:text-primary flex items-center gap-1 font-mono transition-colors"
+                            >
+                                <Phone className="text-muted-foreground size-3" />
                                 {p.telephone}
                             </a>
                             {p.email && (
-                                <span className="text-[11px] text-muted-foreground block truncate max-w-32.5">
+                                <span className="text-muted-foreground block max-w-32.5 truncate text-[11px]">
                                     {p.email}
                                 </span>
                             )}
@@ -422,19 +504,21 @@ export default function PersonnelsIndex({
             },
             {
                 id: 'compte_syges',
-                header: () => <span className="font-semibold text-xs">Compte SYGES</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">Compte SYGES</span>
+                ),
                 cell: ({ row }) => {
                     const p = row.original;
                     if (p.user) {
                         return (
-                            <Badge className="bg-sky-50 text-sky-700 border-sky-200 text-[11px] font-medium inline-flex items-center gap-1">
+                            <Badge className="inline-flex items-center gap-1 border-sky-200 bg-sky-50 text-[11px] font-medium text-sky-700">
                                 <KeyRound className="size-3 text-sky-600" />
                                 {p.user.login}
                             </Badge>
                         );
                     }
                     return (
-                        <span className="text-[11px] text-muted-foreground/60 italic">
+                        <span className="text-muted-foreground/60 text-[11px] italic">
                             Non lié
                         </span>
                     );
@@ -442,16 +526,21 @@ export default function PersonnelsIndex({
             },
             {
                 accessorKey: 'statut',
-                header: () => <span className="font-semibold text-xs">Statut</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">Statut</span>
+                ),
                 cell: ({ row }) => {
                     const statut = row.original.statut;
-                    let colorClass = 'bg-zinc-100 text-zinc-700 border-zinc-200';
+                    let colorClass =
+                        'bg-zinc-100 text-zinc-700 border-zinc-200';
                     if (statut === 'Actif') {
-                        colorClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                        colorClass =
+                            'bg-emerald-50 text-emerald-700 border-emerald-200';
                     } else if (statut === 'En congé') {
                         colorClass = 'bg-blue-50 text-blue-700 border-blue-200';
                     } else if (statut === 'Suspendu') {
-                        colorClass = 'bg-amber-50 text-amber-700 border-amber-200';
+                        colorClass =
+                            'bg-amber-50 text-amber-700 border-amber-200';
                     }
 
                     return (
@@ -462,7 +551,7 @@ export default function PersonnelsIndex({
                                 setNewStatusValue(statut);
                             }}
                             title="Cliquer pour changer le statut"
-                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border cursor-pointer hover:opacity-80 transition-opacity ${colorClass}`}
+                            className={`inline-flex cursor-pointer items-center rounded-full border px-2 py-0.5 text-xs font-medium transition-opacity hover:opacity-80 ${colorClass}`}
                         >
                             {statut}
                         </button>
@@ -471,7 +560,11 @@ export default function PersonnelsIndex({
             },
             {
                 id: 'actions',
-                header: () => <div className="text-right pr-2 font-semibold text-xs">Actions</div>,
+                header: () => (
+                    <div className="pr-2 text-right text-xs font-semibold">
+                        Actions
+                    </div>
+                ),
                 cell: ({ row }) => {
                     const p = row.original;
                     return (
@@ -485,7 +578,7 @@ export default function PersonnelsIndex({
                                     setIsDetailOpen(true);
                                 }}
                                 title="Voir la fiche détaillée"
-                                className="size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+                                className="text-muted-foreground hover:text-foreground hover:bg-muted size-8 cursor-pointer rounded-lg"
                             >
                                 <Eye className="size-4" />
                             </Button>
@@ -500,7 +593,7 @@ export default function PersonnelsIndex({
                                         setIsEditPersonnelOpen(true);
                                     }}
                                     title="Modifier la fiche"
-                                    className="size-8 rounded-lg text-blue-600 hover:text-blue-700 hover:bg-blue-50 cursor-pointer"
+                                    className="size-8 cursor-pointer rounded-lg text-blue-600 hover:bg-blue-50 hover:text-blue-700"
                                 >
                                     <Edit2 className="size-4" />
                                 </Button>
@@ -513,7 +606,7 @@ export default function PersonnelsIndex({
                                     size="icon"
                                     onClick={() => setPersonnelToDelete(p)}
                                     title="Archiver ce personnel"
-                                    className="size-8 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                                    className="size-8 cursor-pointer rounded-lg text-rose-600 hover:bg-rose-50 hover:text-rose-700"
                                 >
                                     <Trash2 className="size-4" />
                                 </Button>
@@ -532,42 +625,58 @@ export default function PersonnelsIndex({
         return [
             {
                 accessorKey: 'code',
-                header: () => <span className="font-semibold text-xs">Code</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">Code</span>
+                ),
                 cell: ({ row }) => (
-                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-muted text-muted-foreground border">
+                    <span className="bg-muted text-muted-foreground rounded border px-2 py-0.5 font-mono text-xs font-semibold">
                         {row.original.code || '-'}
                     </span>
                 ),
             },
             {
                 accessorKey: 'nom',
-                header: () => <span className="font-semibold text-xs">Nom du Département</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">
+                        Nom du Département
+                    </span>
+                ),
                 cell: ({ row }) => (
-                    <span className="font-semibold text-sm text-foreground block">
+                    <span className="text-foreground block text-sm font-semibold">
                         {row.original.nom}
                     </span>
                 ),
             },
             {
                 id: 'chef',
-                header: () => <span className="font-semibold text-xs">Chef de Département</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">
+                        Chef de Département
+                    </span>
+                ),
                 cell: ({ row }) => {
                     const dep = row.original;
                     if (dep.chef_departement) {
-                        const chefName = `${dep.chef_departement.nom} ${dep.chef_departement.prenom || ''}`.trim();
+                        const chefName =
+                            `${dep.chef_departement.nom} ${dep.chef_departement.prenom || ''}`.trim();
                         return (
-                            <div className="flex items-center gap-2 text-xs font-medium text-foreground min-w-0 max-w-xs">
-                                <div className={`size-6 rounded-full font-bold text-[10px] flex items-center justify-center border shrink-0 ${getAvatarStyle(chefName)}`}>
+                            <div className="text-foreground flex max-w-xs min-w-0 items-center gap-2 text-xs font-medium">
+                                <div
+                                    className={`flex size-6 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${getAvatarStyle(chefName)}`}
+                                >
                                     {dep.chef_departement.nom.slice(0, 1)}
                                 </div>
-                                <span className="truncate block" title={`${chefName} (${dep.chef_departement.matricule})`}>
+                                <span
+                                    className="block truncate"
+                                    title={`${chefName} (${dep.chef_departement.matricule})`}
+                                >
                                     {chefName}
                                 </span>
                             </div>
                         );
                     }
                     return (
-                        <span className="text-xs text-muted-foreground/60 italic">
+                        <span className="text-muted-foreground/60 text-xs italic">
                             Non désigné
                         </span>
                     );
@@ -575,23 +684,32 @@ export default function PersonnelsIndex({
             },
             {
                 accessorKey: 'personnels_count',
-                header: () => <span className="font-semibold text-xs">Effectif Rattaché</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">
+                        Effectif Rattaché
+                    </span>
+                ),
                 cell: ({ row }) => (
-                    <Badge variant="outline" className="text-xs font-semibold bg-sky-50/50 text-sky-700 border-sky-200">
-                        <Users className="size-3 mr-1 text-sky-600" />
+                    <Badge
+                        variant="outline"
+                        className="border-sky-200 bg-sky-50/50 text-xs font-semibold text-sky-700"
+                    >
+                        <Users className="mr-1 size-3 text-sky-600" />
                         {row.original.personnels_count ?? 0} enseignant(s)
                     </Badge>
                 ),
             },
             {
                 accessorKey: 'is_active',
-                header: () => <span className="font-semibold text-xs">Statut</span>,
+                header: () => (
+                    <span className="text-xs font-semibold">Statut</span>
+                ),
                 cell: ({ row }) => (
                     <Badge
                         className={`text-xs font-medium ${
                             row.original.is_active
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : 'bg-zinc-100 text-zinc-700 border-zinc-200'
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                : 'border-zinc-200 bg-zinc-100 text-zinc-700'
                         }`}
                     >
                         {row.original.is_active ? 'Actif' : 'Inactif'}
@@ -600,7 +718,11 @@ export default function PersonnelsIndex({
             },
             {
                 id: 'actions',
-                header: () => <div className="text-right pr-2 font-semibold text-xs">Actions</div>,
+                header: () => (
+                    <div className="pr-2 text-right text-xs font-semibold">
+                        Actions
+                    </div>
+                ),
                 cell: ({ row }) => {
                     const dep = row.original;
                     return (
@@ -615,7 +737,7 @@ export default function PersonnelsIndex({
                                         setIsDepartementModalOpen(true);
                                     }}
                                     title="Modifier le département"
-                                    className="size-8 rounded-lg text-blue-600 hover:text-blue-700 hover:bg-blue-50 cursor-pointer"
+                                    className="size-8 cursor-pointer rounded-lg text-blue-600 hover:bg-blue-50 hover:text-blue-700"
                                 >
                                     <Edit2 className="size-4" />
                                 </Button>
@@ -628,7 +750,7 @@ export default function PersonnelsIndex({
                                     size="icon"
                                     onClick={() => setDepartementToDelete(dep)}
                                     title="Supprimer le département"
-                                    className="size-8 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"
+                                    className="size-8 cursor-pointer rounded-lg text-rose-600 hover:bg-rose-50 hover:text-rose-700"
                                 >
                                     <Trash2 className="size-4" />
                                 </Button>
@@ -645,40 +767,43 @@ export default function PersonnelsIndex({
             <Head title="Personnel & Ressources Humaines - Administration" />
 
             {/* Conteneur principal plein écran fluide et responsive sans contrainte artificielle de largeur */}
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8 w-full min-w-0">
+            <div className="flex h-full w-full min-w-0 flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
                 {/* EN-TÊTE PRINCIPAL RESPONSIVE */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <div className="flex items-center gap-3">
-                            <div className="p-2.5 rounded-xl bg-blue-50 text-blue-600 border border-blue-200 shrink-0">
+                            <div className="shrink-0 rounded-xl border border-blue-200 bg-blue-50 p-2.5 text-blue-600">
                                 <Briefcase className="size-7" />
                             </div>
                             <div>
-                                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                                <h1 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
                                     Personnel & Ressources Humaines
                                 </h1>
-                                <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-                                    Gestion du personnel, contrats, qualifications pédagogiques et départements.
+                                <p className="text-muted-foreground mt-0.5 text-xs sm:text-sm">
+                                    Gestion du personnel, contrats,
+                                    qualifications pédagogiques et départements.
                                 </p>
                             </div>
                         </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-wrap">
+                    <div className="flex flex-col flex-wrap items-stretch gap-2.5 sm:flex-row sm:items-center">
                         {/* Impression officielle de la liste du personnel */}
                         <Button
                             type="button"
                             variant="outline"
                             onClick={() => {
-                                const url = filterEtablissement && filterEtablissement !== 'all'
-                                    ? `/administration/documents/liste-personnel?etablissement_id=${filterEtablissement}`
-                                    : '/administration/documents/liste-personnel';
+                                const url =
+                                    filterEtablissement &&
+                                    filterEtablissement !== 'all'
+                                        ? `/administration/documents/liste-personnel?etablissement_id=${filterEtablissement}`
+                                        : '/administration/documents/liste-personnel';
                                 window.open(url, '_blank');
                             }}
-                            className="cursor-pointer font-medium text-xs sm:text-sm border-slate-300 bg-white hover:bg-slate-50 w-full sm:w-auto"
+                            className="w-full cursor-pointer border-slate-300 bg-white text-xs font-medium hover:bg-slate-50 sm:w-auto sm:text-sm"
                             title="Imprimer la liste officielle du personnel et corps enseignant (PDF)"
                         >
-                            <Printer className="size-4 mr-1.5 text-slate-600" />
+                            <Printer className="mr-1.5 size-4 text-slate-600" />
                             <span>Liste du personnel (PDF)</span>
                         </Button>
 
@@ -690,9 +815,9 @@ export default function PersonnelsIndex({
                                     setSelectedDepartementForEdit(null);
                                     setIsDepartementModalOpen(true);
                                 }}
-                                className="cursor-pointer font-medium text-xs sm:text-sm border-amber-300 bg-amber-50/60 text-amber-800 hover:bg-amber-100/70 w-full sm:w-auto"
+                                className="w-full cursor-pointer border-amber-300 bg-amber-50/60 text-xs font-medium text-amber-800 hover:bg-amber-100/70 sm:w-auto sm:text-sm"
                             >
-                                <BookOpen className="size-4 mr-1.5 text-amber-600" />
+                                <BookOpen className="mr-1.5 size-4 text-amber-600" />
                                 Nouveau département
                             </Button>
                         )}
@@ -700,10 +825,10 @@ export default function PersonnelsIndex({
                         {can.manage && (
                             <Button
                                 asChild
-                                className="bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer font-semibold shadow-sm text-xs sm:text-sm w-full sm:w-auto"
+                                className="w-full cursor-pointer bg-emerald-600 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 sm:w-auto sm:text-sm"
                             >
                                 <Link href="/administration/personnels/create">
-                                    <UserPlus className="size-4 mr-1.5" />
+                                    <UserPlus className="mr-1.5 size-4" />
                                     Nouveau personnel
                                 </Link>
                             </Button>
@@ -712,67 +837,87 @@ export default function PersonnelsIndex({
                 </div>
 
                 {/* KPI SYNTHÈSE STATISTIQUE - Palette diversifiée (Ardoise, Émeraude, Bleu, Ambre, Bleu Ciel) */}
-                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-5 gap-3">
-                    <div className="p-4 rounded-xl bg-card border border-border/80 shadow-2xs space-y-2">
+                <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-5">
+                    <div className="bg-card border-border/80 space-y-2 rounded-xl border p-4 shadow-2xs">
                         <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-medium text-muted-foreground">Effectif Total</span>
+                            <span className="text-muted-foreground text-xs font-medium">
+                                Effectif Total
+                            </span>
                             <div className="flex size-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
                                 <Users className="size-4" />
                             </div>
                         </div>
-                        <div className="text-2xl font-bold tabular-nums text-foreground">{stats.total}</div>
+                        <div className="text-foreground text-2xl font-bold tabular-nums">
+                            {stats.total}
+                        </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-card border border-border/80 shadow-2xs space-y-2">
+                    <div className="bg-card border-border/80 space-y-2 rounded-xl border p-4 shadow-2xs">
                         <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-medium text-muted-foreground">Personnel Actif</span>
+                            <span className="text-muted-foreground text-xs font-medium">
+                                Personnel Actif
+                            </span>
                             <div className="flex size-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
                                 <UserCheck className="size-4" />
                             </div>
                         </div>
-                        <div className="text-2xl font-bold tabular-nums text-emerald-600">{stats.actifs}</div>
+                        <div className="text-2xl font-bold text-emerald-600 tabular-nums">
+                            {stats.actifs}
+                        </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-card border border-border/80 shadow-2xs space-y-2">
+                    <div className="bg-card border-border/80 space-y-2 rounded-xl border p-4 shadow-2xs">
                         <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-medium text-muted-foreground">Enseignants</span>
+                            <span className="text-muted-foreground text-xs font-medium">
+                                Enseignants
+                            </span>
                             <div className="flex size-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                                 <GraduationCap className="size-4" />
                             </div>
                         </div>
-                        <div className="text-2xl font-bold tabular-nums text-blue-600">{stats.enseignants}</div>
+                        <div className="text-2xl font-bold text-blue-600 tabular-nums">
+                            {stats.enseignants}
+                        </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-card border border-border/80 shadow-2xs space-y-2">
+                    <div className="bg-card border-border/80 space-y-2 rounded-xl border p-4 shadow-2xs">
                         <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-medium text-muted-foreground">Départements</span>
+                            <span className="text-muted-foreground text-xs font-medium">
+                                Départements
+                            </span>
                             <div className="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
                                 <BookOpen className="size-4" />
                             </div>
                         </div>
-                        <div className="text-2xl font-bold tabular-nums text-amber-600">{stats.departementsCount}</div>
+                        <div className="text-2xl font-bold text-amber-600 tabular-nums">
+                            {stats.departementsCount}
+                        </div>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-card border border-border/80 shadow-2xs space-y-2 min-[420px]:col-span-2 lg:col-span-1">
+                    <div className="bg-card border-border/80 space-y-2 rounded-xl border p-4 shadow-2xs min-[420px]:col-span-2 lg:col-span-1">
                         <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-medium text-muted-foreground">Comptes SYGES</span>
+                            <span className="text-muted-foreground text-xs font-medium">
+                                Comptes SYGES
+                            </span>
                             <div className="flex size-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
                                 <KeyRound className="size-4" />
                             </div>
                         </div>
-                        <div className="text-2xl font-bold tabular-nums text-sky-600">{stats.avecCompte}</div>
+                        <div className="text-2xl font-bold text-sky-600 tabular-nums">
+                            {stats.avecCompte}
+                        </div>
                     </div>
                 </div>
 
                 {/* ONGLET DE NAVIGATION RESPONSIVE AVEC SCROLL HORIZONTAL */}
-                <div className="flex items-center gap-2 border-b overflow-x-auto pb-1 shrink-0">
+                <div className="flex shrink-0 items-center gap-2 overflow-x-auto border-b pb-1">
                     <button
                         type="button"
                         onClick={() => setActiveTab('personnel')}
-                        className={`pb-3 px-4 font-semibold text-sm transition-colors border-b-2 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
+                        className={`flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-4 pb-3 text-sm font-semibold whitespace-nowrap transition-colors ${
                             activeTab === 'personnel'
                                 ? 'border-blue-600 text-blue-700'
-                                : 'border-transparent text-muted-foreground hover:text-foreground'
+                                : 'text-muted-foreground hover:text-foreground border-transparent'
                         }`}
                     >
                         <Users className="size-4" />
@@ -782,14 +927,16 @@ export default function PersonnelsIndex({
                     <button
                         type="button"
                         onClick={() => setActiveTab('departements')}
-                        className={`pb-3 px-4 font-semibold text-sm transition-colors border-b-2 cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
+                        className={`flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-4 pb-3 text-sm font-semibold whitespace-nowrap transition-colors ${
                             activeTab === 'departements'
                                 ? 'border-amber-600 text-amber-700'
-                                : 'border-transparent text-muted-foreground hover:text-foreground'
+                                : 'text-muted-foreground hover:text-foreground border-transparent'
                         }`}
                     >
                         <BookOpen className="size-4" />
-                        <span>Départements Pédagogiques ({departements.length})</span>
+                        <span>
+                            Départements Pédagogiques ({departements.length})
+                        </span>
                     </button>
                 </div>
 
@@ -819,24 +966,33 @@ export default function PersonnelsIndex({
                             }}
                             searchPlaceholder="Rechercher par nom, matricule, téléphone..."
                             filterSlot={
-                                <div className="flex flex-wrap items-center gap-2 min-w-0">
+                                <div className="flex min-w-0 flex-wrap items-center gap-2">
                                     {/* Filtre Établissement */}
-                                    <div className="w-full sm:w-52 min-w-0">
+                                    <div className="w-full min-w-0 sm:w-52">
                                         <SearchableSelect
                                             options={[
-                                                { value: 'all', label: 'Tous les campus' },
+                                                {
+                                                    value: 'all',
+                                                    label: 'Tous les campus',
+                                                },
                                                 ...etablissements.map((e) => ({
                                                     value: String(e.id),
                                                     label: e.nom,
-                                                    description: e.code ? `Code : ${e.code}` : undefined,
+                                                    description: e.code
+                                                        ? `Code : ${e.code}`
+                                                        : undefined,
                                                 })),
                                             ]}
                                             value={filterEtablissement}
-                                            onValueChange={(val) => setFilterEtablissement(val || 'all')}
+                                            onValueChange={(val) =>
+                                                setFilterEtablissement(
+                                                    val || 'all',
+                                                )
+                                            }
                                             placeholder="Établissement"
                                             searchPlaceholder="Rechercher un établissement..."
                                             emptyMessage="Aucun établissement trouvé."
-                                            className="h-9 text-xs font-normal bg-card"
+                                            className="bg-card h-9 text-xs font-normal"
                                         />
                                     </div>
 
@@ -844,11 +1000,23 @@ export default function PersonnelsIndex({
                                     <div className="w-52">
                                         <SearchableSelect
                                             options={[
-                                                { value: 'all', label: 'Tous les départements', group: 'Général' },
-                                                { value: 'none', label: 'Sans département', group: 'Général' },
+                                                {
+                                                    value: 'all',
+                                                    label: 'Tous les départements',
+                                                    group: 'Général',
+                                                },
+                                                {
+                                                    value: 'none',
+                                                    label: 'Sans département',
+                                                    group: 'Général',
+                                                },
                                                 ...departements.map((d) => ({
                                                     value: String(d.id),
-                                                    label: d.nom + (d.code ? ` (${d.code})` : ''),
+                                                    label:
+                                                        d.nom +
+                                                        (d.code
+                                                            ? ` (${d.code})`
+                                                            : ''),
                                                     group: 'Départements',
                                                 })),
                                             ]}
@@ -856,7 +1024,7 @@ export default function PersonnelsIndex({
                                             onValueChange={setFilterDepartement}
                                             placeholder="Tous les départements"
                                             searchPlaceholder="Rechercher dpt..."
-                                            className="h-9 text-xs bg-card"
+                                            className="bg-card h-9 text-xs"
                                         />
                                     </div>
 
@@ -865,11 +1033,13 @@ export default function PersonnelsIndex({
                                         value={filterFonction}
                                         onValueChange={setFilterFonction}
                                     >
-                                        <SelectTrigger className="h-9 w-35 text-xs bg-card">
+                                        <SelectTrigger className="bg-card h-9 w-35 text-xs">
                                             <SelectValue placeholder="Fonction" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">Toutes fonctions</SelectItem>
+                                            <SelectItem value="all">
+                                                Toutes fonctions
+                                            </SelectItem>
                                             {FONCTIONS_LISTE.map((fn) => (
                                                 <SelectItem key={fn} value={fn}>
                                                     {fn}
@@ -883,11 +1053,13 @@ export default function PersonnelsIndex({
                                         value={filterStatut}
                                         onValueChange={setFilterStatut}
                                     >
-                                        <SelectTrigger className="h-9 w-30 text-xs bg-card">
+                                        <SelectTrigger className="bg-card h-9 w-30 text-xs">
                                             <SelectValue placeholder="Statut" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">Tous statuts</SelectItem>
+                                            <SelectItem value="all">
+                                                Tous statuts
+                                            </SelectItem>
                                             {STATUTS_LISTE.map((st) => (
                                                 <SelectItem key={st} value={st}>
                                                     {st}
@@ -906,9 +1078,9 @@ export default function PersonnelsIndex({
                                             variant="ghost"
                                             size="sm"
                                             onClick={handleResetFilters}
-                                            className="h-9 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+                                            className="text-muted-foreground hover:text-foreground h-9 cursor-pointer text-xs"
                                         >
-                                            <RefreshCw className="size-3 mr-1" />
+                                            <RefreshCw className="mr-1 size-3" />
                                             Réinitialiser
                                         </Button>
                                     )}
@@ -972,28 +1144,40 @@ export default function PersonnelsIndex({
             {/* MODALE DE CONFIRMATION DU CHANGEMENT DE STATUT */}
             <Dialog
                 open={!!personnelToToggleStatus}
-                onOpenChange={(open) => !open && setPersonnelToToggleStatus(null)}
+                onOpenChange={(open) =>
+                    !open && setPersonnelToToggleStatus(null)
+                }
             >
                 <DialogContent className="max-w-md p-6">
                     <DialogHeader>
                         <DialogTitle className="text-lg font-bold">
                             Changer le statut de l'employé
                         </DialogTitle>
-                        <DialogDescription className="text-xs text-muted-foreground mt-1">
+                        <DialogDescription className="text-muted-foreground mt-1 text-xs">
                             Modifier le statut administratif de{' '}
                             <strong>
-                                {personnelToToggleStatus?.nom} {personnelToToggleStatus?.prenom}
+                                {personnelToToggleStatus?.nom}{' '}
+                                {personnelToToggleStatus?.prenom}
                             </strong>{' '}
                             ({personnelToToggleStatus?.matricule}).
                         </DialogDescription>
                     </DialogHeader>
 
                     <div className="py-3">
-                        <Label htmlFor="quick_status" className="text-xs font-semibold">
+                        <Label
+                            htmlFor="quick_status"
+                            className="text-xs font-semibold"
+                        >
                             Nouveau statut administratif
                         </Label>
-                        <Select value={newStatusValue} onValueChange={setNewStatusValue}>
-                            <SelectTrigger id="quick_status" className="mt-1 h-9 text-sm">
+                        <Select
+                            value={newStatusValue}
+                            onValueChange={setNewStatusValue}
+                        >
+                            <SelectTrigger
+                                id="quick_status"
+                                className="mt-1 h-9 text-sm"
+                            >
                                 <SelectValue placeholder="Sélectionner un statut" />
                             </SelectTrigger>
                             <SelectContent>
@@ -1007,19 +1191,19 @@ export default function PersonnelsIndex({
                     </div>
 
                     {/* Footer responsive pour changement rapide de statut */}
-                    <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end">
+                    <DialogFooter className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={() => setPersonnelToToggleStatus(null)}
-                            className="cursor-pointer w-full sm:w-auto"
+                            className="w-full cursor-pointer sm:w-auto"
                         >
                             Annuler
                         </Button>
                         <Button
                             type="button"
                             onClick={handleConfirmStatusChange}
-                            className="bg-blue-600 hover:bg-blue-700 text-white cursor-pointer font-semibold w-full sm:w-auto"
+                            className="w-full cursor-pointer bg-blue-600 font-semibold text-white hover:bg-blue-700 sm:w-auto"
                         >
                             Confirmer la modification
                         </Button>
@@ -1032,31 +1216,34 @@ export default function PersonnelsIndex({
                 open={!!personnelToDelete}
                 onOpenChange={(open) => !open && setPersonnelToDelete(null)}
             >
-                <DialogContent className="w-[95vw] sm:max-w-md p-4 sm:p-6">
+                <DialogContent className="w-[95vw] p-4 sm:max-w-md sm:p-6">
                     <DialogHeader>
-                        <div className="size-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-2">
+                        <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-rose-100 text-rose-600">
                             <AlertTriangle className="size-5" />
                         </div>
-                        <DialogTitle className="text-lg font-bold text-foreground">
+                        <DialogTitle className="text-foreground text-lg font-bold">
                             Archiver ce membre du personnel ?
                         </DialogTitle>
-                        <DialogDescription className="text-xs text-muted-foreground mt-1">
+                        <DialogDescription className="text-muted-foreground mt-1 text-xs">
                             Êtes-vous sûr de vouloir archiver la fiche de{' '}
                             <strong className="text-foreground">
-                                {personnelToDelete?.nom} {personnelToDelete?.prenom}
+                                {personnelToDelete?.nom}{' '}
+                                {personnelToDelete?.prenom}
                             </strong>{' '}
                             (Matricule : {personnelToDelete?.matricule}) ?
                             <br />
-                            Cette action effectue un archivage sécurisé (Soft Delete). Les cours et historiques passés resteront intacts.
+                            Cette action effectue un archivage sécurisé (Soft
+                            Delete). Les cours et historiques passés resteront
+                            intacts.
                         </DialogDescription>
                     </DialogHeader>
 
-                    <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2 mt-4 sm:justify-end">
+                    <DialogFooter className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={() => setPersonnelToDelete(null)}
-                            className="cursor-pointer w-full sm:w-auto"
+                            className="w-full cursor-pointer sm:w-auto"
                         >
                             Annuler
                         </Button>
@@ -1064,7 +1251,7 @@ export default function PersonnelsIndex({
                             type="button"
                             variant="destructive"
                             onClick={handleConfirmDeletePersonnel}
-                            className="cursor-pointer font-semibold w-full sm:w-auto"
+                            className="w-full cursor-pointer font-semibold sm:w-auto"
                         >
                             Confirmer l'archivage
                         </Button>
@@ -1077,28 +1264,32 @@ export default function PersonnelsIndex({
                 open={!!departementToDelete}
                 onOpenChange={(open) => !open && setDepartementToDelete(null)}
             >
-                <DialogContent className="w-[95vw] sm:max-w-md p-4 sm:p-6">
+                <DialogContent className="w-[95vw] p-4 sm:max-w-md sm:p-6">
                     <DialogHeader>
-                        <div className="size-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-2">
+                        <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-rose-100 text-rose-600">
                             <AlertTriangle className="size-5" />
                         </div>
-                        <DialogTitle className="text-lg font-bold text-foreground">
+                        <DialogTitle className="text-foreground text-lg font-bold">
                             Supprimer ce département pédagogique ?
                         </DialogTitle>
-                        <DialogDescription className="text-xs text-muted-foreground mt-1">
+                        <DialogDescription className="text-muted-foreground mt-1 text-xs">
                             Voulez-vous supprimer le département{' '}
-                            <strong className="text-foreground">{departementToDelete?.nom}</strong> ?
+                            <strong className="text-foreground">
+                                {departementToDelete?.nom}
+                            </strong>{' '}
+                            ?
                             <br />
-                            Les enseignants rattachés seront dissociés de ce département mais conservés dans le système.
+                            Les enseignants rattachés seront dissociés de ce
+                            département mais conservés dans le système.
                         </DialogDescription>
                     </DialogHeader>
 
-                    <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2 mt-4 sm:justify-end">
+                    <DialogFooter className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={() => setDepartementToDelete(null)}
-                            className="cursor-pointer w-full sm:w-auto"
+                            className="w-full cursor-pointer sm:w-auto"
                         >
                             Annuler
                         </Button>
@@ -1106,7 +1297,7 @@ export default function PersonnelsIndex({
                             type="button"
                             variant="destructive"
                             onClick={handleConfirmDeleteDepartement}
-                            className="cursor-pointer font-semibold w-full sm:w-auto"
+                            className="w-full cursor-pointer font-semibold sm:w-auto"
                         >
                             Supprimer le département
                         </Button>

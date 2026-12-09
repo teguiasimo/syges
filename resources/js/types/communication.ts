@@ -6,7 +6,12 @@ import { Inscription } from './eleve';
 
 export type FournisseurSms = 'orange' | 'mtn' | 'africas_talking' | 'autre';
 
-export type TypeCible = 'tous' | 'section' | 'niveau' | 'classe' | 'insolvables';
+export type TypeCible =
+    | 'tous'
+    | 'section'
+    | 'niveau'
+    | 'classe'
+    | 'insolvables';
 
 export type TypeNotification =
     | 'alerte_absence'

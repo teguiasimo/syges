@@ -100,7 +100,8 @@ const MODULE_GROUPS: NavModuleGroup[] = [
                 icon: ImageIcon,
                 color: 'text-sky-500',
                 permission: 'institutions.edit',
-                tooltip: 'Carrousel login, logo du menu latéral, favicon & branding',
+                tooltip:
+                    'Carrousel login, logo du menu latéral, favicon & branding',
             },
             {
                 title: 'Années & Périodes',
@@ -202,7 +203,7 @@ const MODULE_GROUPS: NavModuleGroup[] = [
                 tooltip: 'Sessions CD, Convocations & Heures de Consigne',
             },
             {
-                title: 'Centre d\'Archivage',
+                title: "Centre d'Archivage",
                 href: '/administration/archivage',
                 icon: Archive,
                 color: 'text-amber-600',
@@ -331,7 +332,8 @@ const MODULE_GROUPS: NavModuleGroup[] = [
                 icon: Users,
                 color: 'text-fuchsia-500',
                 permission: '',
-                tooltip: 'Portail Parents & Élèves (Consultation distante future)',
+                tooltip:
+                    'Portail Parents & Élèves (Consultation distante future)',
             },
         ],
     },
@@ -361,7 +363,10 @@ interface NavModulesProps {
  * @param {NavModulesProps} [props]
  * @returns {JSX.Element | null}
  */
-export function NavModules({ permissions: propPermissions, isSuperAdmin: propIsSuperAdmin }: NavModulesProps = {}) {
+export function NavModules({
+    permissions: propPermissions,
+    isSuperAdmin: propIsSuperAdmin,
+}: NavModulesProps = {}) {
     const { currentUrl } = useCurrentUrl();
     const { can, isSuperAdmin: hookIsSuperAdmin } = usePermission();
 
@@ -378,7 +383,9 @@ export function NavModules({ permissions: propPermissions, isSuperAdmin: propIsS
                 return (
                     !item.permission ||
                     isSuperAdmin ||
-                    (propPermissions ? propPermissions.includes(item.permission) : can(item.permission))
+                    (propPermissions
+                        ? propPermissions.includes(item.permission)
+                        : can(item.permission))
                 );
             }),
         })).filter((group) => group.items.length > 0);
@@ -391,14 +398,16 @@ export function NavModules({ permissions: propPermissions, isSuperAdmin: propIsS
      */
     const activeHref = React.useMemo(() => {
         // Normaliser l'URL courante en retirant les barres obliques finales et les paramètres de requête
-        const cleanCurrentUrl = (currentUrl || '').split('?')[0].replace(/\/+$/, '') || '/';
+        const cleanCurrentUrl =
+            (currentUrl || '').split('?')[0].replace(/\/+$/, '') || '/';
         let bestMatch = '';
         let longestLength = 0;
 
         // Passe 1 : Priorité absolue aux correspondances exactes
         for (const group of authorizedGroups) {
             for (const item of group.items) {
-                const itemPath = toUrl(item.href).split('?')[0].replace(/\/+$/, '') || '/';
+                const itemPath =
+                    toUrl(item.href).split('?')[0].replace(/\/+$/, '') || '/';
                 if (cleanCurrentUrl === itemPath) {
                     return item.href;
                 }
@@ -408,8 +417,12 @@ export function NavModules({ permissions: propPermissions, isSuperAdmin: propIsS
         // Passe 2 : Si aucune correspondance exacte, retenir le préfixe parent le plus long et spécifique
         for (const group of authorizedGroups) {
             for (const item of group.items) {
-                const itemPath = toUrl(item.href).split('?')[0].replace(/\/+$/, '') || '/';
-                if (cleanCurrentUrl.startsWith(itemPath + '/') && itemPath.length > longestLength) {
+                const itemPath =
+                    toUrl(item.href).split('?')[0].replace(/\/+$/, '') || '/';
+                if (
+                    cleanCurrentUrl.startsWith(itemPath + '/') &&
+                    itemPath.length > longestLength
+                ) {
                     longestLength = itemPath.length;
                     bestMatch = item.href;
                 }
@@ -427,7 +440,7 @@ export function NavModules({ permissions: propPermissions, isSuperAdmin: propIsS
         <div className="flex flex-col gap-1">
             {authorizedGroups.map((group) => (
                 <SidebarGroup key={group.label} className="px-2 py-0.5">
-                    <SidebarGroupLabel className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+                    <SidebarGroupLabel className="text-muted-foreground/70 text-xs font-semibold tracking-wider uppercase">
                         {group.label}
                     </SidebarGroupLabel>
                     <SidebarMenu>
@@ -440,11 +453,21 @@ export function NavModules({ permissions: propPermissions, isSuperAdmin: propIsS
                                     <SidebarMenuButton
                                         asChild
                                         isActive={isActive}
-                                        tooltip={{ children: item.tooltip ?? item.title }}
+                                        tooltip={{
+                                            children:
+                                                item.tooltip ?? item.title,
+                                        }}
                                     >
                                         <Link href={item.href} prefetch>
-                                            <IconComponent className={cn('size-4 shrink-0', item.color)} />
-                                            <span className="truncate">{item.title}</span>
+                                            <IconComponent
+                                                className={cn(
+                                                    'size-4 shrink-0',
+                                                    item.color,
+                                                )}
+                                            />
+                                            <span className="truncate">
+                                                {item.title}
+                                            </span>
                                         </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>

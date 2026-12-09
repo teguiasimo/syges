@@ -5,9 +5,13 @@ namespace App\Http\Controllers\Administration;
 use App\Concerns\ScopesEtablissement;
 use App\Http\Controllers\Controller;
 use App\Models\AnneeScolaire;
+use App\Models\Attribution;
 use App\Models\Classe;
 use App\Models\Etablissement;
-use App\Models\Periode;
+use App\Models\Evaluation;
+use App\Models\Inscription;
+use App\Models\Note;
+use App\Models\Personnel;
 use App\Services\StatistiqueConseilService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -28,6 +32,7 @@ use Inertia\Response as InertiaResponse;
 class TableauDeBordController extends Controller implements HasMiddleware
 {
     use ScopesEtablissement;
+
     /**
      * Définition de la matrice des middlewares d'autorisation pour le module Statistiques.
      *
@@ -42,10 +47,6 @@ class TableauDeBordController extends Controller implements HasMiddleware
 
     /**
      * Affiche le tableau de bord exécutif multi-indicateurs.
-     *
-     * @param Request $request
-     * @param StatistiqueConseilService $statistiqueService
-     * @return InertiaResponse
      */
     public function index(Request $request, StatistiqueConseilService $statistiqueService): InertiaResponse
     {
@@ -114,10 +115,10 @@ class TableauDeBordController extends Controller implements HasMiddleware
             && ! $user->can('statistiques.view');
 
         if ($isTeacher) {
-            $personnel = $user->personnel ?? ($user->email ? \App\Models\Personnel::where('email', $user->email)->first() : null);
+            $personnel = $user->personnel ?? ($user->email ? Personnel::where('email', $user->email)->first() : null);
 
             $attributions = $personnel
-                ? \App\Models\Attribution::with(['classe', 'matiere'])
+                ? Attribution::with(['classe', 'matiere'])
                     ->where('personnel_id', $personnel->id)
                     ->where('annee_scolaire_id', $anneeId)
                     ->where('is_active', true)
@@ -125,7 +126,7 @@ class TableauDeBordController extends Controller implements HasMiddleware
                 : collect([]);
 
             $classeIds = $attributions->pluck('classe_id')->unique()->values();
-            $totalEleves = \App\Models\Inscription::whereIn('classe_id', $classeIds)
+            $totalEleves = Inscription::whereIn('classe_id', $classeIds)
                 ->where('annee_scolaire_id', $anneeId)
                 ->where('statut', 'validee')
                 ->count();
@@ -133,7 +134,7 @@ class TableauDeBordController extends Controller implements HasMiddleware
 
             $today = now()->toDateString();
             // Détection de l'évaluation académique en cours (par date courante ou statut actif)
-            $currentEvaluation = \App\Models\Evaluation::whereHas('periode', fn ($q) => $q->where('etablissement_id', $etablissementId)->where('annee_scolaire_id', $anneeId))
+            $currentEvaluation = Evaluation::whereHas('periode', fn ($q) => $q->where('etablissement_id', $etablissementId)->where('annee_scolaire_id', $anneeId))
                 ->where(function ($query) use ($today) {
                     $query->where(function ($sub) use ($today) {
                         $sub->whereDate('date_debut', '<=', $today)
@@ -145,23 +146,23 @@ class TableauDeBordController extends Controller implements HasMiddleware
 
             // Si aucune évaluation n'est active aujourd'hui, cibler la prochaine à venir ou la première de l'année
             if (! $currentEvaluation) {
-                $currentEvaluation = \App\Models\Evaluation::whereHas('periode', fn ($q) => $q->where('etablissement_id', $etablissementId)->where('annee_scolaire_id', $anneeId))
+                $currentEvaluation = Evaluation::whereHas('periode', fn ($q) => $q->where('etablissement_id', $etablissementId)->where('annee_scolaire_id', $anneeId))
                     ->whereDate('date_fin', '>=', $today)
                     ->orderBy('ordre', 'asc')
                     ->first()
-                    ?? \App\Models\Evaluation::whereHas('periode', fn ($q) => $q->where('etablissement_id', $etablissementId)->where('annee_scolaire_id', $anneeId))
+                    ?? Evaluation::whereHas('periode', fn ($q) => $q->where('etablissement_id', $etablissementId)->where('annee_scolaire_id', $anneeId))
                         ->orderBy('ordre', 'asc')
                         ->first();
             }
 
             $attributionsData = $attributions->map(function ($attr) use ($currentEvaluation, $anneeId) {
-                $effectifClasse = \App\Models\Inscription::where('classe_id', $attr->classe_id)
+                $effectifClasse = Inscription::where('classe_id', $attr->classe_id)
                     ->where('annee_scolaire_id', $anneeId)
                     ->where('statut', 'validee')
                     ->count();
 
                 $notesSaisies = $currentEvaluation
-                    ? \App\Models\Note::where('attribution_id', $attr->id)
+                    ? Note::where('attribution_id', $attr->id)
                         ->where('evaluation_id', $currentEvaluation->id)
                         ->whereNotNull('valeur_note')
                         ->count()
@@ -188,7 +189,7 @@ class TableauDeBordController extends Controller implements HasMiddleware
                 'annees' => $annees,
                 'currentAnneeId' => $anneeId,
                 'enseignantStats' => [
-                    'nom' => $personnel ? ($personnel->nom . ' ' . $personnel->prenom) : $user->name,
+                    'nom' => $personnel ? ($personnel->nom.' '.$personnel->prenom) : $user->name,
                     'matricule' => $personnel?->matricule ?? '-',
                     'departement' => $personnel?->departement?->nom ?? 'Général',
                     'totalClasses' => $classeIds->count(),
@@ -232,10 +233,6 @@ class TableauDeBordController extends Controller implements HasMiddleware
 
     /**
      * Affiche l'espace des statistiques avancées et rapports réglementaires.
-     *
-     * @param Request $request
-     * @param StatistiqueConseilService $statistiqueService
-     * @return InertiaResponse
      */
     public function statistiquesAvancees(Request $request, StatistiqueConseilService $statistiqueService): InertiaResponse
     {
@@ -304,10 +301,6 @@ class TableauDeBordController extends Controller implements HasMiddleware
 
     /**
      * Génère et télécharge le bordereau officiel d'examen ministériel (Gesco 15.1).
-     *
-     * @param Request $request
-     * @param StatistiqueConseilService $statistiqueService
-     * @return Response
      */
     public function exportBordereau(Request $request, StatistiqueConseilService $statistiqueService): Response
     {
@@ -337,7 +330,7 @@ class TableauDeBordController extends Controller implements HasMiddleware
         ])->setPaper('a4', 'landscape');
 
         $prefixePortee = $classe ? $classe->code : ($scope['isAllEtablissements'] ? 'Tous_Etablissements' : 'Etablissement');
-        $nomFichier = 'Bordereau_Officiel_' . $prefixePortee . '_' . date('Ymd_His') . '.pdf';
+        $nomFichier = 'Bordereau_Officiel_'.$prefixePortee.'_'.date('Ymd_His').'.pdf';
 
         return $pdf->stream($nomFichier);
     }
@@ -345,8 +338,8 @@ class TableauDeBordController extends Controller implements HasMiddleware
     /**
      * Détermine le périmètre effectif (campus unique ou « Tous les établissements ») pour le tableau de bord et les statistiques.
      *
-     * @param Request $request Requête HTTP entrante.
-     * @param array<string, mixed> $context Contexte résolu par `resolveEtablissementContext`.
+     * @param  Request  $request  Requête HTTP entrante.
+     * @param  array<string, mixed>  $context  Contexte résolu par `resolveEtablissementContext`.
      * @return array{
      *     supportsAllEtablissements: bool,
      *     isAllEtablissements: bool,

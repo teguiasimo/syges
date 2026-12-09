@@ -37,7 +37,10 @@ export interface Assiduite {
     motif_justification: string | null;
     justificatif_path: string | null;
     signale_par: number | null;
-    inscription?: Inscription & { eleve?: Eleve; classe?: { id: number; nom: string } };
+    inscription?: Inscription & {
+        eleve?: Eleve;
+        classe?: { id: number; nom: string };
+    };
     matiere?: MatiereDiscipline;
     signalant?: { id: number; name: string };
     created_at?: string;
@@ -58,7 +61,10 @@ export interface SanctionDisciplinaire {
     decide_par: string;
     document_notification_path: string | null;
     is_notified_parent: boolean;
-    inscription?: Inscription & { eleve?: Eleve; classe?: { id: number; nom: string } };
+    inscription?: Inscription & {
+        eleve?: Eleve;
+        classe?: { id: number; nom: string };
+    };
     created_at?: string;
     updated_at?: string;
 }
@@ -78,5 +84,8 @@ export interface SyntheseDisciplinaire {
     blames_conduite: number;
     exclusions_jours: number;
     decision_conseil: string | null;
-    inscription?: Inscription & { eleve?: Eleve; classe?: { id: number; nom: string } };
+    inscription?: Inscription & {
+        eleve?: Eleve;
+        classe?: { id: number; nom: string };
+    };
 }

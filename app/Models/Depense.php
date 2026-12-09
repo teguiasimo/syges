@@ -6,6 +6,7 @@ use App\Concerns\BelongsToEtablissement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant une Dépense / Décaissement de Caisse (Phase 1).
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $numero_piece
  * @property string $beneficiaire
  * @property float $montant
- * @property \Illuminate\Support\Carbon $date_depense
+ * @property Carbon $date_depense
  * @property string $motif
  * @property string $mode_reglement
  * @property string|null $reference_paiement
@@ -29,18 +30,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $statut
  * @property int|null $valide_par
  * @property int|null $created_by
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Etablissement $etablissement
- * @property-read \App\Models\AnneeScolaire $anneeScolaire
- * @property-read \App\Models\Caisse $caisse
- * @property-read \App\Models\CategorieDepense $categorieDepense
- * @property-read \App\Models\User|null $auteur
- * @property-read \App\Models\User|null $validateur
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Etablissement $etablissement
+ * @property-read AnneeScolaire $anneeScolaire
+ * @property-read Caisse $caisse
+ * @property-read CategorieDepense $categorieDepense
+ * @property-read User|null $auteur
+ * @property-read User|null $validateur
  */
 class Depense extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Nom de la table associée.
@@ -84,8 +85,6 @@ class Depense extends Model
 
     /**
      * Relation vers l'établissement.
-     *
-     * @return BelongsTo
      */
     public function etablissement(): BelongsTo
     {
@@ -94,8 +93,6 @@ class Depense extends Model
 
     /**
      * Relation vers l'année scolaire.
-     *
-     * @return BelongsTo
      */
     public function anneeScolaire(): BelongsTo
     {
@@ -104,8 +101,6 @@ class Depense extends Model
 
     /**
      * Relation vers la caisse débitée.
-     *
-     * @return BelongsTo
      */
     public function caisse(): BelongsTo
     {
@@ -114,8 +109,6 @@ class Depense extends Model
 
     /**
      * Relation vers la catégorie budgétaire.
-     *
-     * @return BelongsTo
      */
     public function categorieDepense(): BelongsTo
     {
@@ -124,8 +117,6 @@ class Depense extends Model
 
     /**
      * Relation vers l'utilisateur ayant saisi la dépense.
-     *
-     * @return BelongsTo
      */
     public function auteur(): BelongsTo
     {
@@ -134,8 +125,6 @@ class Depense extends Model
 
     /**
      * Relation vers l'ordonnateur ayant validé la dépense.
-     *
-     * @return BelongsTo
      */
     public function validateur(): BelongsTo
     {
@@ -144,9 +133,6 @@ class Depense extends Model
 
     /**
      * Génère automatiquement le numéro de pièce de dépense suivant pour l'établissement.
-     *
-     * @param int $etablissementId
-     * @return string
      */
     public static function genererNumeroPiece(int $etablissementId): string
     {
@@ -156,6 +142,7 @@ class Depense extends Model
             ->count();
 
         $numero = str_pad($dernier + 1, 4, '0', STR_PAD_LEFT);
+
         return "DEP-{$annee}/{$numero}";
     }
 }

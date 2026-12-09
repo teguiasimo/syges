@@ -274,7 +274,7 @@ class PortailParentService
      */
     public function telechargerBulletin(Inscription $inscription, ?int $periodeId, User $user): Response
     {
-        $classe = $inscription->classe()->with(['niveau.cycle.section.etablissement'])->firstOrFail();
+        $classe = $inscription->classe()->with(['niveau.cycle.section.etablissement.institution', 'professeurPrincipal'])->firstOrFail();
         $etablissement = $classe->niveau->cycle->section->etablissement;
 
         // Contrôle du Verrou de Solvabilité
@@ -286,7 +286,7 @@ class PortailParentService
             }
         }
 
-        $periode = $periodeId ? Periode::find($periodeId) : null;
+        $periode = $periodeId ? Periode::with('anneeScolaire')->find($periodeId) : null;
         $annee = $inscription->anneeScolaire;
 
         $modeBulletin = $etablissement->mode_bulletin_defaut ?? 'sans_competences';
@@ -303,18 +303,23 @@ class PortailParentService
 
         $vueBlade = $periode ? 'bulletins.bulletin_trimestriel' : 'bulletins.bulletin_annuel';
 
+        // Aligne le contrat de données des vues Blade avec BulletinController (logo Base64, filigrane, photo élève, stats)
         $viewData = [
-            'classe' => $classe,
-            'annee_scolaire' => $annee,
-            'periode' => $periode,
+            'classe' => $donneesClasse['classe'],
+            'annee_scolaire' => $donneesClasse['annee_scolaire'],
+            'periode' => $donneesClasse['periode'] ?? $periode,
+            'periodes' => $donneesClasse['periodes'] ?? [],
             'eleve' => $donneesEleve,
-            'stats_classe' => $donneesClasse['statistiques_classe'] ?? ($donneesClasse['stats_classe'] ?? []),
-            'statistiques_classe' => $donneesClasse['statistiques_classe'] ?? ($donneesClasse['stats_classe'] ?? []),
+            'stats_classe' => $donneesClasse['stats_classe'] ?? ($donneesClasse['statistiques_classe'] ?? []),
+            'statistiques_classe' => $donneesClasse['stats_classe'] ?? ($donneesClasse['statistiques_classe'] ?? []),
             'mode_bulletin' => $modeBulletin,
             'dateGeneration' => now()->format('d/m/Y H:i'),
         ];
 
-        $pdf = Pdf::loadView($vueBlade, $viewData)->setPaper('a4', 'portrait');
+        $pdf = Pdf::loadView($vueBlade, $viewData)
+            ->setPaper('a4', 'portrait')
+            ->setOption('isRemoteEnabled', false)
+            ->setOption('isHtml5ParserEnabled', true);
 
         $nomFichier = 'Bulletin_'.$inscription->eleve->matricule.'_'.date('Ymd').'.pdf';
 

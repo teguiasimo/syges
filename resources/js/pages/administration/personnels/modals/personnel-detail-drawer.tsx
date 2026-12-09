@@ -6,7 +6,6 @@ import {
     Phone,
     UserX,
 } from 'lucide-react';
-import React from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -59,23 +58,29 @@ export function PersonnelDetailDrawer({
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="w-[95vw] sm:max-w-3xl max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+            <DialogContent className="max-h-[90vh] w-[95vw] overflow-y-auto p-4 sm:max-w-3xl sm:p-6">
                 <DialogHeader className="border-b pb-4">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
-                            <div className={`size-12 rounded-xl font-bold text-lg flex items-center justify-center border shrink-0 ${getAvatarStyle(personnel.nom + ' ' + (personnel.prenom || ''))}`}>
+                            <div
+                                className={`flex size-12 shrink-0 items-center justify-center rounded-xl border text-lg font-bold ${getAvatarStyle(personnel.nom + ' ' + (personnel.prenom || ''))}`}
+                            >
                                 {personnel.nom.slice(0, 1)}
-                                {personnel.prenom ? personnel.prenom.slice(0, 1) : ''}
+                                {personnel.prenom
+                                    ? personnel.prenom.slice(0, 1)
+                                    : ''}
                             </div>
                             <div>
-                                <DialogTitle className="text-xl font-bold text-foreground">
+                                <DialogTitle className="text-foreground text-xl font-bold">
                                     {personnel.nom} {personnel.prenom}
                                 </DialogTitle>
-                                <div className="flex items-center gap-2 mt-1 flex-wrap">
-                                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-muted text-muted-foreground border">
+                                <div className="mt-1 flex flex-wrap items-center gap-2">
+                                    <span className="bg-muted text-muted-foreground rounded border px-2 py-0.5 font-mono text-xs font-semibold">
                                         {personnel.matricule}
                                     </span>
-                                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${getStatusVariant(personnel.statut)}`}>
+                                    <span
+                                        className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${getStatusVariant(personnel.statut)}`}
+                                    >
                                         {personnel.statut}
                                     </span>
                                 </div>
@@ -83,9 +88,11 @@ export function PersonnelDetailDrawer({
                         </div>
 
                         {personnel.user && (
-                            <div className="flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 self-start sm:self-auto">
+                            <div className="flex items-center gap-2 self-start rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-700 sm:self-auto">
                                 <KeyRound className="size-4 text-teal-600" />
-                                <span>Compte SYGES lié ({personnel.user.login})</span>
+                                <span>
+                                    Compte SYGES lié ({personnel.user.login})
+                                </span>
                             </div>
                         )}
                     </div>
@@ -93,52 +100,69 @@ export function PersonnelDetailDrawer({
 
                 <div className="space-y-6 pt-2">
                     {/* CARTE 1 : AFFECTATION & CONTRAT */}
-                    <div className="p-4 rounded-xl bg-card border shadow-xs space-y-3">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-foreground border-b pb-2">
+                    <div className="bg-card space-y-3 rounded-xl border p-4 shadow-xs">
+                        <div className="text-foreground flex items-center gap-2 border-b pb-2 text-sm font-semibold">
                             <Building2 className="size-4 text-blue-600" />
                             <span>Affectation Administrative & Contrat</span>
                         </div>
 
-                        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                        <div className="grid grid-cols-1 gap-3 text-xs min-[420px]:grid-cols-2 sm:grid-cols-3">
                             <div>
-                                <span className="text-muted-foreground block">Établissement</span>
+                                <span className="text-muted-foreground block">
+                                    Établissement
+                                </span>
                                 <strong className="text-foreground text-sm font-medium">
-                                    {personnel.etablissement ? `${personnel.etablissement.nom} (${personnel.etablissement.code})` : 'Non renseigné'}
+                                    {personnel.etablissement
+                                        ? `${personnel.etablissement.nom} (${personnel.etablissement.code})`
+                                        : 'Non renseigné'}
                                 </strong>
                             </div>
 
                             <div>
-                                <span className="text-muted-foreground block">Fonction Principale</span>
+                                <span className="text-muted-foreground block">
+                                    Fonction Principale
+                                </span>
                                 <strong className="text-foreground text-sm font-medium">
                                     {personnel.fonction_principale}
                                 </strong>
                             </div>
 
                             <div>
-                                <span className="text-muted-foreground block">Type de Contrat</span>
+                                <span className="text-muted-foreground block">
+                                    Type de Contrat
+                                </span>
                                 <strong className="text-foreground text-sm font-medium">
                                     {personnel.type_contrat}
                                 </strong>
                             </div>
 
                             <div>
-                                <span className="text-muted-foreground block">Date d'Embauche</span>
+                                <span className="text-muted-foreground block">
+                                    Date d'Embauche
+                                </span>
                                 <strong className="text-foreground font-medium">
-                                    {personnel.date_embauche ? formatDate(personnel.date_embauche) : '-'}
+                                    {personnel.date_embauche
+                                        ? formatDate(personnel.date_embauche)
+                                        : '-'}
                                 </strong>
                             </div>
 
                             <div>
-                                <span className="text-muted-foreground block">Numéro CNPS</span>
+                                <span className="text-muted-foreground block">
+                                    Numéro CNPS
+                                </span>
                                 <strong className="text-foreground font-medium">
                                     {personnel.numero_cnps || 'Non renseigné'}
                                 </strong>
                             </div>
 
                             <div>
-                                <span className="text-muted-foreground block">Diplôme le plus élevé</span>
+                                <span className="text-muted-foreground block">
+                                    Diplôme le plus élevé
+                                </span>
                                 <strong className="text-foreground font-medium">
-                                    {personnel.diplome_plus_eleve || 'Non renseigné'}
+                                    {personnel.diplome_plus_eleve ||
+                                        'Non renseigné'}
                                 </strong>
                             </div>
                         </div>
@@ -146,38 +170,53 @@ export function PersonnelDetailDrawer({
 
                     {/* CARTE 2 : VOLET PÉDAGOGIQUE (ENSEIGNANT) */}
                     {personnel.is_enseignant && (
-                        <div className="p-4 rounded-xl bg-teal-50/40 border border-teal-100 space-y-3">
-                            <div className="flex items-center gap-2 text-sm font-semibold text-foreground border-b pb-2">
+                        <div className="space-y-3 rounded-xl border border-teal-100 bg-teal-50/40 p-4">
+                            <div className="text-foreground flex items-center gap-2 border-b pb-2 text-sm font-semibold">
                                 <GraduationCap className="size-4 text-teal-600" />
-                                <span>Profil Pédagogique & Charge d'Enseignement</span>
+                                <span>
+                                    Profil Pédagogique & Charge d'Enseignement
+                                </span>
                             </div>
 
-                            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                            <div className="grid grid-cols-1 gap-3 text-xs min-[420px]:grid-cols-2 sm:grid-cols-4">
                                 <div>
-                                    <span className="text-muted-foreground block">Département</span>
+                                    <span className="text-muted-foreground block">
+                                        Département
+                                    </span>
                                     <strong className="text-foreground text-sm font-medium">
-                                        {personnel.departement ? personnel.departement.nom : 'Aucun'}
+                                        {personnel.departement
+                                            ? personnel.departement.nom
+                                            : 'Aucun'}
                                     </strong>
                                 </div>
 
                                 <div>
-                                    <span className="text-muted-foreground block">Discipline / Spécialité</span>
+                                    <span className="text-muted-foreground block">
+                                        Discipline / Spécialité
+                                    </span>
                                     <strong className="text-foreground text-sm font-medium">
                                         {personnel.specialite || 'Généraliste'}
                                     </strong>
                                 </div>
 
                                 <div>
-                                    <span className="text-muted-foreground block">Quota Hebdomadaire</span>
-                                    <strong className="text-teal-700 text-sm font-semibold">
-                                        {personnel.volume_horaire_hebdo} heures / sem.
+                                    <span className="text-muted-foreground block">
+                                        Quota Hebdomadaire
+                                    </span>
+                                    <strong className="text-sm font-semibold text-teal-700">
+                                        {personnel.volume_horaire_hebdo} heures
+                                        / sem.
                                     </strong>
                                 </div>
 
                                 <div>
-                                    <span className="text-muted-foreground block">Taux Vacation</span>
+                                    <span className="text-muted-foreground block">
+                                        Taux Vacation
+                                    </span>
                                     <strong className="text-foreground text-sm font-medium">
-                                        {personnel.taux_horaire_vacation ? `${Number(personnel.taux_horaire_vacation).toLocaleString()} FCFA/h` : 'Non applicable'}
+                                        {personnel.taux_horaire_vacation
+                                            ? `${Number(personnel.taux_horaire_vacation).toLocaleString()} FCFA/h`
+                                            : 'Non applicable'}
                                     </strong>
                                 </div>
                             </div>
@@ -185,55 +224,81 @@ export function PersonnelDetailDrawer({
                     )}
 
                     {/* CARTE 3 : COORDONNÉES ET CONTACTS */}
-                    <div className="p-4 rounded-xl bg-card border shadow-xs space-y-3">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-foreground border-b pb-2">
+                    <div className="bg-card space-y-3 rounded-xl border p-4 shadow-xs">
+                        <div className="text-foreground flex items-center gap-2 border-b pb-2 text-sm font-semibold">
                             <Phone className="size-4 text-amber-600" />
                             <span>Coordonnées & Informations Personnelles</span>
                         </div>
 
-                        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                        <div className="grid grid-cols-1 gap-3 text-xs min-[420px]:grid-cols-2 sm:grid-cols-3">
                             <div>
-                                <span className="text-muted-foreground block">Téléphone Principal</span>
-                                <a href={`tel:${personnel.telephone}`} className="text-teal-600 hover:underline font-medium text-sm">
+                                <span className="text-muted-foreground block">
+                                    Téléphone Principal
+                                </span>
+                                <a
+                                    href={`tel:${personnel.telephone}`}
+                                    className="text-sm font-medium text-teal-600 hover:underline"
+                                >
                                     {personnel.telephone}
                                 </a>
                             </div>
 
                             <div>
-                                <span className="text-muted-foreground block">Téléphone Secondaire</span>
+                                <span className="text-muted-foreground block">
+                                    Téléphone Secondaire
+                                </span>
                                 <span className="text-foreground font-medium">
                                     {personnel.telephone_secondaire || '-'}
                                 </span>
                             </div>
 
                             <div>
-                                <span className="text-muted-foreground block">Email</span>
+                                <span className="text-muted-foreground block">
+                                    Email
+                                </span>
                                 {personnel.email ? (
-                                    <a href={`mailto:${personnel.email}`} className="text-teal-600 hover:underline font-medium">
+                                    <a
+                                        href={`mailto:${personnel.email}`}
+                                        className="font-medium text-teal-600 hover:underline"
+                                    >
                                         {personnel.email}
                                     </a>
                                 ) : (
-                                    <span className="text-muted-foreground">-</span>
+                                    <span className="text-muted-foreground">
+                                        -
+                                    </span>
                                 )}
                             </div>
 
                             <div>
-                                <span className="text-muted-foreground block">Genre</span>
+                                <span className="text-muted-foreground block">
+                                    Genre
+                                </span>
                                 <span className="text-foreground font-medium">
-                                    {personnel.sexe === 'M' ? 'Masculin' : 'Féminin'}
+                                    {personnel.sexe === 'M'
+                                        ? 'Masculin'
+                                        : 'Féminin'}
                                 </span>
                             </div>
 
                             <div>
-                                <span className="text-muted-foreground block">Date & Lieu de Naissance</span>
+                                <span className="text-muted-foreground block">
+                                    Date & Lieu de Naissance
+                                </span>
                                 <span className="text-foreground font-medium">
-                                    {personnel.date_naissance ? formatDate(personnel.date_naissance) : '-'}
-                                    {personnel.lieu_naissance ? ` à ${personnel.lieu_naissance}` : ''}
+                                    {personnel.date_naissance
+                                        ? formatDate(personnel.date_naissance)
+                                        : '-'}
+                                    {personnel.lieu_naissance
+                                        ? ` à ${personnel.lieu_naissance}`
+                                        : ''}
                                 </span>
                             </div>
 
                             <div>
-                                <span className="text-muted-foreground block">Adresse Géographique</span>
+                                <span className="text-muted-foreground block">
+                                    Adresse Géographique
+                                </span>
                                 <span className="text-foreground font-medium">
                                     {personnel.adresse || '-'}
                                 </span>
@@ -242,67 +307,85 @@ export function PersonnelDetailDrawer({
                     </div>
 
                     {/* CARTE 4 : COMPTE UTILISATEUR APPLICATIF */}
-                    <div className="p-4 rounded-xl bg-card border shadow-xs space-y-3">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-foreground border-b pb-2">
+                    <div className="bg-card space-y-3 rounded-xl border p-4 shadow-xs">
+                        <div className="text-foreground flex items-center gap-2 border-b pb-2 text-sm font-semibold">
                             <KeyRound className="size-4 text-teal-600" />
                             <span>Accès Applicatif SYGES</span>
                         </div>
 
                         {personnel.user ? (
-                            <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                            <div className="grid grid-cols-1 gap-3 text-xs min-[420px]:grid-cols-2 sm:grid-cols-3">
                                 <div>
-                                    <span className="text-muted-foreground block">Identifiant (Login)</span>
+                                    <span className="text-muted-foreground block">
+                                        Identifiant (Login)
+                                    </span>
                                     <strong className="text-foreground font-mono text-sm">
                                         {personnel.user.login}
                                     </strong>
                                 </div>
 
                                 <div>
-                                    <span className="text-muted-foreground block">Email Système</span>
+                                    <span className="text-muted-foreground block">
+                                        Email Système
+                                    </span>
                                     <span className="text-foreground font-medium">
                                         {personnel.user.email}
                                     </span>
                                 </div>
 
                                 <div>
-                                    <span className="text-muted-foreground block">Statut du Compte</span>
-                                    <span className={`inline-flex items-center gap-1 font-semibold ${personnel.user.is_active ? 'text-emerald-600' : 'text-rose-600'}`}>
+                                    <span className="text-muted-foreground block">
+                                        Statut du Compte
+                                    </span>
+                                    <span
+                                        className={`inline-flex items-center gap-1 font-semibold ${personnel.user.is_active ? 'text-emerald-600' : 'text-rose-600'}`}
+                                    >
                                         {personnel.user.is_active ? (
                                             <>
-                                                <CheckCircle2 className="size-3.5" /> Actif
+                                                <CheckCircle2 className="size-3.5" />{' '}
+                                                Actif
                                             </>
                                         ) : (
                                             <>
-                                                <UserX className="size-3.5" /> Suspendu
+                                                <UserX className="size-3.5" />{' '}
+                                                Suspendu
                                             </>
                                         )}
                                     </span>
                                 </div>
                             </div>
                         ) : (
-                            <div className="text-xs text-muted-foreground py-2 flex items-center gap-2">
+                            <div className="text-muted-foreground flex items-center gap-2 py-2 text-xs">
                                 <UserX className="size-4" />
-                                <span>Aucun compte utilisateur SYGES n'est actuellement rattaché à ce personnel. Vous pouvez en associer un en modifiant sa fiche.</span>
+                                <span>
+                                    Aucun compte utilisateur SYGES n'est
+                                    actuellement rattaché à ce personnel. Vous
+                                    pouvez en associer un en modifiant sa fiche.
+                                </span>
                             </div>
                         )}
                     </div>
 
                     {/* OBSERVATIONS ÉVENTUELLES */}
                     {personnel.observations && (
-                        <div className="p-3 rounded-lg bg-muted/40 border text-xs space-y-1">
-                            <span className="font-semibold text-foreground block">Observations & Notes RH :</span>
-                            <p className="text-muted-foreground whitespace-pre-line">{personnel.observations}</p>
+                        <div className="bg-muted/40 space-y-1 rounded-lg border p-3 text-xs">
+                            <span className="text-foreground block font-semibold">
+                                Observations & Notes RH :
+                            </span>
+                            <p className="text-muted-foreground whitespace-pre-line">
+                                {personnel.observations}
+                            </p>
                         </div>
                     )}
                 </div>
 
                 {/* Footer responsive */}
-                <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2 border-t pt-4 sm:justify-end">
+                <DialogFooter className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
                     <Button
                         type="button"
                         variant="outline"
                         onClick={onClose}
-                        className="cursor-pointer w-full sm:w-auto"
+                        className="w-full cursor-pointer sm:w-auto"
                     >
                         Fermer
                     </Button>
@@ -313,7 +396,7 @@ export function PersonnelDetailDrawer({
                                 onClose();
                                 onEdit(personnel);
                             }}
-                            className="bg-teal-600 hover:bg-teal-700 text-white cursor-pointer font-semibold w-full sm:w-auto"
+                            className="w-full cursor-pointer bg-teal-600 font-semibold text-white hover:bg-teal-700 sm:w-auto"
                         >
                             Modifier la fiche
                         </Button>

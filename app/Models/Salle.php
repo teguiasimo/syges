@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToEtablissement;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,13 +25,12 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property int $capacite_places Nombre maximal de places assises / postes de travail
  * @property string $statut Disponibilité opérationnelle ('disponible', 'indisponible')
  * @property string|null $description Spécificités ou équipements installés
- *
  * @property-read Etablissement $etablissement
- * @property-read \Illuminate\Database\Eloquent\Collection<int, SeanceEmploiTemps> $seancesEmploiTemps
+ * @property-read Collection<int, SeanceEmploiTemps> $seancesEmploiTemps
  */
 class Salle extends Model
 {
-    use HasFactory, SoftDeletes, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory, SoftDeletes;
 
     /**
      * Table associée au modèle.
@@ -65,8 +65,6 @@ class Salle extends Model
 
     /**
      * Relation avec l'établissement propriétaire de la salle.
-     *
-     * @return BelongsTo
      */
     public function etablissement(): BelongsTo
     {
@@ -75,8 +73,6 @@ class Salle extends Model
 
     /**
      * Relation avec les séances d'emploi du temps programmées dans cette salle.
-     *
-     * @return HasMany
      */
     public function seancesEmploiTemps(): HasMany
     {

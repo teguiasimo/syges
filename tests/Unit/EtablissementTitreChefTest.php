@@ -19,10 +19,10 @@ class EtablissementTitreChefTest extends TestCase
         $this->assertEquals('Le Directeur', $cesMegueu->titre_chef);
         $this->assertEquals('The Director', $cesMegueu->titre_chef_en);
 
-        $cesShort = new Etablissement(['nom' => "CES DE BAFOUSSA"]);
+        $cesShort = new Etablissement(['nom' => 'CES DE BAFOUSSA']);
         $this->assertEquals('Le Directeur', $cesShort->titre_chef);
 
-        $cetic = new Etablissement(['nom' => "CETIC DE NGAOUNDÉRÉ"]);
+        $cetic = new Etablissement(['nom' => 'CETIC DE NGAOUNDÉRÉ']);
         $this->assertEquals('Le Directeur', $cetic->titre_chef);
     }
 

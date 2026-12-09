@@ -206,13 +206,16 @@
             </div>
 
             <div class="card-body">
+                @php
+                    // Résolution fiable du logo établissement et du portrait élève (public/ ou storage/app/public/)
+                    $schoolLogoSrc = $inscription->etablissement?->getEffectiveLogoBase64()
+                        ?? \App\Models\Institution::resolveImageBase64($inscription->etablissement?->logo_url ?? $inscription->etablissement?->logo)
+                        ?? \App\Models\Institution::resolveImageBase64('/logo.png');
+                    $studentPhotoSrc = \App\Models\Institution::resolveImageBase64($eleve->photo_url);
+                @endphp
                 <div class="school-badge">
-                    @if(!empty($inscription->etablissement->logo_url))
-                        <img src="{{ asset($inscription->etablissement->logo_url) }}" class="school-logo" alt="Logo">
-                    @elseif(!empty($inscription->etablissement->logo) && file_exists(public_path($inscription->etablissement->logo)))
-                        <img src="{{ asset($inscription->etablissement->logo) }}" class="school-logo" alt="Logo">
-                    @elseif(file_exists(public_path('logo.png')))
-                        <img src="{{ asset('logo.png') }}" class="school-logo" alt="Logo">
+                    @if($schoolLogoSrc)
+                        <img src="{{ $schoolLogoSrc }}" class="school-logo" alt="Logo">
                     @else
                         <div class="school-logo" style="display: flex; align-items: center; justify-content: center; font-weight: bold; color: #0284c7;">★</div>
                     @endif
@@ -224,14 +227,16 @@
 
                 <div class="student-profile">
                     <div class="student-photo-wrapper">
-                        @if(!empty($eleve->photo_url) && file_exists(public_path($eleve->photo_url)))
-                            <img src="{{ asset($eleve->photo_url) }}" class="student-photo" alt="Photo">
+                        @if($studentPhotoSrc)
+                            <img src="{{ $studentPhotoSrc }}" class="student-photo" alt="Photo">
                         @else
                             <div class="photo-fallback">PHOTO</div>
                         @endif
                     </div>
+                    @php($matriculeAffiche = $eleve->getEffectiveMatricule())
+                    @php($afficherMatriculeInterne = trim((string) ($eleve->matricule_national ?? '')) !== '' && $matriculeAffiche !== trim((string) $eleve->matricule))
                     <div class="student-details">
-                        <div class="student-matricule">MAT: {{ $eleve->matricule }}</div>
+                        <div class="student-matricule">MAT: {{ $matriculeAffiche }}</div>
                         <div class="student-name">{{ $eleve->nom }} {{ $eleve->prenom }}</div>
                         <div class="student-classe">Classe : {{ $inscription->classe->nom }}</div>
                     </div>
@@ -242,9 +247,15 @@
                 </div>
 
                 <table class="data-table">
+                    @if($afficherMatriculeInterne)
+                        <tr>
+                            <td class="data-label">Matricule interne :</td>
+                            <td class="data-val" style="font-family: monospace;">{{ $eleve->matricule }}</td>
+                        </tr>
+                    @endif
                     <tr>
                         <td class="data-label">Date de naissance :</td>
-                        <td class="data-val">{{ $eleve->date_naissance ? $eleve->date_naissance->format('d/m/Y') : '---' }}</td>
+                        <td class="data-val">{{ $eleve->date_naissance ? $eleve->date_naissance->format('d-m-Y') : '---' }}</td>
                     </tr>
                     <tr>
                         <td class="data-label">Lieu de naissance :</td>
@@ -260,7 +271,7 @@
                     </tr>
                     <tr>
                         <td class="data-label">Dernière vérification :</td>
-                        <td class="data-val">{{ now()->format('d/m/Y H:i:s') }}</td>
+                        <td class="data-val">{{ now()->format('d-m-Y H:i:s') }}</td>
                     </tr>
                 </table>
             </div>

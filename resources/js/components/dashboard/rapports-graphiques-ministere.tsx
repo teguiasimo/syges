@@ -1,9 +1,18 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useEffect, useRef, useState } from 'react';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { BarChart3, PieChart } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import type { ClasseDensiteDetail, CycleRepartitionDetail } from '@/types/statistique-deliberation';
+import type {
+    ClasseDensiteDetail,
+    CycleRepartitionDetail,
+} from '@/types/statistique-deliberation';
 
 /**
  * Palette de couleurs officielles harmonisée avec la plateforme ministérielle (MINESEC / Matr. National).
@@ -97,7 +106,7 @@ export function BarChartClasses({ classes }: BarChartClassesProps) {
 
     if (!classes || classes.length === 0) {
         return (
-            <div className="flex h-56 items-center justify-center text-sm text-muted-foreground italic">
+            <div className="text-muted-foreground flex h-56 items-center justify-center text-sm italic">
                 Aucune classe enregistrée pour cet établissement.
             </div>
         );
@@ -124,14 +133,17 @@ export function BarChartClasses({ classes }: BarChartClassesProps) {
         <div ref={containerRef} className="relative w-full overflow-x-auto">
             <div className="w-full min-w-175">
                 {/* Légende du graphique enrichie avec la capacité d'accueil */}
-                <div className="mb-2 flex flex-wrap items-center justify-center gap-4 text-xs font-medium text-muted-foreground">
+                <div className="text-muted-foreground mb-2 flex flex-wrap items-center justify-center gap-4 text-xs font-medium">
                     <div className="flex items-center gap-1.5">
                         <span className="inline-block size-3 rounded-xs bg-[#1b5e20]" />
                         <span>Effectif des élèves inscrits</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                        <span className="inline-flex items-center justify-center size-3 rounded-xs border border-dashed border-slate-500 bg-muted/40" />
-                        <span>Capacité configurée ({maxCapacite > 0 ? `${maxCapacite} max` : '80 max'})</span>
+                        <span className="bg-muted/40 inline-flex size-3 items-center justify-center rounded-xs border border-dashed border-slate-500" />
+                        <span>
+                            Capacité configurée (
+                            {maxCapacite > 0 ? `${maxCapacite} max` : '80 max'})
+                        </span>
                     </div>
                 </div>
 
@@ -139,14 +151,20 @@ export function BarChartClasses({ classes }: BarChartClassesProps) {
                     <svg
                         viewBox={`0 0 ${svgWidth} ${svgHeight}`}
                         style={{
-                            width: minRequiredWidth > effectiveContainerWidth ? `${svgWidth}px` : '100%',
+                            width:
+                                minRequiredWidth > effectiveContainerWidth
+                                    ? `${svgWidth}px`
+                                    : '100%',
                             height: '18rem',
                         }}
                         className="block overflow-visible"
                     >
                         {/* Lignes de repère horizontales de l'axe Y */}
                         {ySteps.map((stepVal, idx) => {
-                            const yPos = chartTopPadding + usableHeight - (stepVal / yAxisMax) * usableHeight;
+                            const yPos =
+                                chartTopPadding +
+                                usableHeight -
+                                (stepVal / yAxisMax) * usableHeight;
                             return (
                                 <g key={`grid-${idx}`}>
                                     <line
@@ -187,17 +205,25 @@ export function BarChartClasses({ classes }: BarChartClassesProps) {
                         {classes.map((cls, idx) => {
                             const slotWidth = usableWidth / totalBars;
                             // Élargir modérément les barres sur les très grands écrans pour une meilleure lisibilité
-                            const barWidth = Math.min(44, Math.max(16, slotWidth * 0.48));
-                            const xCenter = xStart + idx * slotWidth + slotWidth / 2;
+                            const barWidth = Math.min(
+                                44,
+                                Math.max(16, slotWidth * 0.48),
+                            );
+                            const xCenter =
+                                xStart + idx * slotWidth + slotWidth / 2;
                             const xLeft = xCenter - barWidth / 2;
 
-                            const barHeight = (cls.effectif / yAxisMax) * usableHeight;
-                            const yTop = chartTopPadding + usableHeight - barHeight;
+                            const barHeight =
+                                (cls.effectif / yAxisMax) * usableHeight;
+                            const yTop =
+                                chartTopPadding + usableHeight - barHeight;
                             const isHovered = hoveredIdx === idx;
 
                             // Hauteur et repère de la capacité maximale de la classe
-                            const capHeight = ((cls.capacite || 0) / yAxisMax) * usableHeight;
-                            const yCapTop = chartTopPadding + usableHeight - capHeight;
+                            const capHeight =
+                                ((cls.capacite || 0) / yAxisMax) * usableHeight;
+                            const yCapTop =
+                                chartTopPadding + usableHeight - capHeight;
 
                             return (
                                 <g
@@ -226,7 +252,11 @@ export function BarChartClasses({ classes }: BarChartClassesProps) {
                                             y1={yCapTop}
                                             x2={xLeft + barWidth + 3}
                                             y2={yCapTop}
-                                            stroke={cls.is_surchargee ? '#ef4444' : '#64748b'}
+                                            stroke={
+                                                cls.is_surchargee
+                                                    ? '#ef4444'
+                                                    : '#64748b'
+                                            }
                                             strokeWidth="1.5"
                                             strokeDasharray="2 2"
                                             strokeOpacity="0.8"
@@ -240,7 +270,15 @@ export function BarChartClasses({ classes }: BarChartClassesProps) {
                                         width={barWidth}
                                         height={Math.max(barHeight, 2)}
                                         rx={2.5}
-                                        fill={isHovered ? (cls.is_surchargee ? '#ef4444' : '#2e7d32') : (cls.is_surchargee ? '#dc2626' : '#1b5e20')}
+                                        fill={
+                                            isHovered
+                                                ? cls.is_surchargee
+                                                    ? '#ef4444'
+                                                    : '#2e7d32'
+                                                : cls.is_surchargee
+                                                  ? '#dc2626'
+                                                  : '#1b5e20'
+                                        }
                                         className="transition-colors duration-200"
                                     />
 
@@ -267,7 +305,11 @@ export function BarChartClasses({ classes }: BarChartClassesProps) {
                                         textAnchor="end"
                                         fontSize="9.5"
                                         fill="currentColor"
-                                        className={isHovered ? 'fill-foreground font-bold' : 'fill-muted-foreground'}
+                                        className={
+                                            isHovered
+                                                ? 'fill-foreground font-bold'
+                                                : 'fill-muted-foreground'
+                                        }
                                     >
                                         {cls.nom}
                                     </text>
@@ -278,18 +320,25 @@ export function BarChartClasses({ classes }: BarChartClassesProps) {
 
                     {/* Infobulle interactive flottante lors du survol */}
                     {hoveredIdx !== null && classes[hoveredIdx] && (
-                        <div
-                            className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 rounded-md border bg-popover px-3 py-1.5 text-xs shadow-md text-popover-foreground transition-all duration-150 flex items-center gap-3 animate-in fade-in"
-                        >
-                            <span className="font-bold text-primary">{classes[hoveredIdx].nom}</span>
+                        <div className="bg-popover text-popover-foreground animate-in fade-in pointer-events-none absolute top-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-3 rounded-md border px-3 py-1.5 text-xs shadow-md transition-all duration-150">
+                            <span className="text-primary font-bold">
+                                {classes[hoveredIdx].nom}
+                            </span>
                             <span className="font-mono">
-                                <strong>{classes[hoveredIdx].effectif}</strong> élèves inscrits / {classes[hoveredIdx].capacite} places configurées
+                                <strong>{classes[hoveredIdx].effectif}</strong>{' '}
+                                élèves inscrits / {classes[hoveredIdx].capacite}{' '}
+                                places configurées
                             </span>
                             <Badge
-                                variant={classes[hoveredIdx].is_surchargee ? 'destructive' : 'secondary'}
-                                className="text-[10px] py-0 px-1.5"
+                                variant={
+                                    classes[hoveredIdx].is_surchargee
+                                        ? 'destructive'
+                                        : 'secondary'
+                                }
+                                className="px-1.5 py-0 text-[10px]"
                             >
-                                {classes[hoveredIdx].taux_occupation}% d'occupation
+                                {classes[hoveredIdx].taux_occupation}%
+                                d'occupation
                             </Badge>
                         </div>
                     )}
@@ -311,12 +360,15 @@ interface PieChartCyclesProps {
  * @param {PieChartCyclesProps} props - Données démographiques par cycle/section.
  * @returns {JSX.Element}
  */
-export function DonutChartCycles({ repartition, totalEleves }: PieChartCyclesProps) {
+export function DonutChartCycles({
+    repartition,
+    totalEleves,
+}: PieChartCyclesProps) {
     const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
     if (!repartition || repartition.length === 0 || totalEleves === 0) {
         return (
-            <div className="flex h-56 items-center justify-center text-sm text-muted-foreground italic">
+            <div className="text-muted-foreground flex h-56 items-center justify-center text-sm italic">
                 Aucune donnée de cycle disponible.
             </div>
         );
@@ -330,12 +382,14 @@ export function DonutChartCycles({ repartition, totalEleves }: PieChartCyclesPro
 
     let cumulativePercentage = 0;
     const slices = repartition.map((item, idx) => {
-        const percentage = totalEleves > 0 ? (item.total / totalEleves) * 100 : 0;
+        const percentage =
+            totalEleves > 0 ? (item.total / totalEleves) * 100 : 0;
         const dashLength = (percentage / 100) * circumference;
-        const strokeDashoffset = - (cumulativePercentage / 100) * circumference;
+        const strokeDashoffset = -(cumulativePercentage / 100) * circumference;
         cumulativePercentage += percentage;
 
-        const color = MINISTERIAL_CYCLE_COLORS[idx % MINISTERIAL_CYCLE_COLORS.length];
+        const color =
+            MINISTERIAL_CYCLE_COLORS[idx % MINISTERIAL_CYCLE_COLORS.length];
 
         return {
             ...item,
@@ -347,10 +401,13 @@ export function DonutChartCycles({ repartition, totalEleves }: PieChartCyclesPro
     });
 
     return (
-        <div className="flex flex-col items-center gap-6 w-full py-2 min-w-0">
+        <div className="flex w-full min-w-0 flex-col items-center gap-6 py-2">
             {/* 1. Grand Diagramme Circulaire Donut (Centré en haut, adaptatif sur très petits écrans 320px) */}
-            <div className="relative size-52 sm:size-72 max-w-full shrink-0">
-                <svg viewBox="0 0 260 260" className="size-full overflow-visible">
+            <div className="relative size-52 max-w-full shrink-0 sm:size-72">
+                <svg
+                    viewBox="0 0 260 260"
+                    className="size-full overflow-visible"
+                >
                     {/* Anneau de fond discret (track) */}
                     <circle
                         cx={center}
@@ -376,13 +433,17 @@ export function DonutChartCycles({ repartition, totalEleves }: PieChartCyclesPro
                                 r={radius}
                                 fill="none"
                                 stroke={slice.color}
-                                strokeWidth={isHovered ? strokeWidth + 6 : strokeWidth}
+                                strokeWidth={
+                                    isHovered ? strokeWidth + 6 : strokeWidth
+                                }
                                 strokeDasharray={dashArray}
                                 strokeDashoffset={slice.strokeDashoffset}
                                 transform={`rotate(-90 ${center} ${center})`}
                                 className="cursor-pointer transition-all duration-200"
                                 style={{
-                                    filter: isHovered ? 'brightness(1.15) drop-shadow(0 4px 8px rgba(0,0,0,0.2))' : 'none',
+                                    filter: isHovered
+                                        ? 'brightness(1.15) drop-shadow(0 4px 8px rgba(0,0,0,0.2))'
+                                        : 'none',
                                 }}
                                 onMouseEnter={() => setHoveredIdx(idx)}
                                 onMouseLeave={() => setHoveredIdx(null)}
@@ -393,41 +454,50 @@ export function DonutChartCycles({ repartition, totalEleves }: PieChartCyclesPro
 
                 {/* Donnée chiffrée centrale imposante */}
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-3xl sm:text-4xl font-extrabold font-mono text-foreground leading-none">
-                        {hoveredIdx !== null ? slices[hoveredIdx].total : totalEleves}
+                    <span className="text-foreground font-mono text-3xl leading-none font-extrabold sm:text-4xl">
+                        {hoveredIdx !== null
+                            ? slices[hoveredIdx].total
+                            : totalEleves}
                     </span>
-                    <span className="text-xs font-semibold text-muted-foreground mt-1.5 uppercase tracking-widest">
+                    <span className="text-muted-foreground mt-1.5 text-xs font-semibold tracking-widest uppercase">
                         {hoveredIdx !== null ? 'Élèves' : 'Total'}
                     </span>
                 </div>
             </div>
 
             {/* 2. Intitulés et légende détaillés situés EN BAS du diagramme circulaire */}
-            <div className="w-full pt-4 border-t border-border/60">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 w-full">
+            <div className="border-border/60 w-full border-t pt-4">
+                <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {slices.map((slice, idx) => (
                         <div
                             key={idx}
-                            className={`flex items-center justify-between gap-3 p-2.5 rounded-lg border transition-all cursor-pointer ${
+                            className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-2.5 transition-all ${
                                 hoveredIdx === idx
-                                    ? 'bg-muted border-primary/40 shadow-xs ring-1 ring-primary/20'
+                                    ? 'bg-muted border-primary/40 ring-primary/20 shadow-xs ring-1'
                                     : 'bg-card/70 border-border/70 hover:bg-muted/50 hover:border-border'
                             }`}
                             onMouseEnter={() => setHoveredIdx(idx)}
                             onMouseLeave={() => setHoveredIdx(null)}
                         >
-                            <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="flex min-w-0 items-center gap-2.5">
                                 <span
                                     className="size-4 shrink-0 rounded-xs shadow-xs"
                                     style={{ backgroundColor: slice.color }}
                                 />
-                                <span className="truncate text-foreground font-semibold text-xs sm:text-sm" title={slice.nom}>
+                                <span
+                                    className="text-foreground truncate text-xs font-semibold sm:text-sm"
+                                    title={slice.nom}
+                                >
                                     {slice.nom}
                                 </span>
                             </div>
-                            <div className="flex items-center gap-2 shrink-0 font-mono text-right">
-                                <span className="font-bold text-foreground text-xs sm:text-sm">{slice.total}</span>
-                                <span className="text-muted-foreground text-xs">({slice.percentage.toFixed(1)}%)</span>
+                            <div className="flex shrink-0 items-center gap-2 text-right font-mono">
+                                <span className="text-foreground text-xs font-bold sm:text-sm">
+                                    {slice.total}
+                                </span>
+                                <span className="text-muted-foreground text-xs">
+                                    ({slice.percentage.toFixed(1)}%)
+                                </span>
                             </div>
                         </div>
                     ))}
@@ -447,17 +517,21 @@ export function CarteRepartitionClasses({ classes }: BarChartClassesProps) {
     return (
         <Card className="w-full">
             <CardHeader className="pb-3">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <CardTitle className="text-base flex items-center gap-2">
+                        <CardTitle className="flex items-center gap-2 text-base">
                             <BarChart3 className="size-5 text-emerald-600" />
                             Répartition des élèves par classe
                         </CardTitle>
                         <CardDescription>
-                            Effectif présent par salle de classe et proportion de scolarisation (Plateforme Ministérielle)
+                            Effectif présent par salle de classe et proportion
+                            de scolarisation (Plateforme Ministérielle)
                         </CardDescription>
                     </div>
-                    <Badge variant="outline" className="font-mono text-xs w-fit">
+                    <Badge
+                        variant="outline"
+                        className="w-fit font-mono text-xs"
+                    >
                         {classes.length} classe(s)
                     </Badge>
                 </div>
@@ -479,21 +553,28 @@ export interface CarteRepartitionCyclesProps extends PieChartCyclesProps {
  * @param {CarteRepartitionCyclesProps} props - Données démographiques par cycle/section et style.
  * @returns {JSX.Element}
  */
-export function CarteRepartitionCycles({ repartition, totalEleves, className }: CarteRepartitionCyclesProps) {
+export function CarteRepartitionCycles({
+    repartition,
+    totalEleves,
+    className,
+}: CarteRepartitionCyclesProps) {
     return (
-        <Card className={cn('flex flex-col h-full min-w-0', className)}>
+        <Card className={cn('flex h-full min-w-0 flex-col', className)}>
             <CardHeader className="pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <CardTitle className="text-base flex items-center gap-2">
-                            <PieChart className="size-4 text-teal-600 shrink-0" />
+                        <CardTitle className="flex items-center gap-2 text-base">
+                            <PieChart className="size-4 shrink-0 text-teal-600" />
                             Répartition des élèves par cycle
                         </CardTitle>
                         <CardDescription>
                             Ventilation par sous-système (Général / Technique)
                         </CardDescription>
                     </div>
-                    <Badge variant="outline" className="font-mono text-xs shrink-0">
+                    <Badge
+                        variant="outline"
+                        className="shrink-0 font-mono text-xs"
+                    >
                         {repartition.length} cycle(s)
                     </Badge>
                 </div>
@@ -507,4 +588,3 @@ export function CarteRepartitionCycles({ repartition, totalEleves, className }: 
         </Card>
     );
 }
-

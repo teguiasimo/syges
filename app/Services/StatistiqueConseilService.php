@@ -6,14 +6,10 @@ use App\Models\AnneeScolaire;
 use App\Models\Classe;
 use App\Models\CompteFinancierEleve;
 use App\Models\DeliberationConseil;
-use App\Models\DisciplineBulletin;
-use App\Models\Etablissement;
 use App\Models\Inscription;
 use App\Models\Periode;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Service Métier pour le Module 15 : Tableau de Bord, Statistiques & Conseil de Classe (Gesco V1.1).
@@ -32,8 +28,6 @@ class StatistiqueConseilService
 
     /**
      * Constructeur injectant le calculateur de bulletins.
-     *
-     * @param BulletinCalculationService $bulletinService
      */
     public function __construct(BulletinCalculationService $bulletinService)
     {
@@ -43,7 +37,7 @@ class StatistiqueConseilService
     /**
      * Normalise un identifiant unique ou un tableau d'identifiants de campus en liste d'entiers valides.
      *
-     * @param int|array<int, int|string> $etablissementIds Identifiant d'un établissement ou tableau d'identifiants (mode consolidé).
+     * @param  int|array<int, int|string>  $etablissementIds  Identifiant d'un établissement ou tableau d'identifiants (mode consolidé).
      * @return array<int, int> Liste d'identifiants entiers positifs dédoublonnés.
      */
     protected function normalizeEtablissementIds(int|array $etablissementIds): array
@@ -56,8 +50,8 @@ class StatistiqueConseilService
     /**
      * Calcule l'ensemble des KPIs démographiques et d'effectifs pour un ou plusieurs établissements (Gesco 15.1).
      *
-     * @param int|array<int, int|string> $etablissementIds Identifiant d'un campus ou liste des campus du complexe.
-     * @param int|null $anneeId Identifiant de l'année scolaire ciblée (par défaut l'année active).
+     * @param  int|array<int, int|string>  $etablissementIds  Identifiant d'un campus ou liste des campus du complexe.
+     * @param  int|null  $anneeId  Identifiant de l'année scolaire ciblée (par défaut l'année active).
      * @return array<string, mixed> Indicateurs agrégés (effectif, parité, statuts, densité, répartition par cycle).
      */
     public function getStatistiquesDemographiques(int|array $etablissementIds, ?int $anneeId = null): array
@@ -187,9 +181,9 @@ class StatistiqueConseilService
     /**
      * Génère la liste officielle alphabétique des élèves avec matricule national pour examens (Gesco 15.1).
      *
-     * @param int|array<int, int|string> $etablissementIds Identifiant d'un campus ou liste des campus du complexe.
-     * @param int|null $classeId Identifiant optionnel d'une classe pour restreindre la liste.
-     * @param int|null $anneeId Identifiant de l'année scolaire ciblée.
+     * @param  int|array<int, int|string>  $etablissementIds  Identifiant d'un campus ou liste des campus du complexe.
+     * @param  int|null  $classeId  Identifiant optionnel d'une classe pour restreindre la liste.
+     * @param  int|null  $anneeId  Identifiant de l'année scolaire ciblée.
      * @return array<int, array<string, mixed>> Liste triée alphabétiquement des candidats validés.
      */
     public function getListesOfficiellesExamens(int|array $etablissementIds, ?int $classeId = null, ?int $anneeId = null): array
@@ -212,7 +206,7 @@ class StatistiqueConseilService
 
         // Remise à zéro des clés après le tri alphabétique afin que rang_alphabetique soit strictement séquentiel (1..N)
         $inscriptions = $query->get()
-            ->sortBy(fn ($i) => ($i->eleve?->nom ?? '') . ' ' . ($i->eleve?->prenom ?? ''))
+            ->sortBy(fn ($i) => ($i->eleve?->nom ?? '').' '.($i->eleve?->prenom ?? ''))
             ->values();
 
         return $inscriptions->map(function ($ins, $index) {
@@ -223,7 +217,7 @@ class StatistiqueConseilService
                 'matricule_ministere' => $ins->eleve?->matricule_national ?? 'NON_ATTRIBUE',
                 'nom' => $ins->eleve?->nom ?? '',
                 'prenom' => $ins->eleve?->prenom ?? '',
-                'nom_complet' => trim(($ins->eleve?->nom ?? '') . ' ' . ($ins->eleve?->prenom ?? '')),
+                'nom_complet' => trim(($ins->eleve?->nom ?? '').' '.($ins->eleve?->prenom ?? '')),
                 'sexe' => $ins->eleve?->sexe ?? 'M',
                 'date_naissance' => $ins->eleve?->date_naissance?->format('d/m/Y') ?? 'N/A',
                 'lieu_naissance' => $ins->eleve?->lieu_naissance ?? 'N/A',
@@ -240,9 +234,9 @@ class StatistiqueConseilService
      * Récupère les indicateurs académiques de réussite et la détection précoce du décrochage (Gesco 15.3).
      * Résout automatiquement la période correspondante sur chaque établissement en mode consolidé.
      *
-     * @param int|array<int, int|string> $etablissementIds Identifiant d'un campus ou liste des campus du complexe.
-     * @param int|null $anneeId Identifiant de l'année scolaire ciblée.
-     * @param int|null $periodeId Identifiant optionnel d'une période de référence.
+     * @param  int|array<int, int|string>  $etablissementIds  Identifiant d'un campus ou liste des campus du complexe.
+     * @param  int|null  $anneeId  Identifiant de l'année scolaire ciblée.
+     * @param  int|null  $periodeId  Identifiant optionnel d'une période de référence.
      * @return array<string, mixed> Synthèse des effectifs évalués, admis et élèves en alerte de décrochage.
      */
     public function getStatistiquesPedagogiques(int|array $etablissementIds, ?int $anneeId = null, ?int $periodeId = null): array
@@ -340,8 +334,8 @@ class StatistiqueConseilService
     /**
      * Récupère la synthèse financière consolidée pour la Direction d'un ou de plusieurs établissements (Gesco 15.3).
      *
-     * @param int|array<int, int|string> $etablissementIds Identifiant d'un campus ou liste des campus du complexe.
-     * @param int|null $anneeId Identifiant de l'année scolaire ciblée.
+     * @param  int|array<int, int|string>  $etablissementIds  Identifiant d'un campus ou liste des campus du complexe.
+     * @param  int|null  $anneeId  Identifiant de l'année scolaire ciblée.
      * @return array<string, mixed> Totaux facturés, recouvrés, créances et effectifs financiers.
      */
     public function getStatistiquesFinancieres(int|array $etablissementIds, ?int $anneeId = null): array
@@ -386,9 +380,6 @@ class StatistiqueConseilService
      * - La proposition de passage de fin d'année (Promu / Redouble / Exclu) (Gesco 2.6 Étape A).
      * - La restitution des statuts déjà enregistrés ou validés.
      *
-     * @param Classe $classe
-     * @param Periode|null $periode
-     * @param AnneeScolaire|null $annee
      * @return array<string, mixed>
      */
     public function preparerDeliberation(Classe $classe, ?Periode $periode = null, ?AnneeScolaire $annee = null): array
@@ -547,11 +538,7 @@ class StatistiqueConseilService
     /**
      * Sauvegarde les décisions et appréciations du conseil de classe (Brouillon / Vote).
      *
-     * @param Classe $classe
-     * @param Periode|null $periode
-     * @param AnneeScolaire $annee
-     * @param array<int, array<string, mixed>> $lignes
-     * @param User $user
+     * @param  array<int, array<string, mixed>>  $lignes
      * @return int Nombre de délibérations enregistrées
      */
     public function sauvegarderDeliberations(
@@ -611,10 +598,7 @@ class StatistiqueConseilService
      *
      * Aucune bascule ni statut officiel définitif n'est appliqué sans ce clic explicite du Censeur ou Chef d'Établissement.
      *
-     * @param Classe $classe
-     * @param AnneeScolaire $annee
-     * @param array<int, array<string, mixed>> $decisions
-     * @param User $user
+     * @param  array<int, array<string, mixed>>  $decisions
      * @return int Nombre d'élèves validés
      */
     public function validerPromotions(
@@ -626,8 +610,7 @@ class StatistiqueConseilService
         $etablissementId = $classe->niveau->cycle->section->etablissement_id;
 
         return DB::transaction(function () use (
-            $classe,
-            $annee,
+
             $decisions,
             $user
         ) {
@@ -659,9 +642,6 @@ class StatistiqueConseilService
 
     /**
      * Génère l'appréciation textuelle par défaut du conseil selon la moyenne.
-     *
-     * @param float $moyenne
-     * @return string
      */
     protected static function determinerAppreciationConseil(float $moyenne): string
     {
@@ -686,9 +666,6 @@ class StatistiqueConseilService
 
     /**
      * Formate la décision officielle du conseil.
-     *
-     * @param string $statut
-     * @return string
      */
     protected static function determinerDecisionTexte(string $statut): string
     {

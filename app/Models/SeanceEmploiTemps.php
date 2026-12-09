@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,7 +27,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $statut 'actif', 'annule', 'remplace'
  * @property int|null $remplace_par_personnel_id Enseignant remplaçant affecté
  * @property string|null $motif_annulation Motif en cas d'annulation ou indisponibilité
- *
  * @property-read AnneeScolaire $anneeScolaire
  * @property-read Classe $classe
  * @property-read Attribution $attribution
@@ -64,8 +64,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Relation avec l'année scolaire de la séance.
-     *
-     * @return BelongsTo
      */
     public function anneeScolaire(): BelongsTo
     {
@@ -74,8 +72,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Relation avec la classe concernée.
-     *
-     * @return BelongsTo
      */
     public function classe(): BelongsTo
     {
@@ -84,8 +80,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Relation avec l'attribution pédagogique (Matière + Enseignant titulaire).
-     *
-     * @return BelongsTo
      */
     public function attribution(): BelongsTo
     {
@@ -94,8 +88,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Relation avec la salle physique occupée.
-     *
-     * @return BelongsTo
      */
     public function salle(): BelongsTo
     {
@@ -104,8 +96,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Relation avec le personnel enseignant ayant effectué un remplacement.
-     *
-     * @return BelongsTo
      */
     public function remplacant(): BelongsTo
     {
@@ -114,8 +104,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Calcule la durée de la séance en minutes.
-     *
-     * @return int
      */
     public function getDureeMinutesAttribute(): int
     {
@@ -127,8 +115,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Calcule la durée de la séance en heures décimales (ex: 1.5 pour 1h30).
-     *
-     * @return float
      */
     public function getDureeHeuresAttribute(): float
     {
@@ -137,8 +123,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Détermine si la séance d'emploi du temps est annulée.
-     *
-     * @return bool
      */
     public function isAnnule(): bool
     {
@@ -147,8 +131,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Détermine si la séance est active (cours normal non annulé).
-     *
-     * @return bool
      */
     public function isActif(): bool
     {
@@ -157,8 +139,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Détermine si la séance fait l'objet d'un remplacement enseignant.
-     *
-     * @return bool
      */
     public function isRemplace(): bool
     {
@@ -167,8 +147,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Récupère le personnel enseignant qui assure réellement le cours (remplaçant ou titulaire).
-     *
-     * @return Personnel|null
      */
     public function getEnseignantActuelAttribute(): ?Personnel
     {
@@ -177,8 +155,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Retourne le libellé formaté en français du jour de la semaine.
-     *
-     * @return string
      */
     public function getJourLibelleAttribute(): string
     {
@@ -195,8 +171,6 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Retourne la plage horaire formatée au format HH:MM - HH:MM.
-     *
-     * @return string
      */
     public function getPlageHoraireAttribute(): string
     {
@@ -208,11 +182,8 @@ class SeanceEmploiTemps extends Model
 
     /**
      * Scope Eloquent pour filtrer les séances non annulées (séances valides).
-     *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeActif(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    public function scopeActif(Builder $query): Builder
     {
         return $query->where('statut', '!=', 'annule');
     }

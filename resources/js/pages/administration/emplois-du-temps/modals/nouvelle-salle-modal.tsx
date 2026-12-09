@@ -40,15 +40,16 @@ export default function NouvelleSalleModal({
     onOpenChange,
     etablissementId,
 }: NouvelleSalleModalProps) {
-    const { data, setData, post, processing, reset, errors, transform } = useForm({
-        etablissement_id: etablissementId,
-        nom: '',
-        code: '',
-        type_salle: 'standard' as TypeSalle,
-        capacite_places: '50',
-        statut: 'disponible' as StatutSalle,
-        description: '',
-    });
+    const { data, setData, post, processing, reset, errors, transform } =
+        useForm({
+            etablissement_id: etablissementId,
+            nom: '',
+            code: '',
+            type_salle: 'standard' as TypeSalle,
+            capacite_places: '50',
+            statut: 'disponible' as StatutSalle,
+            description: '',
+        });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -69,9 +70,14 @@ export default function NouvelleSalleModal({
                 onOpenChange(false);
             },
             onError: (err) => {
-                toast.error(err.code || err.nom || 'Erreur lors de l’enregistrement de la salle.', {
-                    position: 'top-right',
-                });
+                toast.error(
+                    err.code ||
+                        err.nom ||
+                        'Erreur lors de l’enregistrement de la salle.',
+                    {
+                        position: 'top-right',
+                    },
+                );
             },
         });
     };
@@ -80,73 +86,115 @@ export default function NouvelleSalleModal({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-slate-800">
-                        <DoorOpen className="w-5 h-5 text-teal-600 shrink-0" />
+                    <DialogTitle className="flex items-center gap-2 text-base font-bold text-slate-800 sm:text-lg">
+                        <DoorOpen className="h-5 w-5 shrink-0 text-teal-600" />
                         <span>Ajouter une Salle Pédagogique</span>
                     </DialogTitle>
                     <DialogDescription>
-                        Répertoire des locaux pour l'attribution des créneaux et le contrôle des effectifs.
+                        Répertoire des locaux pour l'attribution des créneaux et
+                        le contrôle des effectifs.
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-3.5 py-2">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className="space-y-1">
-                            <Label htmlFor="nom" className="text-xs font-semibold">
-                                Nom de la salle <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="nom"
+                                className="text-xs font-semibold"
+                            >
+                                Nom de la salle{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Input
                                 id="nom"
                                 placeholder="Ex: Salle 101, Labo SVT"
                                 value={data.nom}
                                 onChange={(e) => setData('nom', e.target.value)}
-                                className="text-xs h-9"
+                                className="h-9 text-xs"
                                 required
                             />
-                            {errors.nom && <p className="text-xs text-rose-500">{errors.nom}</p>}
+                            {errors.nom && (
+                                <p className="text-xs text-rose-500">
+                                    {errors.nom}
+                                </p>
+                            )}
                         </div>
 
                         <div className="space-y-1">
-                            <Label htmlFor="code" className="text-xs font-semibold">
-                                Code unique <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="code"
+                                className="text-xs font-semibold"
+                            >
+                                Code unique{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Input
                                 id="code"
                                 placeholder="Ex: S101, LAB-01"
                                 value={data.code}
-                                onChange={(e) => setData('code', e.target.value)}
-                                className="text-xs h-9"
+                                onChange={(e) =>
+                                    setData('code', e.target.value)
+                                }
+                                className="h-9 text-xs"
                                 required
                             />
-                            {errors.code && <p className="text-xs text-rose-500">{errors.code}</p>}
+                            {errors.code && (
+                                <p className="text-xs text-rose-500">
+                                    {errors.code}
+                                </p>
+                            )}
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         <div className="space-y-1">
-                            <Label htmlFor="type_salle" className="text-xs font-semibold">
-                                Type de local <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="type_salle"
+                                className="text-xs font-semibold"
+                            >
+                                Type de local{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Select
                                 value={data.type_salle}
-                                onValueChange={(val: TypeSalle) => setData('type_salle', val)}
+                                onValueChange={(val: TypeSalle) =>
+                                    setData('type_salle', val)
+                                }
                             >
-                                <SelectTrigger id="type_salle" className="text-xs h-9">
+                                <SelectTrigger
+                                    id="type_salle"
+                                    className="h-9 text-xs"
+                                >
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="standard">Salle Standard</SelectItem>
-                                    <SelectItem value="laboratoire">Laboratoire Scientifique</SelectItem>
-                                    <SelectItem value="informatique">Salle Informatique</SelectItem>
-                                    <SelectItem value="sport">Terrain / EPS</SelectItem>
-                                    <SelectItem value="polyvalente">Salle Polyvalente</SelectItem>
+                                    <SelectItem value="standard">
+                                        Salle Standard
+                                    </SelectItem>
+                                    <SelectItem value="laboratoire">
+                                        Laboratoire Scientifique
+                                    </SelectItem>
+                                    <SelectItem value="informatique">
+                                        Salle Informatique
+                                    </SelectItem>
+                                    <SelectItem value="sport">
+                                        Terrain / EPS
+                                    </SelectItem>
+                                    <SelectItem value="polyvalente">
+                                        Salle Polyvalente
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
 
                         <div className="space-y-1">
-                            <Label htmlFor="capacite_places" className="text-xs font-semibold">
-                                Capacité (places) <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="capacite_places"
+                                className="text-xs font-semibold"
+                            >
+                                Capacité (places){' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
                             <Input
                                 id="capacite_places"
@@ -154,15 +202,20 @@ export default function NouvelleSalleModal({
                                 min={5}
                                 max={500}
                                 value={data.capacite_places}
-                                onChange={(e) => setData('capacite_places', e.target.value)}
-                                className="text-xs h-9"
+                                onChange={(e) =>
+                                    setData('capacite_places', e.target.value)
+                                }
+                                className="h-9 text-xs"
                                 required
                             />
                         </div>
                     </div>
 
                     <div className="space-y-1">
-                        <Label htmlFor="description" className="text-xs font-semibold">
+                        <Label
+                            htmlFor="description"
+                            className="text-xs font-semibold"
+                        >
                             Équipements & Description
                         </Label>
                         <Textarea
@@ -170,7 +223,9 @@ export default function NouvelleSalleModal({
                             rows={2}
                             placeholder="Ex: Projecteur interactif, 30 ordinateurs, climatisation..."
                             value={data.description}
-                            onChange={(e) => setData('description', e.target.value)}
+                            onChange={(e) =>
+                                setData('description', e.target.value)
+                            }
                         />
                     </div>
 
@@ -188,10 +243,12 @@ export default function NouvelleSalleModal({
                         </Button>
                         <Button
                             type="submit"
-                            className="bg-teal-600 hover:bg-teal-700 text-white font-semibold"
+                            className="bg-teal-600 font-semibold text-white hover:bg-teal-700"
                             disabled={processing}
                         >
-                            {processing ? 'Enregistrement...' : 'Créer la Salle'}
+                            {processing
+                                ? 'Enregistrement...'
+                                : 'Créer la Salle'}
                         </Button>
                     </DialogFooter>
                 </form>

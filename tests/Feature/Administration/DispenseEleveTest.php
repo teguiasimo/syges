@@ -1,6 +1,6 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\AnneeScolaire;
 use App\Models\Attribution;
@@ -9,16 +9,20 @@ use App\Models\Cycle;
 use App\Models\DispenseEleve;
 use App\Models\Eleve;
 use App\Models\Etablissement;
+use App\Models\GroupeMatiere;
 use App\Models\Inscription;
 use App\Models\Institution;
 use App\Models\Matiere;
 use App\Models\MatiereNiveau;
 use App\Models\Niveau;
 use App\Models\Periode;
+use App\Models\Personnel;
 use App\Models\Section;
 use App\Models\User;
 use App\Services\BulletinCalculationService;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
 use function Pest\Laravel\actingAs;
 
 /**
@@ -30,9 +34,8 @@ use function Pest\Laravel\actingAs;
  * - La génération du Procès-Verbal officiel (PV) au format PDF.
  * - La neutralisation automatique du coefficient dans le calcul du bulletin trimestriel.
  */
-
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->withoutVite();
 
     Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
@@ -131,7 +134,7 @@ beforeEach(function () {
 });
 
 test('affiche la page de gestion des dispenses et dérogations officielles', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     actingAs($this->adminUser);
 
     $response = $this->get(route('administration.pedagogie.dispenses.index', [
@@ -150,7 +153,7 @@ test('affiche la page de gestion des dispenses et dérogations officielles', fun
 });
 
 test('permet d enregistrer, modifier et supprimer une dispense officielle', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     actingAs($this->adminUser);
 
     // 1. Enregistrement
@@ -214,7 +217,7 @@ test('permet d enregistrer, modifier et supprimer une dispense officielle', func
 });
 
 test('permet d exporter le Procès-Verbal officiel des dispenses en PDF', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     actingAs($this->adminUser);
 
     DispenseEleve::create([
@@ -240,10 +243,10 @@ test('permet d exporter le Procès-Verbal officiel des dispenses en PDF', functi
 });
 
 test('neutralise le coefficient de la matière dispensée dans le moteur de calcul de bulletin', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     actingAs($this->adminUser);
 
-    $groupe = \App\Models\GroupeMatiere::create([
+    $groupe = GroupeMatiere::create([
         'code' => 'GRP-TEST',
         'nom' => 'Matières Principales',
         'ordre' => 1,
@@ -266,7 +269,7 @@ test('neutralise le coefficient de la matière dispensée dans le moteur de calc
         'is_comptabilisee' => true,
     ]);
 
-    $enseignant = \App\Models\Personnel::create([
+    $enseignant = Personnel::create([
         'matricule' => 'ENS001',
         'etablissement_id' => $this->etablissement->id,
         'nom' => 'KAMGA',
@@ -311,7 +314,7 @@ test('neutralise le coefficient de la matière dispensée dans le moteur de calc
         'statut' => 'validee',
     ]);
 
-    $service = new BulletinCalculationService();
+    $service = new BulletinCalculationService;
     $resultat = $service->calculerTrimestre($this->classe, $this->periode);
 
     $eleveResultat = collect($resultat['eleves'])->firstWhere('inscription_id', $this->inscription->id);

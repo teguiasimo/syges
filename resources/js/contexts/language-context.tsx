@@ -1,4 +1,10 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, {
+    createContext,
+    useContext,
+    useEffect,
+    useState,
+    useCallback,
+} from 'react';
 import { router, usePage } from '@inertiajs/react';
 import { translate, type Locale, type TranslationKey } from '@/locales';
 
@@ -26,7 +32,10 @@ interface LanguageContextType {
      * @param {Record<string, string | number>} [params] Paramètres dynamiques de remplacement.
      * @returns {string} Le texte traduit.
      */
-    t: (key: TranslationKey | (string & {}), params?: Record<string, string | number>) => string;
+    t: (
+        key: TranslationKey | (string & {}),
+        params?: Record<string, string | number>,
+    ) => string;
 
     /**
      * Formate une date selon la langue active avec l'API standard Intl.
@@ -35,7 +44,10 @@ interface LanguageContextType {
      * @param {Intl.DateTimeFormatOptions} [options] Options Intl personnalisées.
      * @returns {string}
      */
-    formatDate: (date: Date | string | number, options?: Intl.DateTimeFormatOptions) => string;
+    formatDate: (
+        date: Date | string | number,
+        options?: Intl.DateTimeFormatOptions,
+    ) => string;
 
     /**
      * Formate un nombre selon la langue active avec l'API standard Intl.
@@ -52,7 +64,9 @@ interface LanguageContextType {
     isChangingLocale: boolean;
 }
 
-const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+const LanguageContext = createContext<LanguageContextType | undefined>(
+    undefined,
+);
 
 /**
  * Fournisseur du contexte de langue (LanguageProvider) enveloppant l'application React.
@@ -92,7 +106,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
     // Synchronisation si le serveur renvoie une nouvelle locale lors d'une navigation
     useEffect(() => {
-        if (serverLocale && (serverLocale === 'fr' || serverLocale === 'en') && serverLocale !== locale) {
+        if (
+            serverLocale &&
+            (serverLocale === 'fr' || serverLocale === 'en') &&
+            serverLocale !== locale
+        ) {
             setLocaleState(serverLocale);
             if (typeof document !== 'undefined') {
                 document.documentElement.lang = serverLocale;
@@ -110,51 +128,60 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     /**
      * Change la langue de l'application et la persiste côté client et côté serveur.
      */
-    const setLocale = useCallback((newLocale: Locale) => {
-        if (newLocale === locale) return;
+    const setLocale = useCallback(
+        (newLocale: Locale) => {
+            if (newLocale === locale) return;
 
-        // 1. Mise à jour instantanée de l'état React local pour un affichage fluide
-        setLocaleState(newLocale);
-        if (typeof window !== 'undefined') {
-            localStorage.setItem('syges_locale', newLocale);
-            document.documentElement.lang = newLocale;
-        }
-
-        // 2. Notification au serveur Laravel pour session + cookie
-        setIsChangingLocale(true);
-        router.post(
-            '/locale',
-            { locale: newLocale },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                onFinish: () => {
-                    setIsChangingLocale(false);
-                },
+            // 1. Mise à jour instantanée de l'état React local pour un affichage fluide
+            setLocaleState(newLocale);
+            if (typeof window !== 'undefined') {
+                localStorage.setItem('syges_locale', newLocale);
+                document.documentElement.lang = newLocale;
             }
-        );
-    }, [locale]);
+
+            // 2. Notification au serveur Laravel pour session + cookie
+            setIsChangingLocale(true);
+            router.post(
+                '/locale',
+                { locale: newLocale },
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onFinish: () => {
+                        setIsChangingLocale(false);
+                    },
+                },
+            );
+        },
+        [locale],
+    );
 
     /**
      * Traduction d'une clé.
      */
     const t = useCallback(
-        (key: TranslationKey | (string & {}), params?: Record<string, string | number>) => {
+        (
+            key: TranslationKey | (string & {}),
+            params?: Record<string, string | number>,
+        ) => {
             return translate(locale, key, params);
         },
-        [locale]
+        [locale],
     );
 
     /**
      * Formatage de date localisée.
      */
     const formatDate = useCallback(
-        (date: Date | string | number, options?: Intl.DateTimeFormatOptions) => {
+        (
+            date: Date | string | number,
+            options?: Intl.DateTimeFormatOptions,
+        ) => {
             const dateObj = typeof date === 'object' ? date : new Date(date);
             const localeStr = locale === 'en' ? 'en-US' : 'fr-FR';
             return new Intl.DateTimeFormat(localeStr, options).format(dateObj);
         },
-        [locale]
+        [locale],
     );
 
     /**
@@ -165,7 +192,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
             const localeStr = locale === 'en' ? 'en-US' : 'fr-FR';
             return new Intl.NumberFormat(localeStr, options).format(value);
         },
-        [locale]
+        [locale],
     );
 
     return (
@@ -200,9 +227,15 @@ export function useTranslation(): LanguageContextType {
         return {
             locale: 'fr',
             setLocale: () => {},
-            t: (key: string, params?: Record<string, string | number>) => translate('fr', key, params),
-            formatDate: (date: Date | string | number, options?: Intl.DateTimeFormatOptions) =>
-                new Intl.DateTimeFormat('fr-FR', options).format(typeof date === 'object' ? date : new Date(date)),
+            t: (key: string, params?: Record<string, string | number>) =>
+                translate('fr', key, params),
+            formatDate: (
+                date: Date | string | number,
+                options?: Intl.DateTimeFormatOptions,
+            ) =>
+                new Intl.DateTimeFormat('fr-FR', options).format(
+                    typeof date === 'object' ? date : new Date(date),
+                ),
             formatNumber: (value: number, options?: Intl.NumberFormatOptions) =>
                 new Intl.NumberFormat('fr-FR', options).format(value),
             isChangingLocale: false,

@@ -153,7 +153,7 @@ class NoteController extends Controller implements HasMiddleware
             || $user->can('notes.lock')
             || $user->can('notes.manage');
 
-        $attribution = Attribution::with(['classe.niveau', 'matiere', 'personnel'])
+        $attribution = Attribution::with(['classe.niveau', 'classe.etablissement', 'matiere', 'personnel'])
             ->findOrFail($request->attribution_id);
 
         $evaluation = Evaluation::with('periode')->findOrFail($request->evaluation_id);
@@ -221,10 +221,14 @@ class NoteController extends Controller implements HasMiddleware
             ];
         });
 
+        $etablissementClasse = $attribution->classe?->etablissement
+            ?? $attribution->classe?->niveau?->cycle?->section?->etablissement;
+
         return response()->json([
             'attribution' => $attribution,
             'evaluation' => $evaluation,
             'is_locked' => $isLocked,
+            'absence_non_justifiee_zero' => $etablissementClasse?->compteAbsenceNonJustifieeCommeZero() ?? true,
             'grille' => $grille,
         ]);
     }

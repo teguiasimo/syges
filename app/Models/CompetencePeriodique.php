@@ -6,6 +6,7 @@ use App\Concerns\BelongsToEtablissement;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant une Compétence Périodique officielle du Programme (Phase 3 APC).
@@ -22,17 +23,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $libelle_competence
  * @property string|null $description
  * @property bool $is_active
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Etablissement $etablissement
- * @property-read \App\Models\Classe $classe
- * @property-read \App\Models\Matiere $matiere
- * @property-read \App\Models\Periode|null $periode
- * @property-read \App\Models\Evaluation|null $evaluation
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Etablissement $etablissement
+ * @property-read Classe $classe
+ * @property-read Matiere $matiere
+ * @property-read Periode|null $periode
+ * @property-read Evaluation|null $evaluation
  */
 class CompetencePeriodique extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Nom explicite de la table.
@@ -68,8 +69,6 @@ class CompetencePeriodique extends Model
 
     /**
      * Relation vers l'établissement de rattachement.
-     *
-     * @return BelongsTo
      */
     public function etablissement(): BelongsTo
     {
@@ -78,8 +77,6 @@ class CompetencePeriodique extends Model
 
     /**
      * Relation vers la classe cible.
-     *
-     * @return BelongsTo
      */
     public function classe(): BelongsTo
     {
@@ -88,8 +85,6 @@ class CompetencePeriodique extends Model
 
     /**
      * Relation vers la matière évaluée.
-     *
-     * @return BelongsTo
      */
     public function matiere(): BelongsTo
     {
@@ -98,8 +93,6 @@ class CompetencePeriodique extends Model
 
     /**
      * Relation vers la période (Trimestre).
-     *
-     * @return BelongsTo
      */
     public function periode(): BelongsTo
     {
@@ -108,8 +101,6 @@ class CompetencePeriodique extends Model
 
     /**
      * Relation vers l'évaluation spécifique (Séquence).
-     *
-     * @return BelongsTo
      */
     public function evaluation(): BelongsTo
     {

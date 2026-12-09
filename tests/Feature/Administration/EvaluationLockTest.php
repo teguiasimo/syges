@@ -1,6 +1,6 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\AnneeScolaire;
 use App\Models\Attribution;
@@ -21,6 +21,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
 
 /**
  * Suite de tests de sécurité et d'intégrité pour le Verrouillage des Évaluations (Module Gesco 3 & 10).
@@ -35,7 +36,7 @@ use Spatie\Permission\Models\Role;
  * 6. Le bon état de lecture seule renvoyé par l'API getGrille.
  */
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
     Role::firstOrCreate(['name' => 'Censeur', 'guard_name' => 'web']);
     Role::firstOrCreate(['name' => 'enseignant', 'guard_name' => 'web']);
@@ -228,7 +229,7 @@ beforeEach(function () {
 });
 
 test('un gestionnaire peut verrouiller et deverrouiller une evaluation depuis periodes', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     // 1. Verrouillage par le Super-Admin
     $this->actingAs($this->adminUser)
         ->patch(route('administration.periodes.evaluations.toggle-lock', $this->eval1))
@@ -251,7 +252,7 @@ test('un gestionnaire peut verrouiller et deverrouiller une evaluation depuis pe
 });
 
 test('un enseignant sans permission ne peut pas verrouiller ou deverrouiller une evaluation', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->teacherUser)
         ->patch(route('administration.periodes.evaluations.toggle-lock', $this->eval1))
         ->assertForbidden();
@@ -260,7 +261,7 @@ test('un enseignant sans permission ne peut pas verrouiller ou deverrouiller une
 });
 
 test('la grille de saisie getGrille signale correctement l etat is_locked quand l evaluation est verrouillee', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->eval1->update(['is_locked' => true, 'statut' => 'verrouillee']);
 
     $response = $this->actingAs($this->teacherUser)
@@ -276,7 +277,7 @@ test('la grille de saisie getGrille signale correctement l etat is_locked quand 
 });
 
 test('un enseignant peut enregistrer les notes quand l evaluation est ouverte', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->eval1->update(['is_locked' => false, 'date_limite_saisie' => Carbon::now()->addDays(5)->toDateString()]);
 
     $payload = [
@@ -309,7 +310,7 @@ test('un enseignant peut enregistrer les notes quand l evaluation est ouverte', 
 });
 
 test('un enseignant ne peut pas enregistrer de notes si l evaluation est verrouillee administrativement', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     // Évaluation verrouillée par la direction
     $this->eval1->update(['is_locked' => true, 'statut' => 'verrouillee']);
 
@@ -340,7 +341,7 @@ test('un enseignant ne peut pas enregistrer de notes si l evaluation est verroui
 });
 
 test('un enseignant ne peut pas enregistrer de notes si la date limite de saisie est depassee', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     // Évaluation non verrouillée explicitement mais dont la date limite est expirée
     $this->eval1->update([
         'is_locked' => false,
@@ -369,7 +370,7 @@ test('un enseignant ne peut pas enregistrer de notes si la date limite de saisie
 });
 
 test('un enseignant ne peut pas ecraser des notes si la grille a ete individuellement verrouillee', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->eval1->update(['is_locked' => false, 'date_limite_saisie' => Carbon::now()->addDays(5)->toDateString()]);
 
     // Note existante déjà verrouillée
@@ -405,7 +406,7 @@ test('un enseignant ne peut pas ecraser des notes si la grille a ete individuell
 });
 
 test('un gestionnaire peut enregistrer des notes meme si l evaluation est verrouillee', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->eval1->update(['is_locked' => true, 'statut' => 'verrouillee']);
 
     $payload = [

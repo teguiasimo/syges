@@ -15,8 +15,6 @@ return new class extends Migration
 {
     /**
      * Exécute les migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -60,8 +58,6 @@ return new class extends Migration
 
     /**
      * Annule les migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

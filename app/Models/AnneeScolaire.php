@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant une Année Scolaire (cadre temporel global).
@@ -16,14 +18,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $code
  * @property string $nom
  * @property string|null $nom_en
- * @property \Illuminate\Support\Carbon $date_debut
- * @property \Illuminate\Support\Carbon $date_fin
+ * @property Carbon $date_debut
+ * @property Carbon $date_fin
  * @property string $statut
  * @property string $mode_calcul_moyenne
  * @property bool $is_current
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Periode> $periodes
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, Periode> $periodes
  */
 class AnneeScolaire extends Model
 {
@@ -77,23 +79,20 @@ class AnneeScolaire extends Model
      *
      * Permet d'éviter le doublon disgracieux « Année Scolaire : Année Scolaire 2026/2027 »
      * dans les documents officiels imprimables et les listes déroulantes de l'application.
-     *
-     * @return string
      */
     public function getSessionAttribute(): string
     {
-        if (!empty($this->attributes['code'])) {
+        if (! empty($this->attributes['code'])) {
             return $this->attributes['code'];
         }
 
         $nom = $this->attributes['nom'] ?? '';
+
         return trim(preg_replace('/^année\s*scolaire\s*/ui', '', $nom));
     }
 
     /**
      * Relation un-à-plusieurs vers les périodes (Trimestres / Semestres).
-     *
-     * @return HasMany
      */
     public function periodes(): HasMany
     {
@@ -102,8 +101,6 @@ class AnneeScolaire extends Model
 
     /**
      * Relation un-à-plusieurs vers les inscriptions de cette année scolaire.
-     *
-     * @return HasMany
      */
     public function inscriptions(): HasMany
     {
@@ -112,8 +109,6 @@ class AnneeScolaire extends Model
 
     /**
      * Récupère l'année scolaire active courante du système.
-     *
-     * @return AnneeScolaire|null
      */
     public static function current(): ?self
     {
@@ -122,8 +117,6 @@ class AnneeScolaire extends Model
 
     /**
      * Relation un-à-plusieurs vers les attributions pédagogiques de l'année.
-     *
-     * @return HasMany
      */
     public function attributions(): HasMany
     {

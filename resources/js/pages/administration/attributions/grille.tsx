@@ -118,7 +118,7 @@ interface PoleBadgeConfig {
 function getPoleBadgeConfig(
     nom: string,
     code?: string,
-    couleur?: string | null
+    couleur?: string | null,
 ): PoleBadgeConfig {
     const lowerNom = (nom || '').toLowerCase();
     const upperCode = (code || '').toUpperCase();
@@ -134,8 +134,7 @@ function getPoleBadgeConfig(
         return {
             icon: Atom,
             label: nom || 'Scientifiques',
-            className:
-                'bg-sky-50 text-sky-700 border-sky-200',
+            className: 'bg-sky-50 text-sky-700 border-sky-200',
             iconColor: 'text-sky-600',
         };
     }
@@ -151,8 +150,7 @@ function getPoleBadgeConfig(
         return {
             icon: BookOpen,
             label: nom || 'Littéraires',
-            className:
-                'bg-indigo-50 text-indigo-700 border-indigo-200',
+            className: 'bg-indigo-50 text-indigo-700 border-indigo-200',
             iconColor: 'text-indigo-600',
         };
     }
@@ -168,8 +166,7 @@ function getPoleBadgeConfig(
         return {
             icon: Palette,
             label: nom || 'Complémentaires',
-            className:
-                'bg-amber-50 text-amber-700 border-amber-200',
+            className: 'bg-amber-50 text-amber-700 border-amber-200',
             iconColor: 'text-amber-600',
         };
     }
@@ -183,8 +180,7 @@ function getPoleBadgeConfig(
         return {
             icon: Layers,
             label: nom,
-            className:
-                'bg-teal-50 text-teal-700 border-teal-200',
+            className: 'bg-teal-50 text-teal-700 border-teal-200',
             iconColor: 'text-teal-600',
         };
     }
@@ -198,8 +194,7 @@ function getPoleBadgeConfig(
         return {
             icon: Palette,
             label: nom,
-            className:
-                'bg-rose-50 text-rose-700 border-rose-200',
+            className: 'bg-rose-50 text-rose-700 border-rose-200',
             iconColor: 'text-rose-600',
         };
     }
@@ -208,8 +203,7 @@ function getPoleBadgeConfig(
     return {
         icon: Layers,
         label: nom || 'Tronc Commun',
-        className:
-            'bg-slate-100 text-slate-700 border-slate-200',
+        className: 'bg-slate-100 text-slate-700 border-slate-200',
         iconColor: 'text-slate-500',
     };
 }
@@ -247,7 +241,7 @@ export default function AttributionsGrillePage({
 
         const newRows: MatrixRowState[] = matiereNiveaux.map((mn) => {
             const existing = selectedClasse.attributions.find(
-                (a) => a.matiere_id === mn.matiere_id
+                (a) => a.matiere_id === mn.matiere_id,
             );
 
             const initialProfId = existing ? existing.personnel_id : null;
@@ -260,7 +254,7 @@ export default function AttributionsGrillePage({
             // Nom épuré sans parenthèses redondantes du code
             const cleanNom = (mn.matiere?.nom || 'Matière inconnue').replace(
                 new RegExp(`\\s*\\(${mn.matiere?.code}\\)$`, 'i'),
-                ''
+                '',
             );
 
             return {
@@ -298,7 +292,7 @@ export default function AttributionsGrillePage({
         return rows.some(
             (r) =>
                 r.personnel_id !== r.initial_personnel_id ||
-                r.volume_horaire_reel !== r.initial_volume_horaire_reel
+                r.volume_horaire_reel !== r.initial_volume_horaire_reel,
         );
     }, [rows]);
 
@@ -313,7 +307,11 @@ export default function AttributionsGrillePage({
      * Volume horaire total calculé dans l'état local.
      */
     const currentTotalHours = useMemo(() => {
-        return rows.reduce((sum, r) => sum + (r.personnel_id ? Number(r.volume_horaire_reel) : 0), 0);
+        return rows.reduce(
+            (sum, r) =>
+                sum + (r.personnel_id ? Number(r.volume_horaire_reel) : 0),
+            0,
+        );
     }, [rows]);
 
     /**
@@ -351,7 +349,9 @@ export default function AttributionsGrillePage({
                 value: String(c.id),
                 label: `${c.nom}${c.serie ? ` (${c.serie})` : ''}`,
                 group: c.niveau?.nom || 'Classes',
-                description: etabNom ? `${etabNom} · ${c.attributions.length} cours` : `${c.attributions.length} cours affectés`,
+                description: etabNom
+                    ? `${etabNom} · ${c.attributions.length} cours`
+                    : `${c.attributions.length} cours affectés`,
             };
         });
     }, [classes]);
@@ -362,7 +362,7 @@ export default function AttributionsGrillePage({
     const handleUpdateRow = (
         matiereId: number,
         field: 'personnel_id' | 'volume_horaire_reel',
-        value: any
+        value: any,
     ) => {
         setRows((prev) =>
             prev.map((r) => {
@@ -370,7 +370,7 @@ export default function AttributionsGrillePage({
                     return { ...r, [field]: value };
                 }
                 return r;
-            })
+            }),
         );
     };
 
@@ -383,7 +383,7 @@ export default function AttributionsGrillePage({
                 ...r,
                 personnel_id: r.initial_personnel_id,
                 volume_horaire_reel: r.initial_volume_horaire_reel,
-            }))
+            })),
         );
         toast.info('Modifications locales réinitialisées.');
     };
@@ -410,18 +410,25 @@ export default function AttributionsGrillePage({
             {
                 preserveScroll: true,
                 onSuccess: () => {
-                    toast.success('Grille de répartition enregistrée avec succès !', {
-                        description: `La programmation de la classe ${selectedClasse.nom} est à jour.`,
-                    });
+                    toast.success(
+                        'Grille de répartition enregistrée avec succès !',
+                        {
+                            description: `La programmation de la classe ${selectedClasse.nom} est à jour.`,
+                        },
+                    );
                     setIsSaving(false);
                 },
                 onError: () => {
-                    toast.error('Erreur lors de l\'enregistrement de la grille', {
-                        description: 'Veuillez vérifier les informations saisies.',
-                    });
+                    toast.error(
+                        "Erreur lors de l'enregistrement de la grille",
+                        {
+                            description:
+                                'Veuillez vérifier les informations saisies.',
+                        },
+                    );
                     setIsSaving(false);
                 },
-            }
+            },
         );
     };
 
@@ -433,14 +440,17 @@ export default function AttributionsGrillePage({
 
         if (hasUnsavedChanges) {
             const confirmed = window.confirm(
-                'Vous avez des modifications non enregistrées sur cette grille. Souhaitez-vous continuer sans enregistrer ?'
+                'Vous avez des modifications non enregistrées sur cette grille. Souhaitez-vous continuer sans enregistrer ?',
             );
             if (!confirmed) return;
         }
 
-        router.visit(`/administration/attributions/grille?classe_id=${classeIdStr}&annee_scolaire_id=${selectedAnneeId}`, {
-            preserveState: false,
-        });
+        router.visit(
+            `/administration/attributions/grille?classe_id=${classeIdStr}&annee_scolaire_id=${selectedAnneeId}`,
+            {
+                preserveState: false,
+            },
+        );
     };
 
     // ==========================================
@@ -450,9 +460,9 @@ export default function AttributionsGrillePage({
         return [
             {
                 id: 'index',
-                header: () => <span className="font-semibold text-xs">N°</span>,
+                header: () => <span className="text-xs font-semibold">N°</span>,
                 cell: ({ row }) => (
-                    <span className="font-mono text-xs text-muted-foreground font-semibold">
+                    <span className="text-muted-foreground font-mono text-xs font-semibold">
                         {String(row.index + 1).padStart(2, '0')}
                     </span>
                 ),
@@ -465,27 +475,28 @@ export default function AttributionsGrillePage({
             {
                 accessorKey: 'nom',
                 header: () => (
-                    <span className="font-semibold text-xs">
+                    <span className="text-xs font-semibold">
                         Discipline & Libellé Bulletin
                     </span>
                 ),
                 cell: ({ row }) => {
                     const r = row.original;
                     return (
-                        <div className="space-y-0.5 whitespace-normal pr-2">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="font-bold text-sm text-foreground leading-snug">
+                        <div className="space-y-0.5 pr-2 whitespace-normal">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-foreground text-sm leading-snug font-bold">
                                     {r.nom}
                                 </span>
-                                <span className="font-mono text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-1.5 py-0.2 rounded shrink-0">
+                                <span className="py-0.2 shrink-0 rounded border border-indigo-200 bg-indigo-50 px-1.5 font-mono text-[10px] font-bold text-indigo-700">
                                     {r.code}
                                 </span>
                             </div>
                             <span
-                                className="text-[11px] text-muted-foreground block truncate max-w-67.5"
+                                className="text-muted-foreground block max-w-67.5 truncate text-[11px]"
                                 title={r.libelle_bulletin}
                             >
-                                Relevé / Bulletin : <em>{r.libelle_bulletin}</em>
+                                Relevé / Bulletin :{' '}
+                                <em>{r.libelle_bulletin}</em>
                             </span>
                         </div>
                     );
@@ -499,7 +510,7 @@ export default function AttributionsGrillePage({
             {
                 accessorKey: 'groupe_nom',
                 header: () => (
-                    <span className="font-semibold text-xs">
+                    <span className="text-xs font-semibold">
                         Pôle Pédagogique
                     </span>
                 ),
@@ -507,17 +518,22 @@ export default function AttributionsGrillePage({
                     const config = getPoleBadgeConfig(
                         row.original.groupe_nom,
                         row.original.groupe_code,
-                        row.original.groupe_couleur
+                        row.original.groupe_couleur,
                     );
                     const Icon = config.icon;
                     return (
                         <span
                             className={cn(
-                                'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold border shadow-2xs whitespace-nowrap',
-                                config.className
+                                'inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap shadow-2xs',
+                                config.className,
                             )}
                         >
-                            <Icon className={cn('size-3.5 shrink-0', config.iconColor)} />
+                            <Icon
+                                className={cn(
+                                    'size-3.5 shrink-0',
+                                    config.iconColor,
+                                )}
+                            />
                             <span>{config.label}</span>
                         </span>
                     );
@@ -531,7 +547,7 @@ export default function AttributionsGrillePage({
             {
                 accessorKey: 'coefficient',
                 header: () => (
-                    <span className="font-semibold text-xs text-center block">
+                    <span className="block text-center text-xs font-semibold">
                         Coef.
                     </span>
                 ),
@@ -540,12 +556,12 @@ export default function AttributionsGrillePage({
                     return (
                         <div className="text-center">
                             <span
-                                className={`inline-flex items-center justify-center size-7 rounded-lg font-bold text-xs ${
+                                className={`inline-flex size-7 items-center justify-center rounded-lg text-xs font-bold ${
                                     coef >= 4
-                                        ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                                        ? 'border border-rose-200 bg-rose-100 text-rose-800'
                                         : coef >= 3
-                                          ? 'bg-amber-100 text-amber-800 border border-amber-200'
-                                          : 'bg-slate-100 text-slate-800 border border-slate-200'
+                                          ? 'border border-amber-200 bg-amber-100 text-amber-800'
+                                          : 'border border-slate-200 bg-slate-100 text-slate-800'
                                 }`}
                             >
                                 {coef}
@@ -562,13 +578,15 @@ export default function AttributionsGrillePage({
             {
                 id: 'enseignant_select',
                 header: () => (
-                    <span className="font-semibold text-xs">
+                    <span className="text-xs font-semibold">
                         Enseignant Responsable
                     </span>
                 ),
                 cell: ({ row }) => {
                     const r = row.original;
-                    const currentValue = r.personnel_id ? String(r.personnel_id) : 'none';
+                    const currentValue = r.personnel_id
+                        ? String(r.personnel_id)
+                        : 'none';
 
                     return (
                         <div className="w-full min-w-65">
@@ -579,12 +597,12 @@ export default function AttributionsGrillePage({
                                     handleUpdateRow(
                                         r.matiere_id,
                                         'personnel_id',
-                                        val === 'none' ? null : Number(val)
+                                        val === 'none' ? null : Number(val),
                                     );
                                 }}
                                 placeholder="Affecter un enseignant..."
                                 searchPlaceholder="Chercher un enseignant ou matricule..."
-                                className="h-9 text-xs w-full"
+                                className="h-9 w-full text-xs"
                                 disabled={!can.manage}
                             />
                         </div>
@@ -598,14 +616,14 @@ export default function AttributionsGrillePage({
             {
                 id: 'volume_horaire',
                 header: () => (
-                    <span className="font-semibold text-xs text-center block">
+                    <span className="block text-center text-xs font-semibold">
                         Vol. Hebdo (h)
                     </span>
                 ),
                 cell: ({ row }) => {
                     const r = row.original;
                     return (
-                        <div className="w-20 mx-auto">
+                        <div className="mx-auto w-20">
                             <Input
                                 type="number"
                                 min="0"
@@ -616,11 +634,11 @@ export default function AttributionsGrillePage({
                                     handleUpdateRow(
                                         r.matiere_id,
                                         'volume_horaire_reel',
-                                        Number(e.target.value)
+                                        Number(e.target.value),
                                     );
                                 }}
                                 disabled={!can.manage}
-                                className="h-8 text-xs font-semibold text-center"
+                                className="h-8 text-center text-xs font-semibold"
                             />
                         </div>
                     );
@@ -634,7 +652,7 @@ export default function AttributionsGrillePage({
             {
                 id: 'statut',
                 header: () => (
-                    <span className="font-semibold text-xs text-center block">
+                    <span className="block text-center text-xs font-semibold">
                         Statut
                     </span>
                 ),
@@ -643,12 +661,14 @@ export default function AttributionsGrillePage({
                     return (
                         <div className="text-center">
                             {isAssigned ? (
-                                <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    <CheckCircle2 className="size-3 text-emerald-600" /> Pourvu
+                                <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700">
+                                    <CheckCircle2 className="size-3 text-emerald-600" />{' '}
+                                    Pourvu
                                 </span>
                             ) : (
-                                <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-                                    <AlertCircle className="size-3 text-amber-600" /> Vacant
+                                <span className="inline-flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-[11px] font-semibold text-amber-700">
+                                    <AlertCircle className="size-3 text-amber-600" />{' '}
+                                    Vacant
                                 </span>
                             )}
                         </div>
@@ -673,9 +693,15 @@ export default function AttributionsGrillePage({
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                onClick={() => handleUpdateRow(r.matiere_id, 'personnel_id', null)}
+                                onClick={() =>
+                                    handleUpdateRow(
+                                        r.matiere_id,
+                                        'personnel_id',
+                                        null,
+                                    )
+                                }
                                 title="Dissocier l'enseignant de cette matière"
-                                className="size-7 text-muted-foreground hover:text-rose-600 cursor-pointer"
+                                className="text-muted-foreground size-7 cursor-pointer hover:text-rose-600"
                             >
                                 <X className="size-3.5" />
                             </Button>
@@ -702,52 +728,68 @@ export default function AttributionsGrillePage({
             />
 
             {/* Conteneur principal plein écran fluide et responsive sans contrainte artificielle de largeur */}
-            <div className="flex h-full flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8 w-full min-w-0 pb-32 sm:pb-24">
+            <div className="flex h-full w-full min-w-0 flex-1 flex-col gap-6 p-4 pb-32 sm:p-6 sm:pb-24 lg:p-8">
                 {/* FIL D'ARIANE ET NAVIGATION SUPÉRIEURE */}
-                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b pb-4">
-                    <div className="space-y-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                <div className="flex flex-col gap-4 border-b pb-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="min-w-0 space-y-1">
+                        <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
                             <Link
                                 href="/administration/attributions"
-                                className="hover:text-teal-600 transition-colors inline-flex items-center gap-1 font-medium"
+                                className="inline-flex items-center gap-1 font-medium transition-colors hover:text-teal-600"
                             >
                                 <ArrowLeft className="size-3.5" />
                                 Répartition Pédagogique
                             </Link>
                             <span>/</span>
-                            <span className="text-foreground font-semibold">Grille de Classe</span>
+                            <span className="text-foreground font-semibold">
+                                Grille de Classe
+                            </span>
                         </div>
 
-                        <div className="flex items-start sm:items-center gap-3 pt-1">
-                            <div className="p-2.5 rounded-xl bg-linear-to-br from-teal-600 to-emerald-700 text-white shadow-xs shrink-0">
+                        <div className="flex items-start gap-3 pt-1 sm:items-center">
+                            <div className="shrink-0 rounded-xl bg-linear-to-br from-teal-600 to-emerald-700 p-2.5 text-white shadow-xs">
                                 <FileSpreadsheet className="size-6" />
                             </div>
                             <div className="min-w-0">
-                                <h1 className="text-lg sm:text-2xl font-bold tracking-tight text-foreground flex flex-wrap items-center gap-2">
-                                    <span>Grille de Programmation : {selectedClasse ? selectedClasse.nom : 'Aucune classe'}</span>
+                                <h1 className="text-foreground flex flex-wrap items-center gap-2 text-lg font-bold tracking-tight sm:text-2xl">
+                                    <span>
+                                        Grille de Programmation :{' '}
+                                        {selectedClasse
+                                            ? selectedClasse.nom
+                                            : 'Aucune classe'}
+                                    </span>
                                     {selectedClasse?.serie && (
-                                        <Badge variant="outline" className="font-semibold text-xs border-teal-300 text-teal-700">
+                                        <Badge
+                                            variant="outline"
+                                            className="border-teal-300 text-xs font-semibold text-teal-700"
+                                        >
                                             Série {selectedClasse.serie}
                                         </Badge>
                                     )}
                                 </h1>
-                                <p className="text-xs text-muted-foreground mt-0.5">
-                                    Maquette officielle des disciplines, coefficients et affectation intégrale des professeurs pour cette classe.
+                                <p className="text-muted-foreground mt-0.5 text-xs">
+                                    Maquette officielle des disciplines,
+                                    coefficients et affectation intégrale des
+                                    professeurs pour cette classe.
                                 </p>
                             </div>
                         </div>
                     </div>
 
                     {/* SÉLECTEUR RAPIDE DE CLASSE ET BOUTONS D'ACTION */}
-                    <div className="flex items-center gap-3 flex-wrap w-full lg:w-auto">
-                        <div className="w-full sm:w-56 min-w-0">
+                    <div className="flex w-full flex-wrap items-center gap-3 lg:w-auto">
+                        <div className="w-full min-w-0 sm:w-56">
                             <SearchableSelect
                                 options={classeOptions}
-                                value={selectedClasse ? String(selectedClasse.id) : ''}
+                                value={
+                                    selectedClasse
+                                        ? String(selectedClasse.id)
+                                        : ''
+                                }
                                 onChange={handleClassChange}
                                 placeholder="Changer de classe..."
                                 searchPlaceholder="Rechercher une classe..."
-                                className="h-9 text-xs font-semibold bg-background w-full"
+                                className="bg-background h-9 w-full text-xs font-semibold"
                             />
                         </div>
 
@@ -756,10 +798,12 @@ export default function AttributionsGrillePage({
                                 type="button"
                                 disabled={isSaving}
                                 onClick={handleSaveBatch}
-                                className="bg-teal-600 hover:bg-teal-700 text-white font-semibold shadow-xs text-xs h-9 cursor-pointer w-full sm:w-auto"
+                                className="h-9 w-full cursor-pointer bg-teal-600 text-xs font-semibold text-white shadow-xs hover:bg-teal-700 sm:w-auto"
                             >
-                                <Save className="size-4 mr-1.5" />
-                                {isSaving ? 'Enregistrement...' : 'Enregistrer la Grille'}
+                                <Save className="mr-1.5 size-4" />
+                                {isSaving
+                                    ? 'Enregistrement...'
+                                    : 'Enregistrer la Grille'}
                             </Button>
                         )}
                     </div>
@@ -767,33 +811,35 @@ export default function AttributionsGrillePage({
 
                 {/* BANNIÈRE RÉSUMÉ DE LA CLASSE (KPI & PROFESSEUR PRINCIPAL) */}
                 {selectedClasse && (
-                    <div className="rounded-2xl border bg-card p-5 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-center">
+                    <div className="bg-card grid grid-cols-1 items-center gap-4 rounded-2xl border p-5 shadow-xs sm:grid-cols-2 lg:grid-cols-5">
                         {/* 1. Niveau & Cycle */}
                         <div className="space-y-1">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+                            <span className="text-muted-foreground block text-[11px] font-semibold tracking-wider uppercase">
                                 Niveau & Cycle
                             </span>
                             <div className="flex items-center gap-2">
-                                <span className="font-bold text-sm text-foreground">
-                                    {selectedClasse.niveau?.nom || 'Niveau standard'}
+                                <span className="text-foreground text-sm font-bold">
+                                    {selectedClasse.niveau?.nom ||
+                                        'Niveau standard'}
                                 </span>
                             </div>
-                            <span className="text-xs text-muted-foreground block">
-                                {selectedClasse.niveau?.cycle?.nom || 'Enseignement secondaire'}
+                            <span className="text-muted-foreground block text-xs">
+                                {selectedClasse.niveau?.cycle?.nom ||
+                                    'Enseignement secondaire'}
                             </span>
                         </div>
 
                         {/* 2. Titulaire de Classe (Professeur Principal / Maître / Maîtresse) */}
-                        <div className="space-y-1 sm:col-span-1 lg:col-span-2 border-t sm:border-t-0 sm:border-l sm:pl-4 border-border">
+                        <div className="border-border space-y-1 border-t sm:col-span-1 sm:border-t-0 sm:border-l sm:pl-4 lg:col-span-2">
                             <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+                                <span className="text-muted-foreground block text-[11px] font-semibold tracking-wider uppercase">
                                     {getClasseTitulaireLabel(selectedClasse)}
                                 </span>
                                 {can.prof_principal && (
                                     <button
                                         type="button"
                                         onClick={() => setIsPPModalOpen(true)}
-                                        className="text-[11px] text-amber-600 hover:underline font-medium cursor-pointer"
+                                        className="cursor-pointer text-[11px] font-medium text-amber-600 hover:underline"
                                     >
                                         Modifier
                                     </button>
@@ -801,13 +847,25 @@ export default function AttributionsGrillePage({
                             </div>
                             {selectedClasse.professeur_principal ? (
                                 <div className="flex items-center gap-2 pt-0.5">
-                                    <Award className="size-4 text-amber-600 shrink-0" />
+                                    <Award className="size-4 shrink-0 text-amber-600" />
                                     <div>
-                                        <span className="font-bold text-xs text-foreground block">
-                                            {selectedClasse.professeur_principal.nom} {selectedClasse.professeur_principal.prenom}
+                                        <span className="text-foreground block text-xs font-bold">
+                                            {
+                                                selectedClasse
+                                                    .professeur_principal.nom
+                                            }{' '}
+                                            {
+                                                selectedClasse
+                                                    .professeur_principal.prenom
+                                            }
                                         </span>
-                                        <span className="text-[11px] text-muted-foreground font-mono">
-                                            Matr. {selectedClasse.professeur_principal.matricule}
+                                        <span className="text-muted-foreground font-mono text-[11px]">
+                                            Matr.{' '}
+                                            {
+                                                selectedClasse
+                                                    .professeur_principal
+                                                    .matricule
+                                            }
                                         </span>
                                     </div>
                                 </div>
@@ -815,44 +873,53 @@ export default function AttributionsGrillePage({
                                 <button
                                     type="button"
                                     onClick={() => setIsPPModalOpen(true)}
-                                    className="text-xs text-amber-600 hover:underline font-medium inline-flex items-center gap-1 cursor-pointer pt-0.5"
+                                    className="inline-flex cursor-pointer items-center gap-1 pt-0.5 text-xs font-medium text-amber-600 hover:underline"
                                 >
-                                    <Plus className="size-3" /> Désigner le {getClasseTitulaireLabel(selectedClasse).toLowerCase()}
+                                    <Plus className="size-3" /> Désigner le{' '}
+                                    {getClasseTitulaireLabel(
+                                        selectedClasse,
+                                    ).toLowerCase()}
                                 </button>
                             )}
                         </div>
 
                         {/* 3. Total Coefficients & Total Heures */}
-                        <div className="space-y-1 border-t lg:border-t-0 lg:border-l lg:pl-4 border-border">
-                            <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block">
+                        <div className="border-border space-y-1 border-t lg:border-t-0 lg:border-l lg:pl-4">
+                            <span className="text-muted-foreground block text-[11px] font-semibold tracking-wider uppercase">
                                 Total Coefficients & Heures
                             </span>
                             <div className="flex items-baseline gap-2">
-                                <span className="font-extrabold text-lg text-foreground">
+                                <span className="text-foreground text-lg font-extrabold">
                                     {stats.totalCoefficients} Coefs
                                 </span>
-                                <span className="text-xs text-muted-foreground font-semibold">
+                                <span className="text-muted-foreground text-xs font-semibold">
                                     • {currentTotalHours.toFixed(1)} h / sem
                                 </span>
                             </div>
                         </div>
 
                         {/* 4. Taux de Couverture des cours */}
-                        <div className="space-y-1.5 border-t lg:border-t-0 lg:border-l lg:pl-4 border-border">
+                        <div className="border-border space-y-1.5 border-t lg:border-t-0 lg:border-l lg:pl-4">
                             <div className="flex items-center justify-between text-xs">
-                                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                                <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
                                     Couverture
                                 </span>
-                                <span className={`font-bold text-xs ${
-                                    currentPourvuesCount === rows.length ? 'text-emerald-600' : 'text-amber-600'
-                                }`}>
+                                <span
+                                    className={`text-xs font-bold ${
+                                        currentPourvuesCount === rows.length
+                                            ? 'text-emerald-600'
+                                            : 'text-amber-600'
+                                    }`}
+                                >
                                     {currentPourvuesCount} / {rows.length} cours
                                 </span>
                             </div>
-                            <div className="w-full h-2 bg-muted rounded-full overflow-hidden">
+                            <div className="bg-muted h-2 w-full overflow-hidden rounded-full">
                                 <div
                                     className={`h-full transition-all duration-300 ${
-                                        currentPourvuesCount === rows.length ? 'bg-emerald-500' : 'bg-amber-500'
+                                        currentPourvuesCount === rows.length
+                                            ? 'bg-emerald-500'
+                                            : 'bg-amber-500'
                                     }`}
                                     style={{
                                         width: `${rows.length > 0 ? (currentPourvuesCount / rows.length) * 100 : 0}%`,
@@ -867,11 +934,11 @@ export default function AttributionsGrillePage({
                 <div className="space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h2 className="text-base font-bold text-foreground">
+                            <h2 className="text-foreground text-base font-bold">
                                 Disciplines au Programme ({rows.length})
                             </h2>
                             {hasUnsavedChanges && (
-                                <Badge className="bg-amber-100 text-amber-800 border-amber-300 text-[11px] animate-pulse">
+                                <Badge className="animate-pulse border-amber-300 bg-amber-100 text-[11px] text-amber-800">
                                     Modifications non enregistrées
                                 </Badge>
                             )}
@@ -883,16 +950,16 @@ export default function AttributionsGrillePage({
                                 variant="outline"
                                 size="sm"
                                 onClick={handleReset}
-                                className="text-xs h-8 cursor-pointer"
+                                className="h-8 cursor-pointer text-xs"
                             >
-                                <RotateCcw className="size-3.5 mr-1" />
+                                <RotateCcw className="mr-1 size-3.5" />
                                 Annuler les changements
                             </Button>
                         )}
                     </div>
 
                     {/* Sans overflow-hidden externe afin de ne pas rogner les menus déroulants SearchableSelect */}
-                    <div className="rounded-xl border bg-card shadow-xs p-3 sm:p-4">
+                    <div className="bg-card rounded-xl border p-3 shadow-xs sm:p-4">
                         <DataTable
                             columns={columns}
                             data={rows}
@@ -905,21 +972,22 @@ export default function AttributionsGrillePage({
 
                 {/* BARRE FLOTTANTE D'ACTION INFÉRIEURE EN CAS DE MODIFICATION */}
                 {hasUnsavedChanges && can.manage && (
-                    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-foreground text-background w-[calc(100%-2rem)] max-w-xl px-4 py-3 sm:px-6 sm:py-3.5 rounded-2xl shadow-2xl border border-border flex flex-col sm:flex-row items-center justify-between gap-3 animate-in slide-in-from-bottom-5">
+                    <div className="bg-foreground text-background border-border animate-in slide-in-from-bottom-5 fixed bottom-6 left-1/2 z-40 flex w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col items-center justify-between gap-3 rounded-2xl border px-4 py-3 shadow-2xl sm:flex-row sm:px-6 sm:py-3.5">
                         <div className="flex items-center gap-2 text-center sm:text-left">
-                            <div className="size-2 rounded-full bg-amber-400 animate-ping shrink-0" />
+                            <div className="size-2 shrink-0 animate-ping rounded-full bg-amber-400" />
                             <span className="text-xs font-semibold">
-                                Vous avez des affectations non sauvegardées pour cette classe.
+                                Vous avez des affectations non sauvegardées pour
+                                cette classe.
                             </span>
                         </div>
 
-                        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
                             <Button
                                 type="button"
                                 variant="ghost"
                                 size="sm"
                                 onClick={handleReset}
-                                className="text-xs text-background hover:bg-background/20 h-8 cursor-pointer flex-1 sm:flex-initial"
+                                className="text-background hover:bg-background/20 h-8 flex-1 cursor-pointer text-xs sm:flex-initial"
                             >
                                 Réinitialiser
                             </Button>
@@ -929,10 +997,12 @@ export default function AttributionsGrillePage({
                                 size="sm"
                                 disabled={isSaving}
                                 onClick={handleSaveBatch}
-                                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs h-8 cursor-pointer shadow-sm flex-1 sm:flex-initial"
+                                className="h-8 flex-1 cursor-pointer bg-emerald-600 text-xs font-bold text-white shadow-sm hover:bg-emerald-500 sm:flex-initial"
                             >
-                                <Save className="size-3.5 mr-1.5" />
-                                {isSaving ? 'Enregistrement...' : 'Enregistrer maintenant'}
+                                <Save className="mr-1.5 size-3.5" />
+                                {isSaving
+                                    ? 'Enregistrement...'
+                                    : 'Enregistrer maintenant'}
                             </Button>
                         </div>
                     </div>

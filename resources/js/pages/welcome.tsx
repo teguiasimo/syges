@@ -21,9 +21,9 @@ export default function Welcome() {
                             <img
                                 src="/images/syges-icon.png"
                                 alt="SYGES"
-                                className="size-8 object-contain rounded-lg"
+                                className="size-8 rounded-lg object-contain"
                             />
-                            <span className="font-bold text-base tracking-tight text-foreground">
+                            <span className="text-foreground text-base font-bold tracking-tight">
                                 SYGES
                             </span>
                         </div>
@@ -39,7 +39,7 @@ export default function Welcome() {
                                 <>
                                     <Link
                                         href={login()}
-                                        className="inline-block rounded-lg border border-input px-4 py-2 text-xs font-medium text-foreground hover:bg-accent"
+                                        className="border-input text-foreground hover:bg-accent inline-block rounded-lg border px-4 py-2 text-xs font-medium"
                                     >
                                         Connexion
                                     </Link>
@@ -55,53 +55,73 @@ export default function Welcome() {
                     </nav>
                 </header>
                 <div className="flex w-full items-center justify-center opacity-100 transition-opacity duration-750 lg:grow">
-                    <main className="flex w-full max-w-[335px] flex-col-reverse lg:max-w-4xl lg:flex-row shadow-xl rounded-2xl overflow-hidden border border-border/60">
+                    <main className="border-border/60 flex w-full max-w-[335px] flex-col-reverse overflow-hidden rounded-2xl border shadow-xl lg:max-w-4xl lg:flex-row">
                         {/* Volet gauche : Présentation des modules clés */}
-                        <div className="flex-1 bg-card p-6 pb-10 text-[13px] leading-5 lg:p-14">
-                            <div className="flex items-center gap-2 mb-3">
-                                <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 text-[11px] font-semibold">
+                        <div className="bg-card flex-1 p-6 pb-10 text-[13px] leading-5 lg:p-14">
+                            <div className="mb-3 flex items-center gap-2">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
                                     Système Intégré SaaS
                                 </span>
                             </div>
-                            <h1 className="mb-2 text-2xl font-bold tracking-tight text-foreground">
+                            <h1 className="text-foreground mb-2 text-2xl font-bold tracking-tight">
                                 SYGES • Gestion Scolaire
                             </h1>
-                            <p className="mb-6 text-sm text-muted-foreground leading-relaxed">
-                                Plateforme unifiée de gestion d'établissement scolaire : scolarité, attributions pédagogiques, bulletins conformes APC, finances et discipline.
+                            <p className="text-muted-foreground mb-6 text-sm leading-relaxed">
+                                Plateforme unifiée de gestion d'établissement
+                                scolaire : scolarité, attributions pédagogiques,
+                                bulletins conformes APC, finances et discipline.
                             </p>
-                            <div className="space-y-4 mb-8">
+                            <div className="mb-8 space-y-4">
                                 <div className="flex items-start gap-3">
-                                    <div className="size-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
                                         <GraduationCap className="size-4" />
                                     </div>
                                     <div>
-                                        <h3 className="font-semibold text-xs text-foreground">Pédagogie & Bulletins APC</h3>
-                                        <p className="text-xs text-muted-foreground">Gestion des évaluations, compétences ministérielles et génération des bulletins PDF.</p>
+                                        <h3 className="text-foreground text-xs font-semibold">
+                                            Pédagogie & Bulletins APC
+                                        </h3>
+                                        <p className="text-muted-foreground text-xs">
+                                            Gestion des évaluations, compétences
+                                            ministérielles et génération des
+                                            bulletins PDF.
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-3">
-                                    <div className="size-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
                                         <BookOpen className="size-4" />
                                     </div>
                                     <div>
-                                        <h3 className="font-semibold text-xs text-foreground">Attribution & Emplois du Temps</h3>
-                                        <p className="text-xs text-muted-foreground">Affectation fluide des matières, enseignants et planification des séances de cours.</p>
+                                        <h3 className="text-foreground text-xs font-semibold">
+                                            Attribution & Emplois du Temps
+                                        </h3>
+                                        <p className="text-muted-foreground text-xs">
+                                            Affectation fluide des matières,
+                                            enseignants et planification des
+                                            séances de cours.
+                                        </p>
                                     </div>
                                 </div>
                                 <div className="flex items-start gap-3">
-                                    <div className="size-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
                                         <ShieldCheck className="size-4" />
                                     </div>
                                     <div>
-                                        <h3 className="font-semibold text-xs text-foreground">Sécurité & Multi-Tenancy</h3>
-                                        <p className="text-xs text-muted-foreground">Contrôle d'accès granulaire RBAC et étanchéité stricte des données de l'établissement.</p>
+                                        <h3 className="text-foreground text-xs font-semibold">
+                                            Sécurité & Multi-Tenancy
+                                        </h3>
+                                        <p className="text-muted-foreground text-xs">
+                                            Contrôle d'accès granulaire RBAC et
+                                            étanchéité stricte des données de
+                                            l'établissement.
+                                        </p>
                                     </div>
                                 </div>
                             </div>
-                            <div className="pt-4 border-t border-border/50">
+                            <div className="border-border/50 border-t pt-4">
                                 <Link
                                     href={login()}
-                                    className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-6 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 transition-colors"
+                                    className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-6 py-2.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
                                 >
                                     Accéder au portail
                                 </Link>
@@ -109,23 +129,26 @@ export default function Welcome() {
                         </div>
 
                         {/* Volet droit : Logo officiel SYGES */}
-                        <div className="relative aspect-[335/240] w-full shrink-0 overflow-hidden bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 lg:aspect-auto lg:w-105 flex flex-col items-center justify-center p-8 text-center">
+                        <div className="relative flex aspect-[335/240] w-full shrink-0 flex-col items-center justify-center overflow-hidden bg-linear-to-br from-slate-950 via-slate-900 to-indigo-950 p-8 text-center lg:aspect-auto lg:w-105">
                             <div className="relative z-10 flex flex-col items-center gap-4">
-                                <div className="p-4 bg-white/10 rounded-3xl backdrop-blur-md border border-white/20 shadow-2xl">
+                                <div className="rounded-3xl border border-white/20 bg-white/10 p-4 shadow-2xl backdrop-blur-md">
                                     <img
                                         src="/images/syges-icon.png"
                                         alt="Logo Officiel SYGES"
-                                        className="size-28 sm:size-36 object-contain"
+                                        className="size-28 object-contain sm:size-36"
                                     />
                                 </div>
-                                <div className="space-y-1 mt-2">
-                                    <h2 className="text-2xl font-bold tracking-tight text-white">SYGES</h2>
-                                    <p className="text-xs text-indigo-200/80 max-w-xs font-medium">
-                                        Système de Gestion d'Établissement Scolaire
+                                <div className="mt-2 space-y-1">
+                                    <h2 className="text-2xl font-bold tracking-tight text-white">
+                                        SYGES
+                                    </h2>
+                                    <p className="max-w-xs text-xs font-medium text-indigo-200/80">
+                                        Système de Gestion d'Établissement
+                                        Scolaire
                                     </p>
                                 </div>
                             </div>
-                            <div className="absolute inset-0 bg-radial from-indigo-500/15 via-transparent to-transparent pointer-events-none" />
+                            <div className="pointer-events-none absolute inset-0 bg-radial from-indigo-500/15 via-transparent to-transparent" />
                         </div>
                     </main>
                 </div>

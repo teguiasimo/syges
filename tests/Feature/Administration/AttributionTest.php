@@ -1,6 +1,6 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\AnneeScolaire;
 use App\Models\Attribution;
@@ -32,7 +32,6 @@ use Tests\TestCase;
  * - Le calcul exact de la charge horaire (heures réelles vs quota légal, détection sous-charge/surcharge).
  * - La révocation d'une attribution de cours.
  */
-
 beforeEach(function () {
     /** @var TestCase $this */
     Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
@@ -153,13 +152,13 @@ beforeEach(function () {
 });
 
 test('les invités non authentifiés sont redirigés vers la page de connexion', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $response = $this->get(route('administration.attributions.index'));
     $response->assertRedirect(route('login'));
 });
 
 test('les utilisateurs sans permission attributions.view ne peuvent pas accéder au module', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create();
     $this->actingAs($user);
 
@@ -168,7 +167,7 @@ test('les utilisateurs sans permission attributions.view ne peuvent pas accéder
 });
 
 test('un administrateur avec attributions.view peut afficher la grille de répartition', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->get(route('administration.attributions.index'));
@@ -184,7 +183,7 @@ test('un administrateur avec attributions.view peut afficher la grille de répar
 });
 
 test('un utilisateur sans permission attributions.manage ne peut pas affecter de cours', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $user = User::factory()->create();
     $this->actingAs($user);
 
@@ -200,7 +199,7 @@ test('un utilisateur sans permission attributions.manage ne peut pas affecter de
 });
 
 test('un censeur peut affecter un enseignant à une classe et une matière', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->post(route('administration.attributions.store'), [
@@ -226,7 +225,7 @@ test('un censeur peut affecter un enseignant à une classe et une matière', fun
 });
 
 test('une réattribution de la même matière dans la même classe met à jour l existante sans créer de doublon', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $enseignant2 = Personnel::create([
@@ -278,7 +277,7 @@ test('une réattribution de la même matière dans la même classe met à jour l
 });
 
 test('attribution en lot des matières d une classe via la matrice de classe', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->post(route('administration.attributions.classes.batch', $this->classe), [
@@ -313,7 +312,7 @@ test('attribution en lot des matières d une classe via la matrice de classe', f
 });
 
 test('désignation et mise à jour du Professeur Principal d une classe', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $response = $this->patch(route('administration.attributions.classes.professeur-principal', $this->classe), [
@@ -327,7 +326,7 @@ test('désignation et mise à jour du Professeur Principal d une classe', functi
 });
 
 test('révocation d une attribution de cours', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->actingAs($this->adminUser);
 
     $attribution = Attribution::create([

@@ -18,15 +18,15 @@ class QrCodeService
     /**
      * Génère le balisage XML SVG pur d'un QR code pour un contenu textuel donné.
      *
-     * @param string $content Contenu textuel encodé dans le QR code
-     * @param int $size Taille en pixels de côté (par défaut 120px)
+     * @param  string  $content  Contenu textuel encodé dans le QR code
+     * @param  int  $size  Taille en pixels de côté (par défaut 120px)
      * @return string Balisage SVG complet
      */
     public function generateSvg(string $content, int $size = 120): string
     {
         $renderer = new ImageRenderer(
             new RendererStyle($size, 2),
-            new SvgImageBackEnd()
+            new SvgImageBackEnd
         );
 
         $writer = new Writer($renderer);
@@ -37,14 +37,14 @@ class QrCodeService
     /**
      * Génère un Data URI en Base64 du QR code au format SVG, directement injectable dans une balise <img>.
      *
-     * @param string $content Contenu textuel encodé dans le QR code
-     * @param int $size Taille en pixels (par défaut 120px)
+     * @param  string  $content  Contenu textuel encodé dans le QR code
+     * @param  int  $size  Taille en pixels (par défaut 120px)
      * @return string Chaîne Data URI (ex: data:image/svg+xml;base64,...)
      */
     public function generateBase64Svg(string $content, int $size = 120): string
     {
         $svg = $this->generateSvg($content, $size);
 
-        return 'data:image/svg+xml;base64,' . base64_encode($svg);
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 }

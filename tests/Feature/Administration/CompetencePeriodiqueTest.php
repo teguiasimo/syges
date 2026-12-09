@@ -1,6 +1,6 @@
 <?php
 
-/** @var \Tests\TestCase $this */
+/** @var TestCase $this */
 
 use App\Models\AnneeScolaire;
 use App\Models\Classe;
@@ -15,6 +15,8 @@ use App\Models\Periode;
 use App\Models\Section;
 use App\Models\User;
 use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
 use function Pest\Laravel\actingAs;
 
 /**
@@ -26,9 +28,8 @@ use function Pest\Laravel\actingAs;
  * - Le moteur de transfert et duplication en masse vers des classes parallèles.
  * - La configuration des cotes personnalisées et le calcul conforme APC.
  */
-
 beforeEach(function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     $this->withoutVite();
 
     Role::firstOrCreate(['name' => 'super-admin', 'guard_name' => 'web']);
@@ -108,7 +109,7 @@ beforeEach(function () {
 });
 
 test('affiche la page de gestion des compétences périodiques APC', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     actingAs($this->adminUser);
 
     $response = $this->get(route('administration.pedagogie.competences.index', [
@@ -126,7 +127,7 @@ test('affiche la page de gestion des compétences périodiques APC', function ()
 });
 
 test('permet d enregistrer, modifier et supprimer une compétence périodique', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     actingAs($this->adminUser);
 
     // 1. Création
@@ -170,7 +171,7 @@ test('permet d enregistrer, modifier et supprimer une compétence périodique', 
 });
 
 test('permet de dupliquer et transférer des compétences vers des classes cibles', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     actingAs($this->adminUser);
 
     // Création de 2 compétences dans la classe source 6e A
@@ -213,7 +214,7 @@ test('permet de dupliquer et transférer des compétences vers des classes cible
 });
 
 test('permet de configurer les cotes d acquisition et vérifie le barème MINESEC', function () {
-    /** @var \Tests\TestCase $this */
+    /** @var TestCase $this */
     actingAs($this->adminUser);
 
     // Barème MINESEC par défaut quand aucune config n'existe

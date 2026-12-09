@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant un Groupe de Matières (Bloc Pédagogique).
@@ -22,10 +25,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $nom_en
  * @property string|null $couleur
  * @property int $ordre
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Etablissement|null $etablissement
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\MatiereNiveau> $matiereNiveaux
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Etablissement|null $etablissement
+ * @property-read Collection<int, MatiereNiveau> $matiereNiveaux
  */
 class GroupeMatiere extends Model
 {
@@ -64,8 +67,6 @@ class GroupeMatiere extends Model
 
     /**
      * Relation plusieurs-à-un vers l'Établissement scolaire propriétaire.
-     *
-     * @return BelongsTo
      */
     public function etablissement(): BelongsTo
     {
@@ -74,8 +75,6 @@ class GroupeMatiere extends Model
 
     /**
      * Relation un-à-plusieurs vers les coefficients/matières rattachés à ce groupe.
-     *
-     * @return HasMany
      */
     public function matiereNiveaux(): HasMany
     {
@@ -85,9 +84,9 @@ class GroupeMatiere extends Model
     /**
      * Filtre les blocs pédagogiques rattachés à un établissement spécifique ou communs.
      *
-     * @param \Illuminate\Database\Eloquent\Builder $query Requête Eloquent.
-     * @param int|null $etablissementId Identifiant de l'établissement.
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query  Requête Eloquent.
+     * @param  int|null  $etablissementId  Identifiant de l'établissement.
+     * @return Builder
      */
     public function scopeForEtablissement($query, ?int $etablissementId)
     {
@@ -107,7 +106,7 @@ class GroupeMatiere extends Model
      * est priorisé en 1ère position, suivi du bloc scientifique.
      * Pour les séries scientifiques (ex: C, D, TI, Sciences), le bloc scientifique passe en 1ère position.
      *
-     * @param string|null $serie Nom ou code de la série (ex: 'A4 ALL', 'C', 'D', 'TI').
+     * @param  string|null  $serie  Nom ou code de la série (ex: 'A4 ALL', 'C', 'D', 'TI').
      * @return int Numéro d'ordre contextuel.
      */
     public function getOrdrePourSerie(?string $serie = null): int
@@ -161,4 +160,3 @@ class GroupeMatiere extends Model
         return (int) $this->ordre;
     }
 }
-

@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant un Département Pédagogique (Module 8.2 Gesco).
- * 
+ *
  * Regroupe les enseignants d'une même discipline ou famille de matières
  * (ex: Département de Mathématiques, Département d'Informatique, etc.)
  * et peut être dirigé par un animateur pédagogique / chef de département.
@@ -20,8 +21,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $code
  * @property int|null $chef_departement_id
  * @property bool $is_active
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class Departement extends Model
 {
@@ -51,8 +52,6 @@ class Departement extends Model
 
     /**
      * Institution globale de rattachement.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function institution(): BelongsTo
     {
@@ -61,8 +60,6 @@ class Departement extends Model
 
     /**
      * Animateur pédagogique ou chef de département.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function chefDepartement(): BelongsTo
     {
@@ -71,8 +68,6 @@ class Departement extends Model
 
     /**
      * Liste de l'ensemble des membres du personnel rattachés à ce département.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function personnels(): HasMany
     {
@@ -81,8 +76,6 @@ class Departement extends Model
 
     /**
      * Liste des enseignants rattachés à ce département.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function enseignants(): HasMany
     {

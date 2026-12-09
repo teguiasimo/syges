@@ -180,7 +180,7 @@ export function usePermission(): UsePermissionReturn {
         user?.is_super_admin ||
         user?.login === 'superadmin' ||
         user?.email === 'admin@gmail.com' ||
-        user?.roles?.includes('super-admin')
+        user?.roles?.includes('super-admin'),
     );
 
     const roles = user?.roles ?? [];
@@ -198,7 +198,9 @@ export function usePermission(): UsePermissionReturn {
     /**
      * Vérifie si l'utilisateur a au moins une des permissions fournies.
      */
-    const canAny = (permissionList: (PermissionName | (string & {}))[]): boolean => {
+    const canAny = (
+        permissionList: (PermissionName | (string & {}))[],
+    ): boolean => {
         if (!user) return false;
         if (isSuperAdmin) return true;
         return permissionList.some((perm) => permissions.includes(perm));
@@ -207,7 +209,9 @@ export function usePermission(): UsePermissionReturn {
     /**
      * Vérifie si l'utilisateur a toutes les permissions fournies.
      */
-    const canAll = (permissionList: (PermissionName | (string & {}))[]): boolean => {
+    const canAll = (
+        permissionList: (PermissionName | (string & {}))[],
+    ): boolean => {
         if (!user) return false;
         if (isSuperAdmin) return true;
         return permissionList.every((perm) => permissions.includes(perm));

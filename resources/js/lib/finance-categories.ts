@@ -63,7 +63,7 @@ export interface SyntheseCategorieGuichet {
 function resoudreCategorieFrais(
     frais: FraisScolaire | undefined | null,
     mapCategories: Map<number, CategorieFrais>,
-    fallback = 'Autres Frais'
+    fallback = 'Autres Frais',
 ): { id: number | null; nom: string; description: string | null } {
     const tf = frais?.type_frais;
     const catDirecte = tf?.categorie_frais;
@@ -103,7 +103,7 @@ function resoudreCategorieFrais(
 export function obtenirTarifsObligatoiresNiveau(
     tarifs: FraisScolaire[],
     niveauId?: number | null,
-    serie?: string | null
+    serie?: string | null,
 ): FraisScolaire[] {
     if (!niveauId) return [];
 
@@ -111,7 +111,9 @@ export function obtenirTarifsObligatoiresNiveau(
 
     const compatibles = tarifs.filter((f) => {
         if (Number(f.niveau_id) !== Number(niveauId)) return false;
-        const estObligatoire = f.obligatoire !== false && (f.obligatoire === true || f.type_frais?.obligatoire !== false);
+        const estObligatoire =
+            f.obligatoire !== false &&
+            (f.obligatoire === true || f.type_frais?.obligatoire !== false);
         if (!estObligatoire) return false;
         const fSerie = f.serie?.trim() ? f.serie.trim().toUpperCase() : null;
         if (!fSerie) return true;
@@ -127,15 +129,21 @@ export function obtenirTarifsObligatoiresNiveau(
             groupes.set(cle, f);
             return;
         }
-        const fEstSpecifique = Boolean(f.serie?.trim()) && f.serie!.trim().toUpperCase() === serieNorm;
+        const fEstSpecifique =
+            Boolean(f.serie?.trim()) &&
+            f.serie!.trim().toUpperCase() === serieNorm;
         if (fEstSpecifique) {
             groupes.set(cle, f);
         }
     });
 
     return Array.from(groupes.values()).sort((a, b) => {
-        const prioA = Number(a.ordre_priorite ?? a.type_frais?.ordre_priorite ?? 10);
-        const prioB = Number(b.ordre_priorite ?? b.type_frais?.ordre_priorite ?? 10);
+        const prioA = Number(
+            a.ordre_priorite ?? a.type_frais?.ordre_priorite ?? 10,
+        );
+        const prioB = Number(
+            b.ordre_priorite ?? b.type_frais?.ordre_priorite ?? 10,
+        );
         if (prioA !== prioB) return prioA - prioB;
         if (Number(a.tranche_numero) !== Number(b.tranche_numero)) {
             return Number(a.tranche_numero) - Number(b.tranche_numero);
@@ -153,7 +161,7 @@ export function obtenirTarifsObligatoiresNiveau(
  */
 export function calculerSyntheseCategoriesGrille(
     tarifs: FraisScolaire[],
-    categoriesFrais: CategorieFrais[]
+    categoriesFrais: CategorieFrais[],
 ): SyntheseCategorieGrille[] {
     const mapCategories = new Map<number, CategorieFrais>();
     categoriesFrais.forEach((c) => mapCategories.set(c.id, c));
@@ -180,13 +188,17 @@ export function calculerSyntheseCategoriesGrille(
     });
 
     tarifs.forEach((frais) => {
-        const estObligatoire = frais.obligatoire !== false && (frais.obligatoire === true || frais.type_frais?.obligatoire !== false);
+        const estObligatoire =
+            frais.obligatoire !== false &&
+            (frais.obligatoire === true ||
+                frais.type_frais?.obligatoire !== false);
         const resolu = resoudreCategorieFrais(
             frais,
             mapCategories,
-            estObligatoire ? 'Scolarité' : 'Transport & Services Annexes'
+            estObligatoire ? 'Scolarité' : 'Transport & Services Annexes',
         );
-        const key = resolu.id !== null ? `cat_${resolu.id}` : `nom_${resolu.nom}`;
+        const key =
+            resolu.id !== null ? `cat_${resolu.id}` : `nom_${resolu.nom}`;
 
         if (!accumulateur.has(key)) {
             accumulateur.set(key, {
@@ -226,7 +238,12 @@ export function calculerSyntheseCategoriesGrille(
 /**
  * Mode de filtrage nominatif par frais ou par palier de paiement atteint.
  */
-export type ModeFiltreFrais = 'tous' | 'solde' | 'uniquement_palier' | 'partiel' | 'non_paye';
+export type ModeFiltreFrais =
+    | 'tous'
+    | 'solde'
+    | 'uniquement_palier'
+    | 'partiel'
+    | 'non_paye';
 
 /**
  * Ligne financière résolue pour un élève donné après imputation des dispenses, remises et paiements.
@@ -235,7 +252,11 @@ export interface LigneAllocationEleve {
     type: 'arrieres' | 'obligatoire' | 'optionnel' | 'penalite';
     fraisScolaireId: number | null;
     typeFraisId: number | null;
-    categorieKey: { id: number | null; nom: string; description: string | null };
+    categorieKey: {
+        id: number | null;
+        nom: string;
+        description: string | null;
+    };
     libelle: string;
     attendu: number;
     paye: number;
@@ -269,7 +290,7 @@ export function allouerLignesCompteEleve(
     compte: CompteFinancierEleve,
     tarifs: FraisScolaire[],
     mapCategories: Map<number, CategorieFrais>,
-    cacheTarifsParCle?: Map<string, FraisScolaire[]>
+    cacheTarifsParCle?: Map<string, FraisScolaire[]>,
 ): LigneAllocationEleve[] {
     const classe = compte.inscription?.classe;
     const niveauId = classe?.niveau_id ?? null;
@@ -279,17 +300,27 @@ export function allouerLignesCompteEleve(
     let fraisObligatoires: FraisScolaire[];
     if (cacheTarifsParCle) {
         if (!cacheTarifsParCle.has(cleCache)) {
-            cacheTarifsParCle.set(cleCache, obtenirTarifsObligatoiresNiveau(tarifs, niveauId, serie));
+            cacheTarifsParCle.set(
+                cleCache,
+                obtenirTarifsObligatoiresNiveau(tarifs, niveauId, serie),
+            );
         }
         fraisObligatoires = cacheTarifsParCle.get(cleCache)!;
     } else {
-        fraisObligatoires = obtenirTarifsObligatoiresNiveau(tarifs, niveauId, serie);
+        fraisObligatoires = obtenirTarifsObligatoiresNiveau(
+            tarifs,
+            niveauId,
+            serie,
+        );
     }
 
     // 1. Dispenses par frais_scolaire_id
     const dispensesMap = new Map<number, number>();
     (compte.dispenses_financieres ?? []).forEach((d) => {
-        dispensesMap.set(Number(d.frais_scolaire_id), Number(d.montant_dispense || 0));
+        dispensesMap.set(
+            Number(d.frais_scolaire_id),
+            Number(d.montant_dispense || 0),
+        );
     });
 
     const montantsApresDispense = fraisObligatoires.map((f) => {
@@ -304,15 +335,25 @@ export function allouerLignesCompteEleve(
 
     (compte.bourses_remises ?? []).forEach((attr) => {
         if (remiseRestante <= 0 || !attr.frais_scolaire_id) return;
-        const idx = fraisObligatoires.findIndex((f) => Number(f.id) === Number(attr.frais_scolaire_id));
+        const idx = fraisObligatoires.findIndex(
+            (f) => Number(f.id) === Number(attr.frais_scolaire_id),
+        );
         if (idx >= 0) {
-            const ded = Math.min(remiseRestante, Number(attr.montant_calcule || 0), montantsNetsObligatoires[idx]);
+            const ded = Math.min(
+                remiseRestante,
+                Number(attr.montant_calcule || 0),
+                montantsNetsObligatoires[idx],
+            );
             montantsNetsObligatoires[idx] -= ded;
             remiseRestante -= ded;
         }
     });
 
-    for (let i = montantsNetsObligatoires.length - 1; i >= 0 && remiseRestante > 0; i--) {
+    for (
+        let i = montantsNetsObligatoires.length - 1;
+        i >= 0 && remiseRestante > 0;
+        i--
+    ) {
         const ded = Math.min(remiseRestante, montantsNetsObligatoires[i]);
         montantsNetsObligatoires[i] -= ded;
         remiseRestante -= ded;
@@ -326,7 +367,11 @@ export function allouerLignesCompteEleve(
             type: 'arrieres',
             fraisScolaireId: null,
             typeFraisId: null,
-            categorieKey: { id: null, nom: 'Arriérés Antérieurs', description: null },
+            categorieKey: {
+                id: null,
+                nom: 'Arriérés Antérieurs',
+                description: null,
+            },
             libelle: 'Arriérés Antérieurs',
             attendu: arrieres,
             paye: 0,
@@ -336,14 +381,18 @@ export function allouerLignesCompteEleve(
 
     fraisObligatoires.forEach((f, idx) => {
         const attendu = montantsNetsObligatoires[idx];
-        const estDispenseTotale = (dispensesMap.get(Number(f.id)) ?? 0) > 0 && attendu <= 0;
+        const estDispenseTotale =
+            (dispensesMap.get(Number(f.id)) ?? 0) > 0 && attendu <= 0;
         if (attendu <= 0 && !estDispenseTotale) return;
         lignesEleve.push({
             type: 'obligatoire',
             fraisScolaireId: Number(f.id),
             typeFraisId: f.type_frais_id ? Number(f.type_frais_id) : null,
             categorieKey: resoudreCategorieFrais(f, mapCategories, 'Scolarité'),
-            libelle: f.libelle_tranche || f.type_frais?.libelle || `Tranche ${f.tranche_numero}`,
+            libelle:
+                f.libelle_tranche ||
+                f.type_frais?.libelle ||
+                `Tranche ${f.tranche_numero}`,
             attendu,
             paye: 0,
             restant: attendu,
@@ -356,14 +405,21 @@ export function allouerLignesCompteEleve(
         if (attendu <= 0) return;
         lignesEleve.push({
             type: 'optionnel',
-            fraisScolaireId: sous.frais_scolaire_id ? Number(sous.frais_scolaire_id) : null,
-            typeFraisId: sous.frais_scolaire?.type_frais_id ? Number(sous.frais_scolaire.type_frais_id) : null,
+            fraisScolaireId: sous.frais_scolaire_id
+                ? Number(sous.frais_scolaire_id)
+                : null,
+            typeFraisId: sous.frais_scolaire?.type_frais_id
+                ? Number(sous.frais_scolaire.type_frais_id)
+                : null,
             categorieKey: resoudreCategorieFrais(
                 sous.frais_scolaire,
                 mapCategories,
-                'Transport & Services Annexes'
+                'Transport & Services Annexes',
             ),
-            libelle: sous.frais_scolaire?.type_frais?.libelle || sous.frais_scolaire?.libelle_tranche || 'Option',
+            libelle:
+                sous.frais_scolaire?.type_frais?.libelle ||
+                sous.frais_scolaire?.libelle_tranche ||
+                'Option',
             attendu,
             paye: 0,
             restant: attendu,
@@ -378,7 +434,11 @@ export function allouerLignesCompteEleve(
             type: 'penalite',
             fraisScolaireId: null,
             typeFraisId: null,
-            categorieKey: { id: null, nom: 'Pénalités de Retard', description: null },
+            categorieKey: {
+                id: null,
+                nom: 'Pénalités de Retard',
+                description: null,
+            },
             libelle: 'Pénalités de Retard',
             attendu: totalPenalites,
             paye: 0,
@@ -394,13 +454,15 @@ export function allouerLignesCompteEleve(
         (vers.ventilations ?? []).forEach((vent) => {
             if (!vent.frais_scolaire_id || budgetPaye <= 0) return;
             const cible = lignesEleve.find(
-                (l) => l.fraisScolaireId === Number(vent.frais_scolaire_id) && l.attendu > l.paye
+                (l) =>
+                    l.fraisScolaireId === Number(vent.frais_scolaire_id) &&
+                    l.attendu > l.paye,
             );
             if (cible) {
                 const affecte = Math.min(
                     budgetPaye,
                     Number(vent.montant || 0),
-                    cible.attendu - cible.paye
+                    cible.attendu - cible.paye,
                 );
                 cible.paye += affecte;
                 budgetPaye -= affecte;
@@ -437,14 +499,15 @@ export function evaluerCibleFraisEleve(
         categorieFraisId: number | null;
         typeFraisId: number | null;
         modeFiltre: ModeFiltreFrais;
-    }
+    },
 ): { match: boolean; attendu: number; paye: number; restant: number } {
     const { categorieFraisId, typeFraisId, modeFiltre } = criteres;
 
     const lignesCibles = lignesEleve.filter((l) => {
         if (l.type !== 'obligatoire' && l.type !== 'optionnel') return false;
         if (typeFraisId !== null && l.typeFraisId !== typeFraisId) return false;
-        if (categorieFraisId !== null && l.categorieKey.id !== categorieFraisId) return false;
+        if (categorieFraisId !== null && l.categorieKey.id !== categorieFraisId)
+            return false;
         return true;
     });
 
@@ -468,11 +531,17 @@ export function evaluerCibleFraisEleve(
         if (!cibleSoldee) {
             match = false;
         } else {
-            const lignesOblig = lignesEleve.filter((l) => l.type === 'obligatoire');
+            const lignesOblig = lignesEleve.filter(
+                (l) => l.type === 'obligatoire',
+            );
             let dernierIndex = -1;
             lignesOblig.forEach((l, idx) => {
-                const hitType = typeFraisId !== null && l.typeFraisId === typeFraisId;
-                const hitCat = typeFraisId === null && categorieFraisId !== null && l.categorieKey.id === categorieFraisId;
+                const hitType =
+                    typeFraisId !== null && l.typeFraisId === typeFraisId;
+                const hitCat =
+                    typeFraisId === null &&
+                    categorieFraisId !== null &&
+                    l.categorieKey.id === categorieFraisId;
                 if (hitType || hitCat) {
                     dernierIndex = idx;
                 }
@@ -513,7 +582,7 @@ export function calculerSyntheseCategoriesGuichet(
     tarifs: FraisScolaire[],
     categoriesFrais: CategorieFrais[],
     niveauUniqueId: number | null = null,
-    serieUnique: string | null = null
+    serieUnique: string | null = null,
 ): SyntheseCategorieGuichet[] {
     const mapCategories = new Map<number, CategorieFrais>();
     categoriesFrais.forEach((c) => mapCategories.set(c.id, c));
@@ -532,7 +601,11 @@ export function calculerSyntheseCategoriesGuichet(
         }
     >();
 
-    const ensureEntry = (id: number | null, nom: string, description: string | null = null) => {
+    const ensureEntry = (
+        id: number | null,
+        nom: string,
+        description: string | null = null,
+    ) => {
         const key = id !== null ? `cat_${id}` : `nom_${nom}`;
         if (!accumulateur.has(key)) {
             accumulateur.set(key, {
@@ -555,18 +628,28 @@ export function calculerSyntheseCategoriesGuichet(
 
     // Si un seul niveau (ou une seule classe) est filtré, calculer le tarif unitaire obligatoire de référence par catégorie
     if (niveauUniqueId) {
-        const tarifsNiveau = obtenirTarifsObligatoiresNiveau(tarifs, niveauUniqueId, serieUnique);
+        const tarifsNiveau = obtenirTarifsObligatoiresNiveau(
+            tarifs,
+            niveauUniqueId,
+            serieUnique,
+        );
         tarifsNiveau.forEach((f) => {
             const cat = resoudreCategorieFrais(f, mapCategories, 'Scolarité');
             const entry = ensureEntry(cat.id, cat.nom, cat.description);
-            entry.tarifUnitaireObligatoire = (entry.tarifUnitaireObligatoire ?? 0) + Number(f.montant || 0);
+            entry.tarifUnitaireObligatoire =
+                (entry.tarifUnitaireObligatoire ?? 0) + Number(f.montant || 0);
         });
     }
 
     const cacheTarifsParCle = new Map<string, FraisScolaire[]>();
 
     comptes.forEach((compte) => {
-        const lignesEleve = allouerLignesCompteEleve(compte, tarifs, mapCategories, cacheTarifsParCle);
+        const lignesEleve = allouerLignesCompteEleve(
+            compte,
+            tarifs,
+            mapCategories,
+            cacheTarifsParCle,
+        );
 
         // Consolidation dans l'accumulateur par Catégorie
         lignesEleve.forEach((ligne) => {
@@ -574,7 +657,7 @@ export function calculerSyntheseCategoriesGuichet(
             const entry = ensureEntry(
                 ligne.categorieKey.id,
                 ligne.categorieKey.nom,
-                ligne.categorieKey.description
+                ligne.categorieKey.description,
             );
             entry.attenduGlobal += ligne.attendu;
             entry.encaisseGlobal += ligne.paye;
@@ -583,12 +666,24 @@ export function calculerSyntheseCategoriesGuichet(
     });
 
     return Array.from(accumulateur.values())
-        .filter((item) => item.attenduGlobal > 0 || (item.tarifUnitaireObligatoire ?? 0) > 0)
+        .filter(
+            (item) =>
+                item.attenduGlobal > 0 ||
+                (item.tarifUnitaireObligatoire ?? 0) > 0,
+        )
         .map((item) => {
-            const resteGlobal = Math.max(0, item.attenduGlobal - item.encaisseGlobal);
+            const resteGlobal = Math.max(
+                0,
+                item.attenduGlobal - item.encaisseGlobal,
+            );
             const tauxRecouvrement =
                 item.attenduGlobal > 0
-                    ? Math.min(100, Math.round((item.encaisseGlobal / item.attenduGlobal) * 100))
+                    ? Math.min(
+                          100,
+                          Math.round(
+                              (item.encaisseGlobal / item.attenduGlobal) * 100,
+                          ),
+                      )
                     : 0;
             return {
                 key: item.key,
@@ -604,4 +699,3 @@ export function calculerSyntheseCategoriesGuichet(
             };
         });
 }
-

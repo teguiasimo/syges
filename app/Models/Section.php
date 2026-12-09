@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant une Section éducative (sous-système linguistique ou technique).
@@ -18,10 +20,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $nom
  * @property string|null $nom_en
  * @property string $langue
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Etablissement $etablissement
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Cycle> $cycles
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Etablissement $etablissement
+ * @property-read Collection<int, Cycle> $cycles
  */
 class Section extends Model
 {
@@ -42,8 +44,6 @@ class Section extends Model
 
     /**
      * Relation plusieurs-à-un vers l'Établissement parent.
-     *
-     * @return BelongsTo
      */
     public function etablissement(): BelongsTo
     {
@@ -52,8 +52,6 @@ class Section extends Model
 
     /**
      * Relation un-à-plusieurs vers les cycles pédagogiques.
-     *
-     * @return HasMany
      */
     public function cycles(): HasMany
     {

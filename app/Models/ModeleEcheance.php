@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class ModeleEcheance extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Nom de la table.
@@ -53,7 +53,6 @@ class ModeleEcheance extends Model
     protected $casts = [
         'is_default' => 'boolean',
     ];
-
 
     /**
      * Année scolaire.

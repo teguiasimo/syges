@@ -28,10 +28,18 @@ export default function AppLogo() {
     const { name, appBranding } = usePage<SidebarBrandingProps>().props;
 
     const useCustom = Boolean(appBranding?.use_custom_app_branding);
-    const logoSrc = useCustom && appBranding?.logo_url ? appBranding.logo_url : DEFAULT_SYGES_LOGO_URL;
-    const brandTitle = useCustom && appBranding?.brand_name ? appBranding.brand_name : (name ?? 'SYGES');
+    const logoSrc =
+        useCustom && appBranding?.logo_url
+            ? appBranding.logo_url
+            : DEFAULT_SYGES_LOGO_URL;
+    const brandTitle =
+        useCustom && appBranding?.brand_name
+            ? appBranding.brand_name
+            : (name ?? 'SYGES');
     const brandSubtitle =
-        useCustom && appBranding?.brand_subtitle ? appBranding.brand_subtitle : 'Gestion Scolaire';
+        useCustom && appBranding?.brand_subtitle
+            ? appBranding.brand_subtitle
+            : 'Gestion Scolaire';
 
     return (
         <>
@@ -42,17 +50,21 @@ export default function AppLogo() {
                     className="size-9 object-contain"
                     onError={(event) => {
                         // Repli silencieux sur l'icône SYGES officielle si un média personnalisé venait à manquer
-                        if (!event.currentTarget.src.endsWith(DEFAULT_SYGES_LOGO_URL)) {
+                        if (
+                            !event.currentTarget.src.endsWith(
+                                DEFAULT_SYGES_LOGO_URL,
+                            )
+                        ) {
                             event.currentTarget.src = DEFAULT_SYGES_LOGO_URL;
                         }
                     }}
                 />
             </div>
             <div className="ml-2 grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-bold tracking-tight text-foreground text-base">
+                <span className="text-foreground truncate text-base font-bold tracking-tight">
                     {brandTitle}
                 </span>
-                <span className="truncate text-xs font-normal text-muted-foreground">
+                <span className="text-muted-foreground truncate text-xs font-normal">
                     {brandSubtitle}
                 </span>
             </div>

@@ -4,7 +4,11 @@
 
 import type { MatiereRef, PeriodeRef } from './pedagogie';
 
-export type TypeDispense = 'medicale' | 'administrative' | 'handicap' | 'derogation_special';
+export type TypeDispense =
+    | 'medicale'
+    | 'administrative'
+    | 'handicap'
+    | 'derogation_special';
 export type StatutDispense = 'validee' | 'en_attente' | 'rejetee' | 'expiree';
 
 export interface DispenseItem {

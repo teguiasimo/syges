@@ -6,7 +6,6 @@ use App\Concerns\ScopesEtablissement;
 use App\Http\Controllers\Controller;
 use App\Models\AnneeScolaire;
 use App\Models\Classe;
-use App\Models\Etablissement;
 use App\Models\Periode;
 use App\Services\StatistiqueConseilService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -49,10 +48,6 @@ class ConseilClasseController extends Controller implements HasMiddleware
 
     /**
      * Affiche l'interface de délibération du conseil de classe.
-     *
-     * @param Request $request
-     * @param StatistiqueConseilService $statistiqueService
-     * @return InertiaResponse
      */
     public function index(Request $request, StatistiqueConseilService $statistiqueService): InertiaResponse
     {
@@ -109,10 +104,6 @@ class ConseilClasseController extends Controller implements HasMiddleware
 
     /**
      * Enregistre les délibérations et décisions votées par le conseil de classe (Brouillon).
-     *
-     * @param Request $request
-     * @param StatistiqueConseilService $statistiqueService
-     * @return RedirectResponse
      */
     public function sauvegarder(Request $request, StatistiqueConseilService $statistiqueService): RedirectResponse
     {
@@ -158,10 +149,6 @@ class ConseilClasseController extends Controller implements HasMiddleware
 
     /**
      * Valide définitivement la promotion des élèves de fin d'année (Gesco 2.6 Étape B - Validation humaine obligatoire).
-     *
-     * @param Request $request
-     * @param StatistiqueConseilService $statistiqueService
-     * @return RedirectResponse
      */
     public function validerPromotion(Request $request, StatistiqueConseilService $statistiqueService): RedirectResponse
     {
@@ -196,10 +183,6 @@ class ConseilClasseController extends Controller implements HasMiddleware
 
     /**
      * Génère le Procès-Verbal officiel scellé du Conseil de Classe en PDF (Gesco 15.2).
-     *
-     * @param Request $request
-     * @param StatistiqueConseilService $statistiqueService
-     * @return Response
      */
     public function exportPv(Request $request, StatistiqueConseilService $statistiqueService): Response
     {
@@ -225,8 +208,8 @@ class ConseilClasseController extends Controller implements HasMiddleware
             'dateGeneration' => now()->format('d/m/Y H:i'),
         ])->setPaper('a4', 'landscape');
 
-        $sessionSlug = $periode ? 'Trimestre_' . $periode->ordre : 'Bilan_Annuel';
-        $nomFichier = 'PV_Conseil_' . $classe->code . '_' . $sessionSlug . '_' . date('Ymd_His') . '.pdf';
+        $sessionSlug = $periode ? 'Trimestre_'.$periode->ordre : 'Bilan_Annuel';
+        $nomFichier = 'PV_Conseil_'.$classe->code.'_'.$sessionSlug.'_'.date('Ymd_His').'.pdf';
 
         return $pdf->stream($nomFichier);
     }

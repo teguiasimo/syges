@@ -104,37 +104,43 @@ export const DEFAULT_LOGIN_SCENES: LoginSlideItem[] = [
         id: 'classe-eleves',
         image: '/images/auth/real-students-class.jpg',
         title: 'Travail en Classe & Réflexion',
-        subtitle: 'Élèves studieux, cahiers et transmission des savoirs fondamentaux',
+        subtitle:
+            'Élèves studieux, cahiers et transmission des savoirs fondamentaux',
     },
     {
         id: 'ecole-urbaine',
         image: '/images/auth/real-school-douala.jpg',
         title: 'Établissements Scolaires Urbains',
-        subtitle: 'Élèves réunis au sein de l’École Publique de Bonadowito (Douala)',
+        subtitle:
+            'Élèves réunis au sein de l’École Publique de Bonadowito (Douala)',
     },
     {
         id: 'ecole-village',
         image: '/images/auth/village-school.jpg',
         title: 'L’École au Village',
-        subtitle: 'Bâtiment et cour d’école en zone rurale (Bamena, Ouest Cameroun)',
+        subtitle:
+            'Bâtiment et cour d’école en zone rurale (Bamena, Ouest Cameroun)',
     },
     {
         id: 'ecoliers-cameroun',
         image: '/images/auth/school-scene-1.jpg',
         title: 'Écoliers du Cameroun',
-        subtitle: 'La jeunesse camerounaise et l’accès universel à l’éducation (Akok Bekoe)',
+        subtitle:
+            'La jeunesse camerounaise et l’accès universel à l’éducation (Akok Bekoe)',
     },
     {
         id: 'defile-jeunesse',
         image: '/images/auth/school-scene-4.jpg',
         title: 'Fête de la Jeunesse & Civisme',
-        subtitle: 'Défilé scolaire traditionnel du 11 février et cohésion nationale',
+        subtitle:
+            'Défilé scolaire traditionnel du 11 février et cohésion nationale',
     },
     {
         id: 'batiment-rural',
         image: '/images/auth/rural-school-west.jpg',
         title: 'Infrastructures Scolaires de Proximité',
-        subtitle: 'Établissements scolaires au cœur des terroirs locaux (Bapeng-Bameka)',
+        subtitle:
+            'Établissements scolaires au cœur des terroirs locaux (Bapeng-Bameka)',
     },
     {
         id: 'rassemblement-nord',
@@ -146,13 +152,15 @@ export const DEFAULT_LOGIN_SCENES: LoginSlideItem[] = [
         id: 'patrimoine-bankim',
         image: '/images/auth/real-schoolhouse-bankim.jpg',
         title: 'Patrimoine Éducatif Régional',
-        subtitle: 'Bâtiment scolaire historique et cadre d’études (Bankim, Adamaoua)',
+        subtitle:
+            'Bâtiment scolaire historique et cadre d’études (Bankim, Adamaoua)',
     },
     {
         id: 'cour-recreation',
         image: '/images/auth/school-scene-8.jpg',
         title: 'Cérémonie & Discipline Scolaire',
-        subtitle: 'Cérémonie de levée des couleurs et rassemblement dans la cour',
+        subtitle:
+            'Cérémonie de levée des couleurs et rassemblement dans la cour',
     },
 ];
 

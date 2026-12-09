@@ -25,15 +25,18 @@ export interface LigneMatiereBulletin {
     coefficient: number;
     note_eliminatoire?: number | null;
     est_eliminatoire: boolean;
-    notes_evaluations: Record<number, {
-        evaluation_id: number;
-        code: string;
-        nom: string;
-        note: number | null;
-        statut_presence: string;
-        appreciation?: string | null;
-        competence?: string | null;
-    }>;
+    notes_evaluations: Record<
+        number,
+        {
+            evaluation_id: number;
+            code: string;
+            nom: string;
+            note: number | null;
+            statut_presence: string;
+            appreciation?: string | null;
+            competence?: string | null;
+        }
+    >;
     moyenne: number | null;
     points: number;
     cote_apc: CoteAPC | null;

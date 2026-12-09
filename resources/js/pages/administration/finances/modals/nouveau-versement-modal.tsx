@@ -65,28 +65,36 @@ export default function NouveauVersementModal({
     tarifs: _tarifs,
     preselectedCompteId,
 }: NouveauVersementModalProps) {
-    const [selectedCompteId, setSelectedCompteId] = useState<string>(preselectedCompteId ? String(preselectedCompteId) : '');
-    const [receiptFormat, setReceiptFormat] = useState<FormatImpressionRecu>(() =>
-        getPreferredReceiptFormat()
+    const [selectedCompteId, setSelectedCompteId] = useState<string>(
+        preselectedCompteId ? String(preselectedCompteId) : '',
+    );
+    const [receiptFormat, setReceiptFormat] = useState<FormatImpressionRecu>(
+        () => getPreferredReceiptFormat(),
     );
     const [ventilations, setVentilations] = useState<VentilationItem[]>([
-        { type_frais_id: null, frais_scolaire_id: null, libelle: 'Scolarité Tranche 1', montant: 0 },
+        {
+            type_frais_id: null,
+            frais_scolaire_id: null,
+            libelle: 'Scolarité Tranche 1',
+            montant: 0,
+        },
     ]);
 
     const aujourdhuiIso = formatDateForInput(new Date());
 
-    const { data, setData, post, processing, errors, reset, transform } = useForm({
-        compte_financier_id: '',
-        montant_total: '',
-        date_versement: aujourdhuiIso,
-        mode_paiement: 'especes' as ModePaiement,
-        reference_paiement: '',
-        payeur_nom: '',
-        payeur_telephone: '',
-        personnel_id: '',
-        observations: '',
-        ventilations: [] as VentilationItem[],
-    });
+    const { data, setData, post, processing, errors, reset, transform } =
+        useForm({
+            compte_financier_id: '',
+            montant_total: '',
+            date_versement: aujourdhuiIso,
+            mode_paiement: 'especes' as ModePaiement,
+            reference_paiement: '',
+            payeur_nom: '',
+            payeur_telephone: '',
+            personnel_id: '',
+            observations: '',
+            ventilations: [] as VentilationItem[],
+        });
 
     // Synchronisation lors de l'ouverture avec un compte présélectionné
     useEffect(() => {
@@ -97,18 +105,29 @@ export default function NouveauVersementModal({
     }, [preselectedCompteId]);
 
     const activeCompte = comptes.find((c) => String(c.id) === selectedCompteId);
-    const soldeRestantCompte = activeCompte ? Number(activeCompte.solde_restant || 0) : 0;
+    const soldeRestantCompte = activeCompte
+        ? Number(activeCompte.solde_restant || 0)
+        : 0;
     const totalSaisi = Number(data.montant_total || 0);
-    const depasseSoldeRestant = Boolean(activeCompte && totalSaisi > soldeRestantCompte + 0.01);
+    const depasseSoldeRestant = Boolean(
+        activeCompte && totalSaisi > soldeRestantCompte + 0.01,
+    );
 
     // Mettre à jour le montant d'une ligne de ventilation
-    const updateVentilation = (index: number, field: keyof VentilationItem, value: any) => {
+    const updateVentilation = (
+        index: number,
+        field: keyof VentilationItem,
+        value: any,
+    ) => {
         const updated = [...ventilations];
         updated[index] = { ...updated[index], [field]: value };
         setVentilations(updated);
 
         // Recalcul de la somme globale
-        const total = updated.reduce((sum, item) => sum + (Number(item.montant) || 0), 0);
+        const total = updated.reduce(
+            (sum, item) => sum + (Number(item.montant) || 0),
+            0,
+        );
         setData('montant_total', total > 0 ? String(total) : '');
     };
 
@@ -116,7 +135,12 @@ export default function NouveauVersementModal({
     const addVentilation = () => {
         setVentilations([
             ...ventilations,
-            { type_frais_id: null, frais_scolaire_id: null, libelle: 'Frais APEE / Divers', montant: 0 },
+            {
+                type_frais_id: null,
+                frais_scolaire_id: null,
+                libelle: 'Frais APEE / Divers',
+                montant: 0,
+            },
         ]);
     };
 
@@ -125,7 +149,10 @@ export default function NouveauVersementModal({
         if (ventilations.length <= 1) return;
         const updated = ventilations.filter((_, i) => i !== index);
         setVentilations(updated);
-        const total = updated.reduce((sum, item) => sum + (Number(item.montant) || 0), 0);
+        const total = updated.reduce(
+            (sum, item) => sum + (Number(item.montant) || 0),
+            0,
+        );
         setData('montant_total', total > 0 ? String(total) : '');
     };
 
@@ -138,7 +165,7 @@ export default function NouveauVersementModal({
                 group: c.inscription?.classe?.nom || 'Élèves',
                 description: `${c.inscription?.classe?.nom ?? 'Classe N/A'} • Reste dû : ${Number(c.solde_restant).toLocaleString('fr-FR')} FCFA`,
             })),
-        [comptes]
+        [comptes],
     );
 
     // Soumission du versement
@@ -153,16 +180,19 @@ export default function NouveauVersementModal({
         }
 
         if (activeCompte && soldeRestantCompte <= 0) {
-            toast.error('Ce compte élève est déjà totalement soldé (Reste à payer : 0 FCFA).', {
-                position: 'top-right',
-            });
+            toast.error(
+                'Ce compte élève est déjà totalement soldé (Reste à payer : 0 FCFA).',
+                {
+                    position: 'top-right',
+                },
+            );
             return;
         }
 
         if (depasseSoldeRestant) {
             toast.error(
                 `Le montant du versement (${totalSaisi.toLocaleString('fr-FR')} FCFA) doit être inférieur ou égal au reste à payer (${soldeRestantCompte.toLocaleString('fr-FR')} FCFA).`,
-                { position: 'top-right' }
+                { position: 'top-right' },
             );
             return;
         }
@@ -180,21 +210,31 @@ export default function NouveauVersementModal({
 
         post('/administration/finances/versements', {
             onSuccess: (page: any) => {
-                toast.success('Versement enregistré avec succès ! Reçu officiel généré.', {
-                    position: 'top-right',
-                    className: 'bg-emerald-600 text-white border-none',
-                });
+                toast.success(
+                    'Versement enregistré avec succès ! Reçu officiel généré.',
+                    {
+                        position: 'top-right',
+                        className: 'bg-emerald-600 text-white border-none',
+                    },
+                );
                 const dernierRecuId = page?.props?.flash?.dernier_recu_id;
                 if (dernierRecuId) {
-                    window.open(buildReceiptPrintUrl(dernierRecuId, receiptFormat), '_blank');
+                    window.open(
+                        buildReceiptPrintUrl(dernierRecuId, receiptFormat),
+                        '_blank',
+                    );
                 }
                 reset();
                 onOpenChange(false);
             },
             onError: (err) => {
-                toast.error(err.error || 'Erreur lors de l’enregistrement du versement.', {
-                    position: 'top-right',
-                });
+                toast.error(
+                    err.error ||
+                        'Erreur lors de l’enregistrement du versement.',
+                    {
+                        position: 'top-right',
+                    },
+                );
             },
         });
     };
@@ -203,19 +243,23 @@ export default function NouveauVersementModal({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="max-w-2xl">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl font-bold text-slate-800">
-                        <DollarSign className="w-6 h-6 text-emerald-600 shrink-0" />
+                    <DialogTitle className="flex items-center gap-2 text-lg font-bold text-slate-800 sm:text-xl">
+                        <DollarSign className="h-6 w-6 shrink-0 text-emerald-600" />
                         Guichet Caisse : Enregistrer un Versement
                     </DialogTitle>
                     <DialogDescription>
-                        Émettez un reçu officiel infalsifiable avec QR Code et ventilation par rubrique.
+                        Émettez un reçu officiel infalsifiable avec QR Code et
+                        ventilation par rubrique.
                     </DialogDescription>
                 </DialogHeader>
 
-                <form onSubmit={handleSubmit} className="space-y-4 min-w-0">
+                <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
                     {/* Sélection de l'élève avec zone de recherche intégrée */}
-                    <div className="space-y-1.5 min-w-0">
-                        <Label htmlFor="compte_select">Élève bénéficiaire <span className="text-red-500">*</span></Label>
+                    <div className="min-w-0 space-y-1.5">
+                        <Label htmlFor="compte_select">
+                            Élève bénéficiaire{' '}
+                            <span className="text-red-500">*</span>
+                        </Label>
                         <SearchableSelect
                             id="compte_select"
                             options={compteOptions}
@@ -228,28 +272,47 @@ export default function NouveauVersementModal({
                             searchPlaceholder="Tapez un nom, matricule ou une classe..."
                             emptyMessage="Aucun élève trouvé pour"
                         />
-                        {errors.compte_financier_id && <p className="text-xs text-red-500">{errors.compte_financier_id}</p>}
+                        {errors.compte_financier_id && (
+                            <p className="text-xs text-red-500">
+                                {errors.compte_financier_id}
+                            </p>
+                        )}
                     </div>
 
                     {/* Aperçu du compte élève sélectionné : 1 colonne sur mobile, 3 colonnes dès sm */}
                     {activeCompte && (
-                        <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-                            <div className="flex sm:block justify-between items-center">
-                                <span className="text-slate-500 block">Total Exigible</span>
+                        <div className="grid grid-cols-1 gap-2.5 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs sm:grid-cols-3">
+                            <div className="flex items-center justify-between sm:block">
+                                <span className="block text-slate-500">
+                                    Total Exigible
+                                </span>
                                 <span className="font-semibold text-slate-800 tabular-nums">
-                                    {Number(activeCompte.montant_net_exigible).toLocaleString('fr-FR')} FCFA
+                                    {Number(
+                                        activeCompte.montant_net_exigible,
+                                    ).toLocaleString('fr-FR')}{' '}
+                                    FCFA
                                 </span>
                             </div>
-                            <div className="flex sm:block justify-between items-center">
-                                <span className="text-slate-500 block">Déjà Payé</span>
+                            <div className="flex items-center justify-between sm:block">
+                                <span className="block text-slate-500">
+                                    Déjà Payé
+                                </span>
                                 <span className="font-semibold text-emerald-600 tabular-nums">
-                                    {Number(activeCompte.total_paye).toLocaleString('fr-FR')} FCFA
+                                    {Number(
+                                        activeCompte.total_paye,
+                                    ).toLocaleString('fr-FR')}{' '}
+                                    FCFA
                                 </span>
                             </div>
-                            <div className="flex sm:block justify-between items-center pt-1.5 sm:pt-0 border-t sm:border-t-0 border-slate-200">
-                                <span className="text-slate-500 block">Solde Restant Dû</span>
-                                <span className="font-bold text-red-600 text-sm tabular-nums">
-                                    {Number(activeCompte.solde_restant).toLocaleString('fr-FR')} FCFA
+                            <div className="flex items-center justify-between border-t border-slate-200 pt-1.5 sm:block sm:border-t-0 sm:pt-0">
+                                <span className="block text-slate-500">
+                                    Solde Restant Dû
+                                </span>
+                                <span className="text-sm font-bold text-red-600 tabular-nums">
+                                    {Number(
+                                        activeCompte.solde_restant,
+                                    ).toLocaleString('fr-FR')}{' '}
+                                    FCFA
                                 </span>
                             </div>
                         </div>
@@ -258,26 +321,38 @@ export default function NouveauVersementModal({
                     {/* Lignes de ventilation adaptées aux petits écrans */}
                     <div className="space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <Label className="text-sm font-semibold">Ventilation des frais à encaisser</Label>
+                            <Label className="text-sm font-semibold">
+                                Ventilation des frais à encaisser
+                            </Label>
                             <Button
                                 type="button"
                                 variant="outline"
                                 size="sm"
                                 onClick={addVentilation}
-                                className="h-7 text-xs flex items-center gap-1"
+                                className="flex h-7 items-center gap-1 text-xs"
                             >
-                                <Plus className="w-3.5 h-3.5 shrink-0" /> Ajouter une rubrique
+                                <Plus className="h-3.5 w-3.5 shrink-0" />{' '}
+                                Ajouter une rubrique
                             </Button>
                         </div>
 
                         <div className="space-y-2">
                             {ventilations.map((vent, idx) => (
-                                <div key={idx} className="flex flex-col sm:flex-row sm:items-center gap-2 p-2 sm:p-0 rounded-md border sm:border-0 border-slate-200">
+                                <div
+                                    key={idx}
+                                    className="flex flex-col gap-2 rounded-md border border-slate-200 p-2 sm:flex-row sm:items-center sm:border-0 sm:p-0"
+                                >
                                     <Input
                                         placeholder="Rubrique (ex: Scolarité Tranche 1)"
                                         value={vent.libelle}
-                                        onChange={(e) => updateVentilation(idx, 'libelle', e.target.value)}
-                                        className="flex-1 min-w-0"
+                                        onChange={(e) =>
+                                            updateVentilation(
+                                                idx,
+                                                'libelle',
+                                                e.target.value,
+                                            )
+                                        }
+                                        className="min-w-0 flex-1"
                                         required
                                     />
                                     <div className="flex items-center gap-2">
@@ -285,8 +360,14 @@ export default function NouveauVersementModal({
                                             type="number"
                                             placeholder="Montant FCFA"
                                             value={vent.montant || ''}
-                                            onChange={(e) => updateVentilation(idx, 'montant', e.target.value)}
-                                            className="flex-1 sm:w-36 sm:flex-none text-right font-medium tabular-nums"
+                                            onChange={(e) =>
+                                                updateVentilation(
+                                                    idx,
+                                                    'montant',
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="flex-1 text-right font-medium tabular-nums sm:w-36 sm:flex-none"
                                             required
                                             min={1}
                                         />
@@ -295,10 +376,12 @@ export default function NouveauVersementModal({
                                                 type="button"
                                                 variant="ghost"
                                                 size="icon"
-                                                onClick={() => removeVentilation(idx)}
-                                                className="text-red-500 hover:text-red-700 h-9 w-9 shrink-0"
+                                                onClick={() =>
+                                                    removeVentilation(idx)
+                                                }
+                                                className="h-9 w-9 shrink-0 text-red-500 hover:text-red-700"
                                             >
-                                                <Trash2 className="w-4 h-4" />
+                                                <Trash2 className="h-4 w-4" />
                                             </Button>
                                         )}
                                     </div>
@@ -306,28 +389,38 @@ export default function NouveauVersementModal({
                             ))}
                         </div>
 
-                        <div className="flex flex-wrap justify-end items-center gap-2 pt-1">
-                            <span className="text-xs text-slate-500 uppercase font-semibold">Montant Total Encaissé :</span>
+                        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+                            <span className="text-xs font-semibold text-slate-500 uppercase">
+                                Montant Total Encaissé :
+                            </span>
                             <span
                                 className={`text-base font-bold tabular-nums ${
-                                    depasseSoldeRestant ? 'text-red-600' : 'text-emerald-600'
+                                    depasseSoldeRestant
+                                        ? 'text-red-600'
+                                        : 'text-emerald-600'
                                 }`}
                             >
-                                {Number(data.montant_total || 0).toLocaleString('fr-FR')} FCFA
+                                {Number(data.montant_total || 0).toLocaleString(
+                                    'fr-FR',
+                                )}{' '}
+                                FCFA
                             </span>
                         </div>
                         {depasseSoldeRestant && (
-                            <p className="text-xs font-semibold text-red-600 text-right">
-                                Le montant saisi dépasse le reste à payer ({soldeRestantCompte.toLocaleString('fr-FR')} FCFA).
+                            <p className="text-right text-xs font-semibold text-red-600">
+                                Le montant saisi dépasse le reste à payer (
+                                {soldeRestantCompte.toLocaleString('fr-FR')}{' '}
+                                FCFA).
                             </p>
                         )}
                     </div>
 
                     {/* Date, mode de règlement et référence */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="space-y-1 min-w-0">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div className="min-w-0 space-y-1">
                             <Label htmlFor="date_versement">
-                                Date du versement <span className="text-red-500">*</span>
+                                Date du versement{' '}
+                                <span className="text-red-500">*</span>
                             </Label>
                             <Input
                                 id="date_versement"
@@ -335,78 +428,114 @@ export default function NouveauVersementModal({
                                 min="2020-01-01"
                                 max={aujourdhuiIso}
                                 value={formatDateForInput(data.date_versement)}
-                                onChange={(e) => setData('date_versement', e.target.value)}
+                                onChange={(e) =>
+                                    setData('date_versement', e.target.value)
+                                }
                                 required
                             />
                             {errors.date_versement && (
-                                <p className="text-xs text-red-500">{errors.date_versement}</p>
+                                <p className="text-xs text-red-500">
+                                    {errors.date_versement}
+                                </p>
                             )}
                         </div>
 
-                        <div className="space-y-1 min-w-0">
-                            <Label htmlFor="mode_paiement">Mode de Paiement <span className="text-red-500">*</span></Label>
+                        <div className="min-w-0 space-y-1">
+                            <Label htmlFor="mode_paiement">
+                                Mode de Paiement{' '}
+                                <span className="text-red-500">*</span>
+                            </Label>
                             <Select
                                 value={data.mode_paiement}
-                                onValueChange={(val: ModePaiement) => setData('mode_paiement', val)}
+                                onValueChange={(val: ModePaiement) =>
+                                    setData('mode_paiement', val)
+                                }
                             >
                                 <SelectTrigger id="mode_paiement">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="especes">Espèces (Guichet)</SelectItem>
-                                    <SelectItem value="mobile_money_manuel">Mobile Money (Manuel / TxID)</SelectItem>
-                                    <SelectItem value="virement">Virement Bancaire</SelectItem>
-                                    <SelectItem value="cheque">Chèque Bancaire</SelectItem>
+                                    <SelectItem value="especes">
+                                        Espèces (Guichet)
+                                    </SelectItem>
+                                    <SelectItem value="mobile_money_manuel">
+                                        Mobile Money (Manuel / TxID)
+                                    </SelectItem>
+                                    <SelectItem value="virement">
+                                        Virement Bancaire
+                                    </SelectItem>
+                                    <SelectItem value="cheque">
+                                        Chèque Bancaire
+                                    </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
 
-                        <div className="space-y-1 min-w-0">
-                            <Label htmlFor="reference_paiement">Réf. Transaction / N° Chèque</Label>
+                        <div className="min-w-0 space-y-1">
+                            <Label htmlFor="reference_paiement">
+                                Réf. Transaction / N° Chèque
+                            </Label>
                             <Input
                                 id="reference_paiement"
                                 placeholder="TxID MoMo, N° bordereau..."
                                 value={data.reference_paiement}
-                                onChange={(e) => setData('reference_paiement', e.target.value)}
+                                onChange={(e) =>
+                                    setData(
+                                        'reference_paiement',
+                                        e.target.value,
+                                    )
+                                }
                             />
                         </div>
                     </div>
 
                     {/* Informations du payeur */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="space-y-1 min-w-0">
-                            <Label htmlFor="payeur_nom">Nom du Payeur / Parent</Label>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div className="min-w-0 space-y-1">
+                            <Label htmlFor="payeur_nom">
+                                Nom du Payeur / Parent
+                            </Label>
                             <Input
                                 id="payeur_nom"
                                 placeholder="Nom et prénom..."
                                 value={data.payeur_nom}
-                                onChange={(e) => setData('payeur_nom', e.target.value)}
+                                onChange={(e) =>
+                                    setData('payeur_nom', e.target.value)
+                                }
                             />
                         </div>
-                        <div className="space-y-1 min-w-0">
-                            <Label htmlFor="payeur_telephone">Téléphone du Payeur</Label>
+                        <div className="min-w-0 space-y-1">
+                            <Label htmlFor="payeur_telephone">
+                                Téléphone du Payeur
+                            </Label>
                             <Input
                                 id="payeur_telephone"
                                 placeholder="+237 6..."
                                 value={data.payeur_telephone}
-                                onChange={(e) => setData('payeur_telephone', e.target.value)}
+                                onChange={(e) =>
+                                    setData('payeur_telephone', e.target.value)
+                                }
                             />
                         </div>
                     </div>
 
                     {/* Remarques */}
                     <div className="space-y-1">
-                        <Label htmlFor="observations">Observations / Remarques</Label>
+                        <Label htmlFor="observations">
+                            Observations / Remarques
+                        </Label>
                         <Textarea
                             id="observations"
                             rows={2}
                             placeholder="Observations comptables..."
                             value={data.observations}
-                            onChange={(e) => setData('observations', e.target.value)}
+                            onChange={(e) =>
+                                setData('observations', e.target.value)
+                            }
                         />
                     </div>
 
-                    <DialogFooter className="pt-2 flex flex-wrap items-center justify-between gap-2">
+                    <DialogFooter className="flex flex-wrap items-center justify-between gap-2 pt-2">
                         {/* Choix mémorisé du format de sortie caisse : Reçu A4 (2 exemplaires/page) vs Ticket thermique 80mm */}
                         <div className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 p-0.5 text-xs">
                             <button
@@ -415,7 +544,7 @@ export default function NouveauVersementModal({
                                     setReceiptFormat('a4');
                                     setPreferredReceiptFormat('a4');
                                 }}
-                                className={`px-2.5 py-1 rounded-sm font-semibold transition-colors cursor-pointer ${
+                                className={`cursor-pointer rounded-sm px-2.5 py-1 font-semibold transition-colors ${
                                     receiptFormat === 'a4'
                                         ? 'bg-emerald-600 text-white'
                                         : 'text-slate-600 hover:bg-slate-200/70'
@@ -429,7 +558,7 @@ export default function NouveauVersementModal({
                                     setReceiptFormat('ticket');
                                     setPreferredReceiptFormat('ticket');
                                 }}
-                                className={`px-2.5 py-1 rounded-sm font-semibold transition-colors cursor-pointer ${
+                                className={`cursor-pointer rounded-sm px-2.5 py-1 font-semibold transition-colors ${
                                     receiptFormat === 'ticket'
                                         ? 'bg-emerald-600 text-white'
                                         : 'text-slate-600 hover:bg-slate-200/70'
@@ -439,8 +568,13 @@ export default function NouveauVersementModal({
                             </button>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
-                            <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => onOpenChange(false)}>
+                        <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="w-full sm:w-auto"
+                                onClick={() => onOpenChange(false)}
+                            >
                                 Annuler
                             </Button>
                             <Button
@@ -452,9 +586,9 @@ export default function NouveauVersementModal({
                                     soldeRestantCompte <= 0 ||
                                     depasseSoldeRestant
                                 }
-                                className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5"
+                                className="flex w-full items-center justify-center gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700 sm:w-auto"
                             >
-                                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                                <CheckCircle2 className="h-4 w-4 shrink-0" />
                                 {processing
                                     ? 'Encaissement en cours...'
                                     : receiptFormat === 'ticket'

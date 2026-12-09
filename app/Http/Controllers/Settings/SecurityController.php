@@ -17,9 +17,6 @@ class SecurityController extends Controller
 {
     /**
      * Affiche la page de mise à jour du mot de passe de l'utilisateur connecté.
-     *
-     * @param Request $request
-     * @return Response
      */
     public function edit(Request $request): Response
     {
@@ -30,9 +27,6 @@ class SecurityController extends Controller
 
     /**
      * Enregistre le nouveau mot de passe après vérification du mot de passe actuel.
-     *
-     * @param PasswordUpdateRequest $request
-     * @return RedirectResponse
      */
     public function update(PasswordUpdateRequest $request): RedirectResponse
     {

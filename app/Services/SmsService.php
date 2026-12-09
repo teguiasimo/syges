@@ -8,7 +8,6 @@ use App\Models\Inscription;
 use App\Models\SmsCampagne;
 use App\Models\SmsConfiguration;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -50,9 +49,6 @@ class SmsService
 
     /**
      * Nettoie et sanitise un texte pour l'encodage GSM 7-bit (160 caractères max par SMS).
-     *
-     * @param string $texte
-     * @return string
      */
     public function sanitiserGsm7(string $texte): string
     {
@@ -67,9 +63,6 @@ class SmsService
 
     /**
      * Calcule le nombre de segments (crédits) requis pour un message selon la norme GSM 7-bit.
-     *
-     * @param string $texte
-     * @return int
      */
     public function calculerSegments(string $texte): int
     {
@@ -89,10 +82,6 @@ class SmsService
 
     /**
      * Normalise un numéro de téléphone au format international E.164 (ex: +237699001122).
-     *
-     * @param string $telephone
-     * @param string $prefixeParDefaut
-     * @return string
      */
     public function normaliserNumero(string $telephone, string $prefixeParDefaut = '+237'): string
     {
@@ -103,19 +92,19 @@ class SmsService
         }
 
         if (str_starts_with($chiffres, '00')) {
-            return '+' . substr($chiffres, 2);
+            return '+'.substr($chiffres, 2);
         }
 
         if (str_starts_with($chiffres, '237') && strlen($chiffres) === 12) {
-            return '+' . $chiffres;
+            return '+'.$chiffres;
         }
 
         // Numéro local camerounais à 9 chiffres (ex: 699112233)
         if (strlen($chiffres) === 9 && in_array($chiffres[0], ['6', '2'])) {
-            return $prefixeParDefaut . $chiffres;
+            return $prefixeParDefaut.$chiffres;
         }
 
-        return '+' . $chiffres;
+        return '+'.$chiffres;
     }
 
     /**
@@ -123,7 +112,7 @@ class SmsService
      * En l'absence d'établissement valide en base (ex: premier démarrage système ou aucun campus sélectionné),
      * retourne un modèle vierge en mémoire afin d'éviter toute violation de contrainte d'intégrité de clé étrangère.
      *
-     * @param int $etablissementId Identifiant de l'établissement scolaire.
+     * @param  int  $etablissementId  Identifiant de l'établissement scolaire.
      * @return SmsConfiguration Configuration active ou instance par défaut en mémoire.
      */
     public function getConfiguration(int $etablissementId): SmsConfiguration
@@ -159,13 +148,6 @@ class SmsService
     /**
      * Émet un SMS direct unitaire et l'enregistre dans l'historique.
      *
-     * @param int $etablissementId
-     * @param string $telephone
-     * @param string $message
-     * @param string $type
-     * @param string|null $destinataireNom
-     * @param int|null $inscriptionId
-     * @return HistoriqueSms
      * @throws ValidationException
      */
     public function envoyerSmsDirect(
@@ -211,7 +193,7 @@ class SmsService
                 'message' => $messageSanitise,
                 'statut_distribution' => 'envoye',
                 'credits_consommes' => $creditsRequis,
-                'reponse_fournisseur' => 'SUCCESS_GATEWAY_' . uniqid(),
+                'reponse_fournisseur' => 'SUCCESS_GATEWAY_'.uniqid(),
             ]);
         });
     }
@@ -219,10 +201,8 @@ class SmsService
     /**
      * Émet une notification automatique prédéfinie pour un élève (Gesco 14.2.A).
      *
-     * @param string $type 'alerte_absence', 'alerte_sanction', 'rappel_paiement', 'confirmation_recu'
-     * @param Inscription $inscription
-     * @param array<string, mixed> $variables
-     * @return HistoriqueSms|null
+     * @param  string  $type  'alerte_absence', 'alerte_sanction', 'rappel_paiement', 'confirmation_recu'
+     * @param  array<string, mixed>  $variables
      */
     public function envoyerNotificationAutomatique(string $type, Inscription $inscription, array $variables = []): ?HistoriqueSms
     {
@@ -243,10 +223,10 @@ class SmsService
         $nomEleve = "{$eleve?->nom} {$eleve?->prenom}";
 
         $templates = [
-            'alerte_absence' => "SYGES: {$nomEleve} signale(e) absent(e) le " . ($variables['date'] ?? date('d/m')) . ' (' . ($variables['heures'] ?? '1') . 'h). Contactez la vie scolaire.',
-            'alerte_sanction' => "SYGES: Sanction (" . ($variables['sanction'] ?? 'Discipline') . ") prononcee pour {$nomEleve}. Motif: " . ($variables['motif'] ?? 'Indiscipline') . '.',
-            'rappel_paiement' => "SYGES: Rappel scolarite pour {$nomEleve}. Solde restant exigible: " . number_format($variables['solde'] ?? 0, 0, ',', ' ') . ' FCFA. Merci de regulariser.',
-            'confirmation_recu' => "SYGES: Versement recu pour {$nomEleve}: " . number_format($variables['montant'] ?? 0, 0, ',', ' ') . " FCFA. Recu: " . ($variables['recu'] ?? 'REC') . ". Solde: " . number_format($variables['solde_restant'] ?? 0, 0, ',', ' ') . ' FCFA.',
+            'alerte_absence' => "SYGES: {$nomEleve} signale(e) absent(e) le ".($variables['date'] ?? date('d/m')).' ('.($variables['heures'] ?? '1').'h). Contactez la vie scolaire.',
+            'alerte_sanction' => 'SYGES: Sanction ('.($variables['sanction'] ?? 'Discipline').") prononcee pour {$nomEleve}. Motif: ".($variables['motif'] ?? 'Indiscipline').'.',
+            'rappel_paiement' => "SYGES: Rappel scolarite pour {$nomEleve}. Solde restant exigible: ".number_format($variables['solde'] ?? 0, 0, ',', ' ').' FCFA. Merci de regulariser.',
+            'confirmation_recu' => "SYGES: Versement recu pour {$nomEleve}: ".number_format($variables['montant'] ?? 0, 0, ',', ' ').' FCFA. Recu: '.($variables['recu'] ?? 'REC').'. Solde: '.number_format($variables['solde_restant'] ?? 0, 0, ',', ' ').' FCFA.',
         ];
 
         $message = $templates[$type] ?? "SYGES: Notification concernant l'eleve {$nomEleve}.";
@@ -268,15 +248,13 @@ class SmsService
     /**
      * Lance une campagne SMS groupée vers une cible définie (Gesco 14.2.B).
      *
-     * @param int $etablissementId
      * @param array{
      *     titre: string,
      *     message: string,
      *     cible_type: string,
      *     cible_id?: int|null,
      * } $data
-     * @param User|null $user
-     * @return SmsCampagne
+     *
      * @throws ValidationException
      */
     public function lancerCampagneMasse(int $etablissementId, array $data, ?User $user = null): SmsCampagne
@@ -381,7 +359,7 @@ class SmsService
                     'message' => $messageSanitise,
                     'statut_distribution' => 'envoye',
                     'credits_consommes' => $segmentsParMessage,
-                    'reponse_fournisseur' => 'BULK_SENT_' . $campagne->id,
+                    'reponse_fournisseur' => 'BULK_SENT_'.$campagne->id,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
@@ -395,10 +373,6 @@ class SmsService
 
     /**
      * Crédite le solde SMS d'un établissement.
-     *
-     * @param int $etablissementId
-     * @param int $credits
-     * @return SmsConfiguration
      */
     public function rechargerCredits(int $etablissementId, int $credits): SmsConfiguration
     {

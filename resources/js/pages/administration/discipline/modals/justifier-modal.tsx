@@ -41,35 +41,51 @@ export default function JustifierModal({
         e.preventDefault();
         if (!assiduite) return;
 
-        post(`/administration/discipline/assiduites/${assiduite.id}/justifier`, {
-            onSuccess: () => {
-                toast.success("L'événement d'assiduité a été justifié avec succès.", {
-                    position: 'top-right',
-                    className: 'bg-emerald-600 text-white border-none',
-                });
-                reset();
-                onOpenChange(false);
+        post(
+            `/administration/discipline/assiduites/${assiduite.id}/justifier`,
+            {
+                onSuccess: () => {
+                    toast.success(
+                        "L'événement d'assiduité a été justifié avec succès.",
+                        {
+                            position: 'top-right',
+                            className: 'bg-emerald-600 text-white border-none',
+                        },
+                    );
+                    reset();
+                    onOpenChange(false);
+                },
+                onError: (err) => {
+                    toast.error(
+                        err.motif_justification ||
+                            'Erreur lors de la justification.',
+                        {
+                            position: 'top-right',
+                        },
+                    );
+                },
             },
-            onError: (err) => {
-                toast.error(err.motif_justification || "Erreur lors de la justification.", {
-                    position: 'top-right',
-                });
-            },
-        });
+        );
     };
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto p-4 sm:p-6">
+            <DialogContent className="max-h-[90vh] w-[95vw] overflow-y-auto p-4 sm:max-w-md sm:p-6">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-slate-800">
-                        <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
+                    <DialogTitle className="flex items-center gap-2 text-base font-bold text-slate-800 sm:text-lg">
+                        <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-600" />
                         <span>Justifier une Absence / Retard</span>
                     </DialogTitle>
                     <DialogDescription className="text-xs sm:text-sm">
                         {assiduite && (
                             <span>
-                                Élève : <strong>{assiduite.inscription?.eleve?.nom} {assiduite.inscription?.eleve?.prenom}</strong> ({assiduite.nombre_heures}h le {formatDate(assiduite.date_evenement)})
+                                Élève :{' '}
+                                <strong>
+                                    {assiduite.inscription?.eleve?.nom}{' '}
+                                    {assiduite.inscription?.eleve?.prenom}
+                                </strong>{' '}
+                                ({assiduite.nombre_heures}h le{' '}
+                                {formatDate(assiduite.date_evenement)})
                             </span>
                         )}
                     </DialogDescription>
@@ -77,23 +93,31 @@ export default function JustifierModal({
 
                 <form onSubmit={handleSubmit} className="space-y-4 py-2">
                     <div className="space-y-1">
-                        <Label htmlFor="motif_justification" className="text-sm font-medium">
-                            Motif ou document justificatif <span className="text-rose-500">*</span>
+                        <Label
+                            htmlFor="motif_justification"
+                            className="text-sm font-medium"
+                        >
+                            Motif ou document justificatif{' '}
+                            <span className="text-rose-500">*</span>
                         </Label>
                         <Textarea
                             id="motif_justification"
                             rows={4}
                             placeholder="Ex: Certificat médical du Dr. Martin présenté le 16/09..."
                             value={data.motif_justification}
-                            onChange={(e) => setData('motif_justification', e.target.value)}
+                            onChange={(e) =>
+                                setData('motif_justification', e.target.value)
+                            }
                             required
                         />
                         {errors.motif_justification && (
-                            <p className="text-xs text-rose-500">{errors.motif_justification}</p>
+                            <p className="text-xs text-rose-500">
+                                {errors.motif_justification}
+                            </p>
                         )}
                     </div>
 
-                    <DialogFooter className="flex flex-col-reverse sm:flex-row gap-2 pt-2 sm:justify-end">
+                    <DialogFooter className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
                         <Button
                             type="button"
                             variant="outline"
@@ -108,10 +132,12 @@ export default function JustifierModal({
                         </Button>
                         <Button
                             type="submit"
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold w-full sm:w-auto"
+                            className="w-full bg-emerald-600 font-semibold text-white hover:bg-emerald-700 sm:w-auto"
                             disabled={processing}
                         >
-                            {processing ? 'Enregistrement...' : 'Valider la Justification'}
+                            {processing
+                                ? 'Enregistrement...'
+                                : 'Valider la Justification'}
                         </Button>
                     </DialogFooter>
                 </form>

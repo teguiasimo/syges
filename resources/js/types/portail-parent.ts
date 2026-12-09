@@ -66,7 +66,9 @@ export interface AcademiquePortail {
     moyenne_generale: number;
     rang_general?: number | string | null;
     mention?: string | null;
-    lignes_matieres: Record<string, LigneMatierePortail> | LigneMatierePortail[];
+    lignes_matieres:
+        | Record<string, LigneMatierePortail>
+        | LigneMatierePortail[];
     appreciation_generale?: string;
     decision_finale?: string;
 }

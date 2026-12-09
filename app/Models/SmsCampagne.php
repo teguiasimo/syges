@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToEtablissement;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,14 +26,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $total_credits Nombre total de crédits consommés
  * @property string $statut 'en_attente', 'en_cours', 'termine', 'echec'
  * @property int|null $lance_par_user_id Utilisateur ayant déclenché la campagne
- *
  * @property-read Etablissement $etablissement
  * @property-read User|null $lanceur
- * @property-read \Illuminate\Database\Eloquent\Collection<int, HistoriqueSms> $historiques
+ * @property-read Collection<int, HistoriqueSms> $historiques
  */
 class SmsCampagne extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Table associée au modèle.
@@ -69,11 +69,8 @@ class SmsCampagne extends Model
         'total_credits' => 'integer',
     ];
 
-
     /**
      * Relation avec l'utilisateur ayant lancé la campagne.
-     *
-     * @return BelongsTo
      */
     public function lanceur(): BelongsTo
     {
@@ -82,8 +79,6 @@ class SmsCampagne extends Model
 
     /**
      * Relation avec les messages individuels générés par cette campagne.
-     *
-     * @return HasMany
      */
     public function historiques(): HasMany
     {

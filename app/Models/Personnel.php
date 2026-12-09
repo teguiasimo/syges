@@ -3,14 +3,18 @@
 namespace App\Models;
 
 use App\Concerns\BelongsToEtablissement;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 
 /**
  * Modèle représentant un Membre du Personnel / Fiche Administrative RH (Module 8 Gesco).
- * 
+ *
  * Centralise l'identité civile, contractuelle et pédagogique des employés de l'établissement
  * (corps enseignant, administratif, technique et d'appui).
  *
@@ -22,7 +26,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string $nom
  * @property string|null $prenom
  * @property string $sexe
- * @property \Illuminate\Support\Carbon|null $date_naissance
+ * @property Carbon|null $date_naissance
  * @property string|null $lieu_naissance
  * @property string $telephone
  * @property string|null $telephone_secondaire
@@ -31,7 +35,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $photo_url
  * @property string $fonction_principale
  * @property string $type_contrat
- * @property \Illuminate\Support\Carbon $date_embauche
+ * @property Carbon $date_embauche
  * @property string $statut
  * @property string|null $numero_cnps
  * @property string|null $diplome_plus_eleve
@@ -40,20 +44,18 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $specialite
  * @property float $volume_horaire_hebdo
  * @property float|null $taux_horaire_vacation
- * @property \Illuminate\Support\Carbon|null $deleted_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  */
 class Personnel extends Model
 {
-    use HasFactory, SoftDeletes, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory, SoftDeletes;
 
     /**
      * Actions automatiques au cycle de vie du modèle Personnel.
      * Garantit l'étanchéité multi-tenant en synchronisant automatiquement l'établissement
      * du compte utilisateur SYGES (`users`) rattaché à cet employé.
-     *
-     * @return void
      */
     protected static function booted(): void
     {
@@ -125,18 +127,14 @@ class Personnel extends Model
 
     /**
      * Accessor calculant le nom complet du membre du personnel.
-     *
-     * @return string
      */
     public function getNomCompletAttribute(): string
     {
-        return trim($this->nom . ' ' . ($this->prenom ?? ''));
+        return trim($this->nom.' '.($this->prenom ?? ''));
     }
 
     /**
      * Compte utilisateur lié dans la table `users` (authentification, permissions).
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function user(): BelongsTo
     {
@@ -145,8 +143,6 @@ class Personnel extends Model
 
     /**
      * Établissement / campus principal auquel est rattaché l'employé.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function etablissement(): BelongsTo
     {
@@ -155,8 +151,6 @@ class Personnel extends Model
 
     /**
      * Département pédagogique de rattachement (pour les enseignants).
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function departement(): BelongsTo
     {
@@ -168,8 +162,8 @@ class Personnel extends Model
      * Format officiel : {ANNEE_2_CHIFFRES}P{SIGLE_ETABLISSEMENT}{NUMERO_4_CHIFFRES} (ex: 26PLYCEXC0001).
      * Garantit l'étanchéité multi-tenant SaaS absolue, une lecture immédiate et l'unicité par établissement.
      *
-     * @param int|null $etablissementId Identifiant de l'établissement
-     * @param int|null $annee Année civile de référence (par défaut l'année en cours).
+     * @param  int|null  $etablissementId  Identifiant de l'établissement
+     * @param  int|null  $annee  Année civile de référence (par défaut l'année en cours).
      * @return string Le matricule généré (ex: 26PLYCEXC0001)
      */
     public static function generateMatricule(?int $etablissementId = null, ?int $annee = null): string
@@ -178,7 +172,7 @@ class Personnel extends Model
         $yearShort = substr((string) $year, -2);
 
         if ($etablissementId) {
-            $etab = \App\Models\Etablissement::find($etablissementId);
+            $etab = Etablissement::find($etablissementId);
             $code = $etab?->code ? strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $etab->code)) : "E{$etablissementId}";
             $prefix = "{$yearShort}P{$code}";
         } else {
@@ -200,25 +194,21 @@ class Personnel extends Model
             }
         }
 
-        return $prefix . str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
+        return $prefix.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
     }
 
     /**
      * Attributions de cours dispensés par cet enseignant.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
-    public function attributions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function attributions(): HasMany
     {
         return $this->hasMany(Attribution::class, 'personnel_id');
     }
 
     /**
      * Classes où cet enseignant intervient.
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
      */
-    public function classesEnseignees(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function classesEnseignees(): BelongsToMany
     {
         return $this->belongsToMany(Classe::class, 'attributions', 'personnel_id', 'classe_id')
             ->withPivot(['annee_scolaire_id', 'matiere_id', 'volume_horaire_reel', 'is_titulaire'])
@@ -227,13 +217,9 @@ class Personnel extends Model
 
     /**
      * Scope Eloquent pour filtrer les membres du personnel ayant un statut actif.
-     *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @return \Illuminate\Database\Eloquent\Builder
      */
-    public function scopeActif(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    public function scopeActif(Builder $query): Builder
     {
         return $query->whereIn('statut', ['Actif', 'actif']);
     }
 }
-

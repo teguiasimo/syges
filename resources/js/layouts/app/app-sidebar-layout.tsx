@@ -34,8 +34,8 @@ export default function AppSidebarLayout({
                 <div
                     className={
                         isNavigating
-                            ? 'flex flex-1 flex-col transition-opacity duration-200 opacity-70'
-                            : 'flex flex-1 flex-col transition-opacity duration-150 opacity-100'
+                            ? 'flex flex-1 flex-col opacity-70 transition-opacity duration-200'
+                            : 'flex flex-1 flex-col opacity-100 transition-opacity duration-150'
                     }
                 >
                     {children}

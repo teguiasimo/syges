@@ -18,9 +18,10 @@ let currentBrandTitle = defaultAppName;
  * @param {unknown} rawBranding Données `appBranding` partagées dans les props Inertia.
  */
 function syncRuntimeBranding(rawBranding: unknown): void {
-    const branding = (rawBranding && typeof rawBranding === 'object')
-        ? (rawBranding as Partial<AppBrandingPayload>)
-        : null;
+    const branding =
+        rawBranding && typeof rawBranding === 'object'
+            ? (rawBranding as Partial<AppBrandingPayload>)
+            : null;
 
     currentBrandTitle =
         branding?.use_custom_app_branding && branding.brand_name
@@ -38,7 +39,11 @@ function syncRuntimeBranding(rawBranding: unknown): void {
  * @param {unknown} token - Jeton CSRF extrait des props de page Inertia.
  */
 function syncCsrfMetaTag(token: unknown): void {
-    if (typeof document === 'undefined' || typeof token !== 'string' || !token) {
+    if (
+        typeof document === 'undefined' ||
+        typeof token !== 'string' ||
+        !token
+    ) {
         return;
     }
 
@@ -61,7 +66,9 @@ function registerInertiaCsrfGuards(): void {
     try {
         const rawPage = document.getElementById('app')?.dataset?.page;
         if (rawPage) {
-            const parsed = JSON.parse(rawPage) as { props?: { appBranding?: unknown } };
+            const parsed = JSON.parse(rawPage) as {
+                props?: { appBranding?: unknown };
+            };
             if (parsed?.props?.appBranding) {
                 syncRuntimeBranding(parsed.props.appBranding);
             }
@@ -104,7 +111,8 @@ function registerInertiaCsrfGuards(): void {
 registerInertiaCsrfGuards();
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${currentBrandTitle}` : currentBrandTitle),
+    title: (title) =>
+        title ? `${title} - ${currentBrandTitle}` : currentBrandTitle,
     layout: (name) => {
         switch (true) {
             case name === 'welcome':

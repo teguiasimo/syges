@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Migration pour le Module 11 : Gestion de la Caisse & Paiements (Finance & Comptabilité Scolaire).
- * 
+ *
  * Crée les tables nécessaires à la gestion financière conformément au cahier des charges Gesco V1.1 :
  * - types_frais : Référentiel des types de frais (Scolarité, APEE, Cantine, etc.)
  * - frais_scolaires : Grille tarifaire par niveau, série et tranche d'échéance
@@ -20,8 +20,6 @@ return new class extends Migration
 {
     /**
      * Exécute les migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -149,8 +147,6 @@ return new class extends Migration
 
     /**
      * Annule les migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

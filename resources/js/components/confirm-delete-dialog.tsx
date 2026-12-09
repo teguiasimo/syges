@@ -92,24 +92,24 @@ export function ConfirmDeleteDialog({
     const defaultConfirmLabel = isDestructive
         ? 'Supprimer définitivement'
         : isPrimary
-        ? 'Confirmer'
-        : 'Continuer';
+          ? 'Confirmer'
+          : 'Continuer';
 
     const effectiveConfirmLabel = confirmLabel || defaultConfirmLabel;
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-md p-0 sm:p-0 overflow-hidden border-border/80 shadow-2xl">
+            <DialogContent className="border-border/80 max-w-md overflow-hidden p-0 shadow-2xl sm:p-0">
                 {/* Bandeau d'en-tête avec icône d'alerte stylisée */}
-                <div className="p-6 pb-4 space-y-4">
+                <div className="space-y-4 p-6 pb-4">
                     <div className="flex items-start gap-4">
                         <div
-                            className={`size-11 rounded-full flex items-center justify-center shrink-0 shadow-xs ring-4 ${
+                            className={`flex size-11 shrink-0 items-center justify-center rounded-full shadow-xs ring-4 ${
                                 isDestructive
                                     ? 'bg-rose-100 text-rose-600 ring-rose-50'
                                     : isPrimary
-                                    ? 'bg-blue-100 text-blue-600 ring-blue-50'
-                                    : 'bg-amber-100 text-amber-600 ring-amber-50'
+                                      ? 'bg-blue-100 text-blue-600 ring-blue-50'
+                                      : 'bg-amber-100 text-amber-600 ring-amber-50'
                             }`}
                         >
                             {isDestructive ? (
@@ -121,12 +121,13 @@ export function ConfirmDeleteDialog({
                             )}
                         </div>
 
-                        <div className="space-y-1 pt-0.5 flex-1">
-                            <DialogTitle className="text-lg font-bold text-foreground">
+                        <div className="flex-1 space-y-1 pt-0.5">
+                            <DialogTitle className="text-foreground text-lg font-bold">
                                 {title}
                             </DialogTitle>
-                            <DialogDescription className="text-xs text-muted-foreground">
-                                Cette action requiert votre confirmation formelle.
+                            <DialogDescription className="text-muted-foreground text-xs">
+                                Cette action requiert votre confirmation
+                                formelle.
                             </DialogDescription>
                         </div>
                     </div>
@@ -134,15 +135,15 @@ export function ConfirmDeleteDialog({
                     {/* Bloc descriptif avec nom de l'élément mis en exergue */}
                     <div className="space-y-3 pt-1">
                         {promptText ? (
-                            <p className="text-sm text-foreground/90 leading-relaxed font-medium">
+                            <p className="text-foreground/90 text-sm leading-relaxed font-medium">
                                 {promptText}
                             </p>
                         ) : (
-                            <p className="text-sm text-foreground/90 leading-relaxed">
+                            <p className="text-foreground/90 text-sm leading-relaxed">
                                 Êtes-vous sûr de vouloir supprimer{' '}
                                 {itemType ? `${itemType} ` : ''}
                                 {itemName && (
-                                    <strong className="font-semibold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200/80 break-all">
+                                    <strong className="rounded border border-rose-200/80 bg-rose-50 px-1.5 py-0.5 font-semibold break-all text-rose-600">
                                         « {itemName} »
                                     </strong>
                                 )}{' '}
@@ -153,25 +154,26 @@ export function ConfirmDeleteDialog({
                         {/* Avertissement / Détail */}
                         {description && (
                             <div
-                                className={`rounded-lg p-3 text-xs flex items-start gap-2.5 border ${
+                                className={`flex items-start gap-2.5 rounded-lg border p-3 text-xs ${
                                     isDestructive
-                                        ? 'bg-rose-50/80 border-rose-200/90 text-rose-900'
+                                        ? 'border-rose-200/90 bg-rose-50/80 text-rose-900'
                                         : isPrimary
-                                        ? 'bg-blue-50/80 border-blue-200/90 text-blue-900'
-                                        : 'bg-amber-50/80 border-amber-200/90 text-amber-900'
+                                          ? 'border-blue-200/90 bg-blue-50/80 text-blue-900'
+                                          : 'border-amber-200/90 bg-amber-50/80 text-amber-900'
                                 }`}
                             >
                                 {isDestructive ? (
-                                    <AlertTriangle className="size-4 text-rose-600 shrink-0 mt-0.5" />
+                                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-rose-600" />
                                 ) : isPrimary ? (
-                                    <CheckCircle2 className="size-4 text-blue-600 shrink-0 mt-0.5" />
+                                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-blue-600" />
                                 ) : (
-                                    <AlertTriangle className="size-4 text-amber-600 shrink-0 mt-0.5" />
+                                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
                                 )}
                                 <div className="space-y-0.5">
                                     {isDestructive && (
                                         <p className="font-bold text-rose-700">
-                                            Attention : cette opération est irréversible.
+                                            Attention : cette opération est
+                                            irréversible.
                                         </p>
                                     )}
                                     <p className="leading-relaxed">
@@ -184,13 +186,13 @@ export function ConfirmDeleteDialog({
                 </div>
 
                 {/* Barre d'action inférieure avec boutons Annuler et Confirmer */}
-                <DialogFooter className="bg-muted/40 px-6 py-3.5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-border/60">
+                <DialogFooter className="bg-muted/40 border-border/60 flex flex-col-reverse gap-2 border-t px-6 py-3.5 sm:flex-row sm:justify-end">
                     <Button
                         type="button"
                         variant="outline"
                         onClick={() => onOpenChange(false)}
                         disabled={isLoading}
-                        className="cursor-pointer text-xs h-9"
+                        className="h-9 cursor-pointer text-xs"
                     >
                         {cancelLabel}
                     </Button>
@@ -199,12 +201,12 @@ export function ConfirmDeleteDialog({
                         type="button"
                         onClick={handleConfirm}
                         disabled={isLoading}
-                        className={`gap-2 cursor-pointer text-xs h-9 text-white shadow-sm font-semibold ${
+                        className={`h-9 cursor-pointer gap-2 text-xs font-semibold text-white shadow-sm ${
                             isDestructive
-                                ? 'bg-rose-600 hover:bg-rose-700 border-rose-700'
+                                ? 'border-rose-700 bg-rose-600 hover:bg-rose-700'
                                 : isPrimary
-                                ? 'bg-blue-600 hover:bg-blue-700 border-blue-700'
-                                : 'bg-amber-600 hover:bg-amber-700 border-amber-700'
+                                  ? 'border-blue-700 bg-blue-600 hover:bg-blue-700'
+                                  : 'border-amber-700 bg-amber-600 hover:bg-amber-700'
                         }`}
                     >
                         {isLoading ? (
@@ -214,9 +216,15 @@ export function ConfirmDeleteDialog({
                             </>
                         ) : (
                             <>
-                                {isDestructive && <Trash2 className="size-3.5" />}
-                                {isPrimary && <CheckCircle2 className="size-3.5" />}
-                                {isWarning && <AlertTriangle className="size-3.5" />}
+                                {isDestructive && (
+                                    <Trash2 className="size-3.5" />
+                                )}
+                                {isPrimary && (
+                                    <CheckCircle2 className="size-3.5" />
+                                )}
+                                {isWarning && (
+                                    <AlertTriangle className="size-3.5" />
+                                )}
                                 <span>{effectiveConfirmLabel}</span>
                             </>
                         )}

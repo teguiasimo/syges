@@ -94,6 +94,34 @@ class Eleve extends Model
     }
 
     /**
+     * Résout le matricule d'affichage prioritaire d'un élève :
+     * retourne le matricule national (MINESEC/MINEDUB) lorsqu'il est renseigné,
+     * sinon bascule automatiquement sur le matricule interne SYGES.
+     *
+     * @param  string|null  $matriculeNational  Matricule national optionnel.
+     * @param  string  $matriculeInterne  Matricule interne unique SYGES.
+     * @return string Matricule prioritaire nettoyé des espaces superflus.
+     */
+    public static function resolveEffectiveMatricule(?string $matriculeNational, string $matriculeInterne): string
+    {
+        $national = trim((string) ($matriculeNational ?? ''));
+
+        return $national !== '' ? $national : trim($matriculeInterne);
+    }
+
+    /**
+     * Retourne le matricule prioritaire de cet élève (national si renseigné, sinon interne).
+     *
+     * Réutilisable sur les cartes scolaires et tout document officiel (certificats, bulletins, états).
+     *
+     * @return string Matricule prioritaire à afficher.
+     */
+    public function getEffectiveMatricule(): string
+    {
+        return self::resolveEffectiveMatricule($this->matricule_national, (string) $this->matricule);
+    }
+
+    /**
      * Relation vers toutes les inscriptions scolaires de l'élève au fil des années.
      */
     public function inscriptions(): HasMany

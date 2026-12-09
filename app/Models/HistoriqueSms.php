@@ -24,14 +24,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $statut_distribution 'en_attente', 'envoye', 'echec'
  * @property int $credits_consommes Nombre de segments / crédits SMS déduits
  * @property string|null $reponse_fournisseur Réponse brute ou identifiant de message de l'opérateur
- *
  * @property-read Etablissement $etablissement
  * @property-read SmsCampagne|null $campagne
  * @property-read Inscription|null $inscription
  */
 class HistoriqueSms extends Model
 {
-    use HasFactory, BelongsToEtablissement;
+    use BelongsToEtablissement, HasFactory;
 
     /**
      * Table associée au modèle.
@@ -67,11 +66,8 @@ class HistoriqueSms extends Model
         'credits_consommes' => 'integer',
     ];
 
-
     /**
      * Relation avec la campagne de masse éventuelle.
-     *
-     * @return BelongsTo
      */
     public function campagne(): BelongsTo
     {
@@ -80,8 +76,6 @@ class HistoriqueSms extends Model
 
     /**
      * Relation avec l'inscription de l'élève concerné.
-     *
-     * @return BelongsTo
      */
     public function inscription(): BelongsTo
     {

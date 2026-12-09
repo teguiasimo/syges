@@ -2,7 +2,6 @@
  * Types TypeScript pour le Conseil de Discipline & Heures de Consigne (Phase 5).
  */
 
-
 export type StatutSession = 'planifie' | 'en_cours' | 'tenu' | 'annule';
 export type DecisionConseil =
     | 'en_attente'
@@ -13,7 +12,11 @@ export type DecisionConseil =
     | 'exclusion_temporaire'
     | 'exclusion_definitive';
 
-export type StatutConsigne = 'programmee' | 'effectuee' | 'non_effectuee' | 'reportee';
+export type StatutConsigne =
+    | 'programmee'
+    | 'effectuee'
+    | 'non_effectuee'
+    | 'reportee';
 
 export interface DossierConseilDisciplineItem {
     id: number;

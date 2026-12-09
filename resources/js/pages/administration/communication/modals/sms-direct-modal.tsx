@@ -32,15 +32,17 @@ export default function SmsDirectModal({
     onOpenChange,
     etablissementId,
 }: SmsDirectModalProps) {
-    const { data, setData, post, processing, reset, errors, transform } = useForm({
-        etablissement_id: etablissementId,
-        telephone: '',
-        destinataire_nom: '',
-        message: '',
-    });
+    const { data, setData, post, processing, reset, errors, transform } =
+        useForm({
+            etablissement_id: etablissementId,
+            telephone: '',
+            destinataire_nom: '',
+            message: '',
+        });
 
     const charCount = data.message.length;
-    const estimatedSegments = charCount === 0 ? 1 : charCount <= 160 ? 1 : Math.ceil(charCount / 153);
+    const estimatedSegments =
+        charCount === 0 ? 1 : charCount <= 160 ? 1 : Math.ceil(charCount / 153);
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -60,9 +62,15 @@ export default function SmsDirectModal({
                 onOpenChange(false);
             },
             onError: (err) => {
-                toast.error(err.telephone || err.message || err.solde || 'Erreur lors de l’envoi du SMS.', {
-                    position: 'top-right',
-                });
+                toast.error(
+                    err.telephone ||
+                        err.message ||
+                        err.solde ||
+                        'Erreur lors de l’envoi du SMS.',
+                    {
+                        position: 'top-right',
+                    },
+                );
             },
         });
     };
@@ -71,50 +79,70 @@ export default function SmsDirectModal({
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent className="sm:max-w-md">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-bold text-slate-800">
-                        <MessageSquare className="w-5 h-5 text-teal-600 shrink-0" />
+                    <DialogTitle className="flex items-center gap-2 text-base font-bold text-slate-800 sm:text-lg">
+                        <MessageSquare className="h-5 w-5 shrink-0 text-teal-600" />
                         <span>Envoyer un SMS Direct</span>
                     </DialogTitle>
                     <DialogDescription className="text-xs sm:text-sm">
-                        Message unitaire avec normalisation internationale automatique (+237...).
+                        Message unitaire avec normalisation internationale
+                        automatique (+237...).
                     </DialogDescription>
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="space-y-3.5 py-2">
                     <div className="space-y-1">
-                        <Label htmlFor="telephone" className="text-xs font-semibold">
-                            Numéro de téléphone destinataire <span className="text-rose-500">*</span>
+                        <Label
+                            htmlFor="telephone"
+                            className="text-xs font-semibold"
+                        >
+                            Numéro de téléphone destinataire{' '}
+                            <span className="text-rose-500">*</span>
                         </Label>
                         <Input
                             id="telephone"
                             placeholder="Ex: 699112233 ou +237699112233"
                             value={data.telephone}
-                            onChange={(e) => setData('telephone', e.target.value)}
-                            className="text-xs h-9"
+                            onChange={(e) =>
+                                setData('telephone', e.target.value)
+                            }
+                            className="h-9 text-xs"
                             required
                         />
-                        {errors.telephone && <p className="text-xs text-rose-500">{errors.telephone}</p>}
+                        {errors.telephone && (
+                            <p className="text-xs text-rose-500">
+                                {errors.telephone}
+                            </p>
+                        )}
                     </div>
 
                     <div className="space-y-1">
-                        <Label htmlFor="destinataire_nom" className="text-xs font-semibold">
+                        <Label
+                            htmlFor="destinataire_nom"
+                            className="text-xs font-semibold"
+                        >
                             Nom du destinataire (Optionnel)
                         </Label>
                         <Input
                             id="destinataire_nom"
                             placeholder="Ex: M. Jean Talla (Parent d'élève)"
                             value={data.destinataire_nom}
-                            onChange={(e) => setData('destinataire_nom', e.target.value)}
-                            className="text-xs h-9"
+                            onChange={(e) =>
+                                setData('destinataire_nom', e.target.value)
+                            }
+                            className="h-9 text-xs"
                         />
                     </div>
 
                     <div className="space-y-1">
                         <div className="flex items-center justify-between">
-                            <Label htmlFor="message" className="text-xs font-semibold">
-                                Contenu du message <span className="text-rose-500">*</span>
+                            <Label
+                                htmlFor="message"
+                                className="text-xs font-semibold"
+                            >
+                                Contenu du message{' '}
+                                <span className="text-rose-500">*</span>
                             </Label>
-                            <span className="text-[11px] font-mono text-slate-500">
+                            <span className="font-mono text-[11px] text-slate-500">
                                 {charCount} car. ({estimatedSegments} segment)
                             </span>
                         </div>
@@ -126,10 +154,14 @@ export default function SmsDirectModal({
                             onChange={(e) => setData('message', e.target.value)}
                             required
                         />
-                        {errors.message && <p className="text-xs text-rose-500">{errors.message}</p>}
+                        {errors.message && (
+                            <p className="text-xs text-rose-500">
+                                {errors.message}
+                            </p>
+                        )}
                     </div>
 
-                    <DialogFooter className="flex-col sm:flex-row gap-2 pt-2">
+                    <DialogFooter className="flex-col gap-2 pt-2 sm:flex-row">
                         <Button
                             type="button"
                             variant="outline"
@@ -144,7 +176,7 @@ export default function SmsDirectModal({
                         </Button>
                         <Button
                             type="submit"
-                            className="bg-teal-600 hover:bg-teal-700 text-white font-semibold w-full sm:w-auto"
+                            className="w-full bg-teal-600 font-semibold text-white hover:bg-teal-700 sm:w-auto"
                             disabled={processing}
                         >
                             {processing ? 'Envoi...' : 'Expédier le SMS'}

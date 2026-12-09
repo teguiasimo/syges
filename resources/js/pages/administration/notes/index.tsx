@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { EleveAvatar } from '@/components/eleves/eleve-avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -44,7 +45,14 @@ import type {
  * Propriétés transmises par Inertia à la page de saisie des notes.
  */
 interface NotesPageProps {
-    annees: Array<{ id: number; nom: string; code?: string; session?: string; is_active?: boolean; is_current?: boolean }>;
+    annees: Array<{
+        id: number;
+        nom: string;
+        code?: string;
+        session?: string;
+        is_active?: boolean;
+        is_current?: boolean;
+    }>;
     anneeActiveId: number;
     periodes: Array<{
         id: number;
@@ -85,11 +93,13 @@ export default function NotesIndex({
     filters,
 }: NotesPageProps) {
     const { t } = useTranslation();
-    const { flash } = usePage<{ flash?: { success?: string; error?: string } }>().props;
+    const { flash } = usePage<{
+        flash?: { success?: string; error?: string };
+    }>().props;
 
     // États des filtres de sélection
     const [selectedAnnee, setSelectedAnnee] = useState<string>(
-        String(filters.annee_id || anneeActiveId || (annees[0]?.id ?? ''))
+        String(filters.annee_id || anneeActiveId || (annees[0]?.id ?? '')),
     );
 
     // Année scolaire activement sélectionnée (pour affichage concis dans le déclencheur Select)
@@ -98,19 +108,21 @@ export default function NotesIndex({
     }, [annees, selectedAnnee]);
 
     const [selectedClasse, setSelectedClasse] = useState<string>(
-        String(filters.classe_id || '')
+        String(filters.classe_id || ''),
     );
     const [selectedAttribution, setSelectedAttribution] = useState<string>(
-        String(filters.attribution_id || '')
+        String(filters.attribution_id || ''),
     );
     const [selectedEvaluation, setSelectedEvaluation] = useState<string>(
-        String(filters.evaluation_id || '')
+        String(filters.evaluation_id || ''),
     );
 
     // Données de la grille de notes
     const [grille, setGrille] = useState<NoteLigneGrille[]>([]);
     const [competenceSession, setCompetenceSession] = useState<string>('');
     const [isLocked, setIsLocked] = useState<boolean>(false);
+    const [absenceNonJustifieeZero, setAbsenceNonJustifieeZero] =
+        useState<boolean>(false);
     const [isLoadingGrille, setIsLoadingGrille] = useState<boolean>(false);
     const [isSaving, setIsSaving] = useState<boolean>(false);
     const [showApcSessionBar, setShowApcSessionBar] = useState<boolean>(false);
@@ -140,18 +152,23 @@ export default function NotesIndex({
     // Filtrer les attributions selon la classe sélectionnée
     const attributionsDeLaClasse = useMemo(() => {
         if (!selectedClasse) return [];
-        return attributions.filter((a) => String(a.classe_id) === selectedClasse);
+        return attributions.filter(
+            (a) => String(a.classe_id) === selectedClasse,
+        );
     }, [attributions, selectedClasse]);
 
     // Options de cours et matières formatées pour le composant SearchableSelect avec recherche
     const matiereOptions = useMemo<SearchableOption[]>(() => {
         return attributionsDeLaClasse.map((attr) => {
             const nomMatiere = attr.matiere?.nom ?? '-';
-            const codeMatiere = attr.matiere?.code ? `[${attr.matiere.code}] ` : '';
+            const codeMatiere = attr.matiere?.code
+                ? `[${attr.matiere.code}] `
+                : '';
             const enseignant = attr.personnel?.nom_complet;
-            const displayText = isGestionnaire && enseignant
-                ? `${nomMatiere} (${enseignant})`
-                : nomMatiere;
+            const displayText =
+                isGestionnaire && enseignant
+                    ? `${nomMatiere} (${enseignant})`
+                    : nomMatiere;
 
             return {
                 value: String(attr.id),
@@ -166,11 +183,6 @@ export default function NotesIndex({
         });
     }, [attributionsDeLaClasse, isGestionnaire]);
 
-    // Liste plate de toutes les évaluations disponibles
-    const _toutesLesEvaluations = useMemo(() => {
-        return periodes.flatMap((p) => p.evaluations);
-    }, [periodes]);
-
     // Charger la grille lorsque le triplet Attribution + Évaluation est sélectionné
     useEffect(() => {
         if (selectedAttribution && selectedEvaluation) {
@@ -181,7 +193,7 @@ export default function NotesIndex({
                     headers: {
                         Accept: 'application/json',
                     },
-                }
+                },
             )
                 .then((res) => {
                     if (!res.ok) throw new Error('Erreur de chargement');
@@ -191,8 +203,13 @@ export default function NotesIndex({
                     const loadedGrille = data.grille || [];
                     setGrille(loadedGrille);
                     setIsLocked(Boolean(data.is_locked));
+                    setAbsenceNonJustifieeZero(
+                        Boolean(data.absence_non_justifiee_zero),
+                    );
                     // Pré-remplir la compétence générale de session si déjà saisie
-                    const firstComp = loadedGrille.find((g: any) => g.competence_evaluee)?.competence_evaluee || '';
+                    const firstComp =
+                        loadedGrille.find((g: any) => g.competence_evaluee)
+                            ?.competence_evaluee || '';
                     setCompetenceSession(firstComp);
                 })
                 .catch((err) => {
@@ -207,6 +224,7 @@ export default function NotesIndex({
         } else {
             setGrille([]);
             setIsLocked(false);
+            setAbsenceNonJustifieeZero(false);
             setCompetenceSession('');
         }
     }, [selectedAttribution, selectedEvaluation]);
@@ -217,7 +235,7 @@ export default function NotesIndex({
     const updateLigne = (
         inscriptionId: number,
         field: keyof NoteLigneGrille,
-        value: any
+        value: any,
     ) => {
         setGrille((prev) =>
             prev.map((row) => {
@@ -245,7 +263,7 @@ export default function NotesIndex({
                 }
 
                 return updated;
-            })
+            }),
         );
     };
 
@@ -277,12 +295,12 @@ export default function NotesIndex({
                 },
                 onError: () => {
                     setIsSaving(false);
-                    toast.error('Erreur lors de l\'enregistrement des notes.', {
+                    toast.error("Erreur lors de l'enregistrement des notes.", {
                         id: 'notes-action-toast',
                         position: 'top-right',
                     });
                 },
-            }
+            },
         );
     };
 
@@ -309,7 +327,7 @@ export default function NotesIndex({
                         position: 'top-right',
                     });
                 },
-            }
+            },
         );
     };
 
@@ -331,23 +349,37 @@ export default function NotesIndex({
                     setIsLocked(false);
                 },
                 onError: () => {
-                    toast.error('Erreur lors du déverrouillage de la session.', {
-                        id: 'notes-action-toast',
-                        position: 'top-right',
-                    });
+                    toast.error(
+                        'Erreur lors du déverrouillage de la session.',
+                        {
+                            id: 'notes-action-toast',
+                            position: 'top-right',
+                        },
+                    );
                 },
-            }
+            },
         );
     };
 
-    // Statistiques rapides de la saisie
+    // Statistiques rapides de la saisie (inclut 0/20 pour les ANJ si l'option établissement est active)
     const totalEleves = grille.length;
     const notesValides = grille
-        .filter((g) => g.statut_presence === 'present' && g.valeur_note !== null)
-        .map((g) => Number(g.valeur_note));
+        .filter(
+            (g) =>
+                (g.statut_presence === 'present' && g.valeur_note !== null) ||
+                (absenceNonJustifieeZero &&
+                    g.statut_presence === 'absent_non_justifie'),
+        )
+        .map((g) =>
+            g.statut_presence === 'present' && g.valeur_note !== null
+                ? Number(g.valeur_note)
+                : 0,
+        );
     const moyenneProvisoire =
         notesValides.length > 0
-            ? (notesValides.reduce((a, b) => a + b, 0) / notesValides.length).toFixed(2)
+            ? (
+                  notesValides.reduce((a, b) => a + b, 0) / notesValides.length
+              ).toFixed(2)
             : '-';
 
     /**
@@ -359,7 +391,7 @@ export default function NotesIndex({
                 accessorKey: 'matricule',
                 header: t('notes.col_matricule'),
                 cell: ({ row }) => (
-                    <span className="font-mono text-xs font-semibold text-muted-foreground">
+                    <span className="text-muted-foreground font-mono text-xs font-semibold">
                         {row.original.matricule}
                     </span>
                 ),
@@ -368,11 +400,22 @@ export default function NotesIndex({
                 accessorKey: 'nom_complet',
                 header: t('notes.col_eleve'),
                 cell: ({ row }) => (
-                    <div className="flex items-center gap-2">
-                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
-                            {row.original.nom_complet.charAt(0).toUpperCase()}
+                    <div className="flex items-center gap-2.5">
+                        {/* Photo d'identité de l'élève dans la grille de saisie avec repli sur initiale */}
+                        <div className="bg-primary/10 border-primary/20 text-primary flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border text-xs font-bold">
+                            <EleveAvatar
+                                photoUrl={row.original.photo_url}
+                                alt={row.original.nom_complet}
+                                fallback={
+                                    <span>
+                                        {row.original.nom_complet
+                                            .charAt(0)
+                                            .toUpperCase()}
+                                    </span>
+                                }
+                            />
                         </div>
-                        <span className="font-medium text-foreground">
+                        <span className="text-foreground font-medium">
                             {row.original.nom_complet}
                         </span>
                     </div>
@@ -388,7 +431,11 @@ export default function NotesIndex({
                             disabled={isLocked}
                             value={item.statut_presence}
                             onValueChange={(val: StatutPresence) =>
-                                updateLigne(item.inscription_id, 'statut_presence', val)
+                                updateLigne(
+                                    item.inscription_id,
+                                    'statut_presence',
+                                    val,
+                                )
                             }
                         >
                             <SelectTrigger className="h-8 w-32 text-xs">
@@ -396,16 +443,26 @@ export default function NotesIndex({
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="present">
-                                    <span className="text-emerald-600 font-medium">Présent</span>
+                                    <span className="font-medium text-emerald-600">
+                                        Présent
+                                    </span>
                                 </SelectItem>
                                 <SelectItem value="absent_justifie">
-                                    <span className="text-amber-600 font-medium">Abs. Justifié</span>
+                                    <span className="font-medium text-amber-600">
+                                        Abs. Justifié
+                                    </span>
                                 </SelectItem>
                                 <SelectItem value="absent_non_justifie">
-                                    <span className="text-rose-600 font-medium">Abs. Non Just.</span>
+                                    <span className="font-medium text-rose-600">
+                                        {absenceNonJustifieeZero
+                                            ? 'Abs. Non Just. (0)'
+                                            : 'Abs. Non Just.'}
+                                    </span>
                                 </SelectItem>
                                 <SelectItem value="non_evalue">
-                                    <span className="text-muted-foreground">Non Évalué</span>
+                                    <span className="text-muted-foreground">
+                                        Non Évalué
+                                    </span>
                                 </SelectItem>
                             </SelectContent>
                         </Select>
@@ -426,30 +483,53 @@ export default function NotesIndex({
                                 ref={(el) => {
                                     inputsRef.current[item.inscription_id] = el;
                                 }}
-                                disabled={isLocked || item.statut_presence !== 'present'}
+                                disabled={
+                                    isLocked ||
+                                    item.statut_presence !== 'present'
+                                }
                                 type="number"
                                 min="0"
                                 max="20"
                                 step="0.25"
-                                placeholder="-- / 20"
-                                className="h-8 w-24 text-center font-bold text-sm"
+                                placeholder={
+                                    absenceNonJustifieeZero &&
+                                    item.statut_presence ===
+                                        'absent_non_justifie'
+                                        ? '0,00 (ANJ)'
+                                        : '-- / 20'
+                                }
+                                className="h-8 w-24 text-center text-sm font-bold"
                                 value={item.valeur_note ?? ''}
                                 onChange={(e) => {
-                                    const val = e.target.value === '' ? null : parseFloat(e.target.value);
-                                    updateLigne(item.inscription_id, 'valeur_note', val);
+                                    const val =
+                                        e.target.value === ''
+                                            ? null
+                                            : parseFloat(e.target.value);
+                                    updateLigne(
+                                        item.inscription_id,
+                                        'valeur_note',
+                                        val,
+                                    );
                                 }}
                                 onKeyDown={(e) => {
-                                    if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                                    if (
+                                        e.key === 'Enter' ||
+                                        e.key === 'ArrowDown'
+                                    ) {
                                         e.preventDefault();
                                         const nextRow = rows[rowIndex + 1];
                                         if (nextRow) {
-                                            inputsRef.current[nextRow.original.inscription_id]?.focus();
+                                            inputsRef.current[
+                                                nextRow.original.inscription_id
+                                            ]?.focus();
                                         }
                                     } else if (e.key === 'ArrowUp') {
                                         e.preventDefault();
                                         const prevRow = rows[rowIndex - 1];
                                         if (prevRow) {
-                                            inputsRef.current[prevRow.original.inscription_id]?.focus();
+                                            inputsRef.current[
+                                                prevRow.original.inscription_id
+                                            ]?.focus();
                                         }
                                     }
                                 }}
@@ -463,7 +543,12 @@ export default function NotesIndex({
                 header: t('notes.col_cote'),
                 cell: ({ row }) => {
                     const cote = row.original.cote;
-                    if (!cote) return <span className="text-muted-foreground text-xs">-</span>;
+                    if (!cote)
+                        return (
+                            <span className="text-muted-foreground text-xs">
+                                -
+                            </span>
+                        );
 
                     const styles: Record<CoteAPC, string> = {
                         CTBA: 'bg-emerald-100 text-emerald-800 border-emerald-300',
@@ -473,7 +558,10 @@ export default function NotesIndex({
                     };
 
                     return (
-                        <Badge variant="outline" className={`font-bold text-xs ${styles[cote]}`}>
+                        <Badge
+                            variant="outline"
+                            className={`text-xs font-bold ${styles[cote]}`}
+                        >
                             {cote}
                         </Badge>
                     );
@@ -490,10 +578,14 @@ export default function NotesIndex({
                                 disabled={isLocked}
                                 type="text"
                                 placeholder="Appréciation..."
-                                className="h-8 text-xs min-w-40"
+                                className="h-8 min-w-40 text-xs"
                                 value={item.appreciation}
                                 onChange={(e) =>
-                                    updateLigne(item.inscription_id, 'appreciation', e.target.value)
+                                    updateLigne(
+                                        item.inscription_id,
+                                        'appreciation',
+                                        e.target.value,
+                                    )
                                 }
                             />
                         </div>
@@ -510,44 +602,54 @@ export default function NotesIndex({
                             disabled={isLocked}
                             type="text"
                             placeholder="Compétence spécifique APC..."
-                            className="h-8 text-xs min-w-50"
+                            className="h-8 min-w-50 text-xs"
                             value={item.competence_evaluee}
                             onChange={(e) =>
-                                updateLigne(item.inscription_id, 'competence_evaluee', e.target.value)
+                                updateLigne(
+                                    item.inscription_id,
+                                    'competence_evaluee',
+                                    e.target.value,
+                                )
                             }
                         />
                     );
                 },
             },
         ];
-    }, [isLocked, t]);
+    }, [isLocked, absenceNonJustifieeZero, t]);
 
     return (
         <>
             <Head title={t('notes.title')} />
 
             {/* Conteneur principal responsive sans débordement horizontal */}
-            <div className="flex flex-1 flex-col gap-5 p-4 sm:p-6 lg:p-8 min-w-0 w-full">
+            <div className="flex w-full min-w-0 flex-1 flex-col gap-5 p-4 sm:p-6 lg:p-8">
                 {/* En-tête de page adaptatif */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+                            <h1 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
                                 {t('notes.title')}
                             </h1>
                             {isLocked ? (
-                                <Badge variant="destructive" className="flex items-center gap-1 shrink-0">
+                                <Badge
+                                    variant="destructive"
+                                    className="flex shrink-0 items-center gap-1"
+                                >
                                     <Lock className="h-3 w-3" />
                                     {t('notes.locked_badge')}
                                 </Badge>
                             ) : (
-                                <Badge variant="secondary" className="flex items-center gap-1 shrink-0 bg-emerald-100 text-emerald-800">
+                                <Badge
+                                    variant="secondary"
+                                    className="flex shrink-0 items-center gap-1 bg-emerald-100 text-emerald-800"
+                                >
                                     <CheckCircle2 className="h-3 w-3" />
                                     {t('notes.open_badge')}
                                 </Badge>
                             )}
                         </div>
-                        <p className="text-sm text-muted-foreground mt-0.5">
+                        <p className="text-muted-foreground mt-0.5 text-sm">
                             {t('notes.subtitle')}
                         </p>
                     </div>
@@ -603,10 +705,12 @@ export default function NotesIndex({
                                             size="sm"
                                             onClick={handleSaveGrille}
                                             disabled={isSaving}
-                                            className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
+                                            className="gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700"
                                         >
                                             <Save className="h-4 w-4" />
-                                            {isSaving ? 'Enregistrement...' : t('notes.btn_save')}
+                                            {isSaving
+                                                ? 'Enregistrement...'
+                                                : t('notes.btn_save')}
                                         </Button>
                                     </>
                                 )}
@@ -618,10 +722,10 @@ export default function NotesIndex({
                 {/* Barre des Filtres Sélecteurs (1 col mobile, 2 cols tablette/sidebar ouverte, 4 cols grand écran) */}
                 <Card className="border-border/60 shadow-sm">
                     <CardContent className="p-3.5 sm:p-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                             {/* Année Scolaire */}
                             <div className="min-w-0">
-                                <label className="text-xs font-semibold text-muted-foreground mb-1 block">
+                                <label className="text-muted-foreground mb-1 block text-xs font-semibold">
                                     {t('notes.select_annee')}
                                 </label>
                                 <Select
@@ -632,32 +736,50 @@ export default function NotesIndex({
                                         setSelectedAttribution('');
                                     }}
                                 >
-                                    <SelectTrigger className="h-9 w-full min-w-0 overflow-hidden [&>span]:truncate [&>span]:block">
-                                        <div className="flex items-center gap-2 truncate min-w-0 flex-1">
-                                            {(selectedAnneeObj?.is_active || selectedAnneeObj?.is_current) && (
-                                                <span className="relative flex h-2 w-2 shrink-0" title="Année scolaire active">
-                                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500 shadow-xs shadow-emerald-500/50"></span>
+                                    <SelectTrigger className="h-9 w-full min-w-0 overflow-hidden [&>span]:block [&>span]:truncate">
+                                        <div className="flex min-w-0 flex-1 items-center gap-2 truncate">
+                                            {(selectedAnneeObj?.is_active ||
+                                                selectedAnneeObj?.is_current) && (
+                                                <span
+                                                    className="relative flex h-2 w-2 shrink-0"
+                                                    title="Année scolaire active"
+                                                >
+                                                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                                                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500 shadow-xs shadow-emerald-500/50"></span>
                                                 </span>
                                             )}
                                             <SelectValue placeholder="Choisir une année">
                                                 {selectedAnneeObj
-                                                    ? formatAnneeLabel(selectedAnneeObj.nom, selectedAnneeObj.code, selectedAnneeObj.session)
+                                                    ? formatAnneeLabel(
+                                                          selectedAnneeObj.nom,
+                                                          selectedAnneeObj.code,
+                                                          selectedAnneeObj.session,
+                                                      )
                                                     : undefined}
                                             </SelectValue>
                                         </div>
                                     </SelectTrigger>
                                     <SelectContent>
                                         {annees.map((a) => (
-                                            <SelectItem key={a.id} value={String(a.id)}>
+                                            <SelectItem
+                                                key={a.id}
+                                                value={String(a.id)}
+                                            >
                                                 <div className="flex items-center gap-2">
-                                                    {(a.is_active || a.is_current) && (
+                                                    {(a.is_active ||
+                                                        a.is_current) && (
                                                         <span className="relative flex h-2 w-2 shrink-0">
-                                                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                                                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                                                            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
                                                         </span>
                                                     )}
-                                                    <span>{formatAnneeLabel(a.nom, a.code, a.session)}</span>
+                                                    <span>
+                                                        {formatAnneeLabel(
+                                                            a.nom,
+                                                            a.code,
+                                                            a.session,
+                                                        )}
+                                                    </span>
                                                 </div>
                                             </SelectItem>
                                         ))}
@@ -667,7 +789,7 @@ export default function NotesIndex({
 
                             {/* Classe */}
                             <div className="min-w-0">
-                                <label className="text-xs font-semibold text-muted-foreground mb-1 block">
+                                <label className="text-muted-foreground mb-1 block text-xs font-semibold">
                                     {t('notes.select_classe')}
                                 </label>
                                 <SearchableSelect
@@ -689,20 +811,24 @@ export default function NotesIndex({
 
                             {/* Matière / Cours Attribué */}
                             <div className="min-w-0">
-                                <label className="text-xs font-semibold text-muted-foreground mb-1 block">
+                                <label className="text-muted-foreground mb-1 block text-xs font-semibold">
                                     {t('notes.select_matiere')}
                                 </label>
                                 <SearchableSelect
-                                    disabled={!selectedClasse || attributionsDeLaClasse.length === 0}
+                                    disabled={
+                                        !selectedClasse ||
+                                        attributionsDeLaClasse.length === 0
+                                    }
                                     value={selectedAttribution}
                                     onValueChange={setSelectedAttribution}
                                     options={matiereOptions}
                                     placeholder={
                                         !selectedClasse
                                             ? 'Choisir une classe'
-                                            : attributionsDeLaClasse.length === 0
-                                            ? 'Aucun cours disponible'
-                                            : 'Choisir une matière'
+                                            : attributionsDeLaClasse.length ===
+                                                0
+                                              ? 'Aucun cours disponible'
+                                              : 'Choisir une matière'
                                     }
                                     searchPlaceholder="Rechercher une matière ou cours..."
                                     emptyMessage="Aucune matière ne correspond à"
@@ -712,24 +838,28 @@ export default function NotesIndex({
 
                             {/* Évaluation / Séquence */}
                             <div className="min-w-0">
-                                <label className="text-xs font-semibold text-muted-foreground mb-1 block">
+                                <label className="text-muted-foreground mb-1 block text-xs font-semibold">
                                     {t('notes.select_periode')}
                                 </label>
                                 <Select
                                     value={selectedEvaluation}
                                     onValueChange={setSelectedEvaluation}
                                 >
-                                    <SelectTrigger className="h-9 w-full min-w-0 overflow-hidden [&>span]:truncate [&>span]:block">
+                                    <SelectTrigger className="h-9 w-full min-w-0 overflow-hidden [&>span]:block [&>span]:truncate">
                                         <SelectValue placeholder="Choisir une évaluation" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {periodes.map((p) => (
                                             <React.Fragment key={p.id}>
-                                                <div className="px-2 py-1 text-xs font-bold text-muted-foreground bg-muted/40">
+                                                <div className="text-muted-foreground bg-muted/40 px-2 py-1 text-xs font-bold">
                                                     {p.nom}
                                                 </div>
                                                 {p.evaluations.map((ev) => (
-                                                    <SelectItem key={ev.id} value={String(ev.id)} className="truncate">
+                                                    <SelectItem
+                                                        key={ev.id}
+                                                        value={String(ev.id)}
+                                                        className="truncate"
+                                                    >
                                                         {ev.nom} ({ev.code})
                                                     </SelectItem>
                                                 ))}
@@ -744,27 +874,33 @@ export default function NotesIndex({
 
                 {/* Synthèse provisoire de la saisie (grille responsive dès 320px) */}
                 {grille.length > 0 && (
-                    <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
                         <Card className="border-border/60">
-                            <CardContent className="p-3 flex items-center gap-3">
-                                <div className="p-2 shrink-0 rounded-lg bg-blue-50 text-blue-600">
+                            <CardContent className="flex items-center gap-3 p-3">
+                                <div className="shrink-0 rounded-lg bg-blue-50 p-2 text-blue-600">
                                     <Users className="h-5 w-5" />
                                 </div>
                                 <div className="min-w-0">
-                                    <div className="text-xs text-muted-foreground font-medium truncate">Effectif classe</div>
-                                    <div className="text-lg font-bold text-foreground tabular-nums">{totalEleves}</div>
+                                    <div className="text-muted-foreground truncate text-xs font-medium">
+                                        Effectif classe
+                                    </div>
+                                    <div className="text-foreground text-lg font-bold tabular-nums">
+                                        {totalEleves}
+                                    </div>
                                 </div>
                             </CardContent>
                         </Card>
 
                         <Card className="border-border/60">
-                            <CardContent className="p-3 flex items-center gap-3">
-                                <div className="p-2 shrink-0 rounded-lg bg-emerald-50 text-emerald-600">
+                            <CardContent className="flex items-center gap-3 p-3">
+                                <div className="shrink-0 rounded-lg bg-emerald-50 p-2 text-emerald-600">
                                     <CheckCircle2 className="h-5 w-5" />
                                 </div>
                                 <div className="min-w-0">
-                                    <div className="text-xs text-muted-foreground font-medium truncate">{t('notes.graded_count')}</div>
-                                    <div className="text-lg font-bold text-foreground tabular-nums">
+                                    <div className="text-muted-foreground truncate text-xs font-medium">
+                                        {t('notes.graded_count')}
+                                    </div>
+                                    <div className="text-foreground text-lg font-bold tabular-nums">
                                         {notesValides.length} / {totalEleves}
                                     </div>
                                 </div>
@@ -772,32 +908,38 @@ export default function NotesIndex({
                         </Card>
 
                         <Card className="border-border/60">
-                            <CardContent className="p-3 flex items-center gap-3">
-                                <div className="p-2 shrink-0 rounded-lg bg-teal-50 text-teal-600">
+                            <CardContent className="flex items-center gap-3 p-3">
+                                <div className="shrink-0 rounded-lg bg-teal-50 p-2 text-teal-600">
                                     <Calculator className="h-5 w-5" />
                                 </div>
                                 <div className="min-w-0">
-                                    <div className="text-xs text-muted-foreground font-medium truncate">{t('notes.class_average_preview')}</div>
-                                    <div className="text-lg font-bold text-foreground tabular-nums">{moyenneProvisoire} / 20</div>
+                                    <div className="text-muted-foreground truncate text-xs font-medium">
+                                        {t('notes.class_average_preview')}
+                                    </div>
+                                    <div className="text-foreground text-lg font-bold tabular-nums">
+                                        {moyenneProvisoire} / 20
+                                    </div>
                                 </div>
                             </CardContent>
                         </Card>
 
                         <Card className="border-border/60">
-                            <CardContent className="p-3 flex items-center gap-3">
-                                <div className="p-2 shrink-0 rounded-lg bg-rose-50 text-rose-600">
+                            <CardContent className="flex items-center gap-3 p-3">
+                                <div className="shrink-0 rounded-lg bg-rose-50 p-2 text-rose-600">
                                     <Award className="h-5 w-5" />
                                 </div>
                                 <div className="min-w-0">
-                                    <div className="text-xs text-muted-foreground font-medium truncate">Cote APC dominante</div>
-                                    <div className="text-lg font-bold text-foreground">
+                                    <div className="text-muted-foreground truncate text-xs font-medium">
+                                        Cote APC dominante
+                                    </div>
+                                    <div className="text-foreground text-lg font-bold">
                                         {Number(moyenneProvisoire) >= 16
                                             ? 'CTBA'
                                             : Number(moyenneProvisoire) >= 14
-                                            ? 'CBA'
-                                            : Number(moyenneProvisoire) >= 10
-                                            ? 'CMA'
-                                            : 'CNA'}
+                                              ? 'CBA'
+                                              : Number(moyenneProvisoire) >= 10
+                                                ? 'CMA'
+                                                : 'CNA'}
                                     </div>
                                 </div>
                             </CardContent>
@@ -807,20 +949,24 @@ export default function NotesIndex({
 
                 {/* Tableau TanStack Table ou Message de sélection */}
                 {isLoadingGrille ? (
-                    <div className="flex flex-col items-center justify-center p-8 sm:p-12 bg-card rounded-lg border border-border/60">
-                        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mb-3" />
-                        <p className="text-sm text-muted-foreground font-medium">
+                    <div className="bg-card border-border/60 flex flex-col items-center justify-center rounded-lg border p-8 sm:p-12">
+                        <div className="border-primary mb-3 h-8 w-8 animate-spin rounded-full border-4 border-t-transparent" />
+                        <p className="text-muted-foreground text-sm font-medium">
                             Chargement de la grille d'évaluation...
                         </p>
                     </div>
                 ) : grille.length > 0 ? (
-                    <div className="flex flex-col gap-3 min-w-0">
+                    <div className="flex min-w-0 flex-col gap-3">
                         {/* Bannière informative lorsque l'évaluation ou la session est verrouillée */}
                         {isLocked && (
-                            <div className="flex items-center gap-2.5 px-4 py-3 rounded-lg border border-amber-200 bg-amber-50/80 text-amber-900 text-xs sm:text-sm">
+                            <div className="flex items-center gap-2.5 rounded-lg border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900 sm:text-sm">
                                 <Lock className="h-4 w-4 shrink-0 text-amber-600" />
                                 <span>
-                                    <strong>Session verrouillée :</strong> La saisie des notes pour cette évaluation est close (verrouillage administratif ou date limite de saisie dépassée). Les notes sont consultables en lecture seule.
+                                    <strong>Session verrouillée :</strong> La
+                                    saisie des notes pour cette évaluation est
+                                    close (verrouillage administratif ou date
+                                    limite de saisie dépassée). Les notes sont
+                                    consultables en lecture seule.
                                 </span>
                             </div>
                         )}
@@ -828,37 +974,51 @@ export default function NotesIndex({
                         {/* Barre d'affectation globale de compétence de session (masquée par défaut) */}
                         {showApcSessionBar && (
                             <Card className="border-teal-200 bg-teal-50/50">
-                                <CardContent className="p-3.5 flex flex-col sm:flex-row sm:items-center gap-3">
-                                    <div className="flex-1 min-w-0">
-                                        <label className="text-xs font-semibold text-teal-950 block mb-1">
-                                            Compétence évaluée pour cette session (APC - Nouvelles normes Cameroun)
+                                <CardContent className="flex flex-col gap-3 p-3.5 sm:flex-row sm:items-center">
+                                    <div className="min-w-0 flex-1">
+                                        <label className="mb-1 block text-xs font-semibold text-teal-950">
+                                            Compétence évaluée pour cette
+                                            session (APC - Nouvelles normes
+                                            Cameroun)
                                         </label>
                                         <Input
                                             disabled={isLocked}
                                             type="text"
                                             placeholder="Ex: Résoudre des situations-problèmes relatives aux équations linéaires..."
                                             value={competenceSession}
-                                            onChange={(e) => setCompetenceSession(e.target.value)}
-                                            className="h-8 text-xs bg-background"
+                                            onChange={(e) =>
+                                                setCompetenceSession(
+                                                    e.target.value,
+                                                )
+                                            }
+                                            className="bg-background h-8 text-xs"
                                         />
                                     </div>
                                     <Button
                                         type="button"
                                         size="sm"
-                                        disabled={isLocked || !competenceSession.trim()}
+                                        disabled={
+                                            isLocked ||
+                                            !competenceSession.trim()
+                                        }
                                         onClick={() => {
                                             setGrille((prev) =>
                                                 prev.map((item) => ({
                                                     ...item,
-                                                    competence_evaluee: competenceSession,
-                                                }))
+                                                    competence_evaluee:
+                                                        competenceSession,
+                                                })),
                                             );
-                                            toast.success('Compétence appliquée à tous les élèves de la classe !', {
-                                                position: 'top-right',
-                                                className: 'bg-emerald-600 text-white border-emerald-700',
-                                            });
+                                            toast.success(
+                                                'Compétence appliquée à tous les élèves de la classe !',
+                                                {
+                                                    position: 'top-right',
+                                                    className:
+                                                        'bg-emerald-600 text-white border-emerald-700',
+                                                },
+                                            );
                                         }}
-                                        className="w-full sm:w-auto sm:self-end h-8 text-xs bg-teal-600 hover:bg-teal-700 text-white gap-1 shrink-0"
+                                        className="h-8 w-full shrink-0 gap-1 bg-teal-600 text-xs text-white hover:bg-teal-700 sm:w-auto sm:self-end"
                                     >
                                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                                         Appliquer à toute la classe
@@ -868,7 +1028,7 @@ export default function NotesIndex({
                         )}
 
                         {/* Grille TanStack Table */}
-                        <Card className="border-border/60 shadow-sm overflow-hidden min-w-0">
+                        <Card className="border-border/60 min-w-0 overflow-hidden shadow-sm">
                             <CardContent className="p-0">
                                 <DataTable
                                     columns={columns}
@@ -887,20 +1047,30 @@ export default function NotesIndex({
                                         statut_presence: 'Présence',
                                         valeur_note: 'Note / 20',
                                         cote: 'Cote APC',
-                                        appreciation: "Appréciation de l'enseignant",
-                                        competence_evaluee: 'Compétence évaluée (APC)',
+                                        appreciation:
+                                            "Appréciation de l'enseignant",
+                                        competence_evaluee:
+                                            'Compétence évaluée (APC)',
                                     }}
                                     actionSlot={
                                         <Button
                                             type="button"
                                             variant="outline"
                                             size="sm"
-                                            onClick={() => setShowApcSessionBar(!showApcSessionBar)}
-                                            className="h-9 w-full sm:w-auto text-xs gap-1.5 cursor-pointer bg-card border-input hover:bg-accent"
+                                            onClick={() =>
+                                                setShowApcSessionBar(
+                                                    !showApcSessionBar,
+                                                )
+                                            }
+                                            className="bg-card border-input hover:bg-accent h-9 w-full cursor-pointer gap-1.5 text-xs sm:w-auto"
                                             title="Afficher ou masquer le champ de saisie de compétence globale APC"
                                         >
-                                            <BookOpen className="size-3.5 shrink-0 text-muted-foreground" />
-                                            <span className="truncate">{showApcSessionBar ? 'Masquer compétence session' : 'Compétence session (APC)'}</span>
+                                            <BookOpen className="text-muted-foreground size-3.5 shrink-0" />
+                                            <span className="truncate">
+                                                {showApcSessionBar
+                                                    ? 'Masquer compétence session'
+                                                    : 'Compétence session (APC)'}
+                                            </span>
                                         </Button>
                                     }
                                 />
@@ -908,12 +1078,12 @@ export default function NotesIndex({
                         </Card>
                     </div>
                 ) : (
-                    <div className="flex flex-col items-center justify-center p-6 sm:p-12 bg-muted/20 rounded-lg border border-dashed border-border/80 text-center">
-                        <Edit3 className="h-10 w-10 text-muted-foreground/60 mb-2" />
-                        <h3 className="text-base font-semibold text-foreground">
+                    <div className="bg-muted/20 border-border/80 flex flex-col items-center justify-center rounded-lg border border-dashed p-6 text-center sm:p-12">
+                        <Edit3 className="text-muted-foreground/60 mb-2 h-10 w-10" />
+                        <h3 className="text-foreground text-base font-semibold">
                             {t('notes.grille_title')}
                         </h3>
-                        <p className="text-sm text-muted-foreground max-w-md mt-1">
+                        <p className="text-muted-foreground mt-1 max-w-md text-sm">
                             {t('notes.no_course_selected')}
                         </p>
                     </div>
@@ -938,4 +1108,3 @@ NotesIndex.layout = {
         },
     ],
 };
-
